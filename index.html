@@ -970,7 +970,10 @@
                       </div>
                       <div class="text-right">
                         <div class="text-xs font-bold text-[#3b1d2e]">${formatRp(inst.monthlyAmount)}/bln</div>
-                        <button type="button" onclick="payInstallment('${inst.id}')" class="mt-1 px-2.5 py-1 rounded-lg bg-pink-500 hover:bg-pink-600 text-white text-[11px] font-semibold">Bayar Angsuran</button>
+                        <div class="mt-1 flex items-center justify-end gap-1.5">
+                          <button type="button" onclick="openEditInstallmentModal('${inst.id}')" class="px-2.5 py-1 rounded-lg border border-pink-200 bg-white hover:bg-pink-50 text-[#592e46] text-[11px] font-semibold">Koreksi</button>
+                          <button type="button" onclick="payInstallment('${inst.id}')" class="px-2.5 py-1 rounded-lg bg-pink-500 hover:bg-pink-600 text-white text-[11px] font-semibold">Bayar Angsuran</button>
+                        </div>
                       </div>
                     </div>
                     <div class="w-full h-1.5 bg-pink-100 rounded-full overflow-hidden">
@@ -999,7 +1002,10 @@
                   </div>
                   <div class="text-right">
                     <div class="text-xs font-bold ${d.remaining <= 0 ? 'text-emerald-600' : 'text-rose-600'}">${d.remaining <= 0 ? 'LUNAS' : formatRp(d.remaining)}</div>
-                    ${d.remaining > 0 ? `<button type="button" onclick="openPayDebtModal('${d.id}')" class="mt-1 px-2.5 py-1 rounded-lg bg-[#4a1834] text-white text-[11px] font-semibold hover:bg-pink-900/50">Cicil / Lunasi</button>` : ''}
+                    <div class="mt-1 flex items-center justify-end gap-1.5">
+                      <button type="button" onclick="openEditDebtModal('${d.id}')" class="px-2.5 py-1 rounded-lg border border-pink-200 bg-white hover:bg-pink-50 text-[#592e46] text-[11px] font-semibold">Koreksi</button>
+                      ${d.remaining > 0 ? `<button type="button" onclick="openPayDebtModal('${d.id}')" class="px-2.5 py-1 rounded-lg bg-[#4a1834] text-white text-[11px] font-semibold hover:bg-[#5e2042]">Cicil / Lunasi</button>` : ''}
+                    </div>
                   </div>
                 </div>
               `).join('')}
@@ -1637,6 +1643,125 @@
         closeModal();
         render();
         showToast('Cicilan baru ditambahkan!');
+      });
+    }
+
+    function deleteInstallment(id) {
+      state.installments = state.installments.filter(i => i.id !== id);
+      saveState();
+      closeModal();
+      render();
+      showToast('Cicilan dihapus.');
+    }
+
+    function openEditInstallmentModal(id) {
+      const inst = state.installments.find(i => i.id === id);
+      if (!inst) return;
+      openModal(`
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-base font-bold text-[#3b1d2e]">Koreksi Cicilan Rutin</h3>
+          <button type="button" onclick="closeModal()" class="text-[#a3758d] hover:text-[#6e425a] text-sm font-bold">✕</button>
+        </div>
+        <form id="editInstForm" class="space-y-3 text-xs">
+          <div>
+            <label class="block font-semibold text-[#592e46] mb-1">Nama Cicilan</label>
+            <input id="editInstName" type="text" value="${escapeHtml(inst.name)}" required class="w-full border border-pink-200 rounded-xl px-3 py-2" />
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block font-semibold text-[#592e46] mb-1">Angsuran/Bln (Rp)</label>
+              <input id="editInstAmt" type="number" min="0" value="${Number(inst.monthlyAmount) || 0}" required class="w-full border border-pink-200 rounded-xl px-3 py-2" />
+            </div>
+            <div>
+              <label class="block font-semibold text-[#592e46] mb-1">Tgl Jatuh Tempo</label>
+              <input id="editInstDue" type="number" min="1" max="31" value="${Number(inst.dueDay) || 1}" required class="w-full border border-pink-200 rounded-xl px-3 py-2" />
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block font-semibold text-[#592e46] mb-1">Sudah Dibayar (kali)</label>
+              <input id="editInstPaid" type="number" min="0" value="${Number(inst.paidCount) || 0}" required class="w-full border border-pink-200 rounded-xl px-3 py-2" />
+            </div>
+            <div>
+              <label class="block font-semibold text-[#592e46] mb-1">Total Tenor (kali)</label>
+              <input id="editInstTotal" type="number" min="1" value="${Number(inst.totalTenor) || 1}" required class="w-full border border-pink-200 rounded-xl px-3 py-2" />
+            </div>
+          </div>
+          <label class="flex items-center gap-2 pt-1 cursor-pointer select-none text-[11px] text-[#6e425a]">
+            <input id="editInstGold" type="checkbox" ${inst.linksToGold ? 'checked' : ''} class="rounded border-pink-300 text-pink-600 focus:ring-pink-500" />
+            <span>Otomatis tambah ke Tabungan Emas saat dibayar</span>
+          </label>
+          <div class="flex items-center justify-between gap-2 pt-2 border-t border-pink-100">
+            <button type="button" onclick="deleteInstallment('${inst.id}')" class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold">Hapus</button>
+            <div class="flex gap-2">
+              <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-pink-100 text-[#6e425a] font-semibold">Batal</button>
+              <button type="submit" class="px-4 py-2 rounded-xl bg-pink-500 hover:bg-pink-600 text-white font-semibold">Simpan Koreksi</button>
+            </div>
+          </div>
+        </form>
+      `);
+      document.getElementById('editInstForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        inst.name = document.getElementById('editInstName').value.trim();
+        inst.monthlyAmount = Math.max(0, Number(document.getElementById('editInstAmt').value) || 0);
+        inst.dueDay = Math.min(31, Math.max(1, Number(document.getElementById('editInstDue').value) || 1));
+        inst.paidCount = Math.max(0, Number(document.getElementById('editInstPaid').value) || 0);
+        inst.totalTenor = Math.max(1, Number(document.getElementById('editInstTotal').value) || 1);
+        inst.linksToGold = document.getElementById('editInstGold').checked;
+        saveState();
+        closeModal();
+        render();
+        showToast('Data cicilan berhasil dikoreksi!');
+      });
+    }
+
+    function deleteDebt(id) {
+      state.debts = state.debts.filter(d => d.id !== id);
+      saveState();
+      closeModal();
+      render();
+      showToast('Catatan utang dihapus.');
+    }
+
+    function openEditDebtModal(id) {
+      const debt = state.debts.find(d => d.id === id);
+      if (!debt) return;
+      openModal(`
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-base font-bold text-[#3b1d2e]">Koreksi Utang Personal</h3>
+          <button type="button" onclick="closeModal()" class="text-[#a3758d] hover:text-[#6e425a] text-sm font-bold">✕</button>
+        </div>
+        <form id="editDebtForm" class="space-y-3 text-xs">
+          <div>
+            <label class="block font-semibold text-[#592e46] mb-1">Nama Pemberi Pinjaman</label>
+            <input id="editDebtPerson" type="text" value="${escapeHtml(debt.person)}" required class="w-full border border-pink-200 rounded-xl px-3 py-2" />
+          </div>
+          <div>
+            <label class="block font-semibold text-[#592e46] mb-1">Sisa Utang (Rp)</label>
+            <input id="editDebtAmt" type="number" min="0" value="${Number(debt.remaining) || 0}" required class="w-full border border-pink-200 rounded-xl px-3 py-2" />
+          </div>
+          <div>
+            <label class="block font-semibold text-[#592e46] mb-1">Catatan</label>
+            <input id="editDebtNote" type="text" value="${escapeHtml(debt.note || '')}" class="w-full border border-pink-200 rounded-xl px-3 py-2" />
+          </div>
+          <div class="flex items-center justify-between gap-2 pt-2 border-t border-pink-100">
+            <button type="button" onclick="deleteDebt('${debt.id}')" class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold">Hapus</button>
+            <div class="flex gap-2">
+              <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-pink-100 text-[#6e425a] font-semibold">Batal</button>
+              <button type="submit" class="px-4 py-2 rounded-xl bg-pink-500 hover:bg-pink-600 text-white font-semibold">Simpan Koreksi</button>
+            </div>
+          </div>
+        </form>
+      `);
+      document.getElementById('editDebtForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        debt.person = document.getElementById('editDebtPerson').value.trim();
+        debt.remaining = Math.max(0, Number(document.getElementById('editDebtAmt').value) || 0);
+        debt.note = document.getElementById('editDebtNote').value.trim();
+        saveState();
+        closeModal();
+        render();
+        showToast('Catatan utang berhasil dikoreksi!');
       });
     }
 
