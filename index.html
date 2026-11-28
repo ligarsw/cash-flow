@@ -27,6 +27,16 @@
       background: #f9a8d4;
       border-radius: 9999px;
     }
+    @keyframes catFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
+    }
+    @keyframes sparklePulse {
+      0%, 100% { opacity: 0.45; transform: scale(0.92); }
+      50% { opacity: 1; transform: scale(1.08); }
+    }
+    .cat-float { animation: catFloat 3.2s ease-in-out infinite; }
+    .cat-sparkle { animation: sparklePulse 2.2s ease-in-out infinite; }
   </style>
 </head>
 <body class="min-h-screen flex flex-col lg:flex-row">
@@ -36,11 +46,28 @@
     <div>
       <div class="px-5 py-4 flex items-center justify-between border-b border-pink-900/60">
         <div class="flex items-center gap-2.5">
-          <div class="w-9 h-9 rounded-xl bg-pink-500/20 border border-pink-400/30 flex items-center justify-center text-pink-300">
-            <i data-lucide="wallet" class="w-5 h-5"></i>
+          <div class="w-10 h-10 rounded-xl bg-pink-500/20 border border-pink-400/30 flex items-center justify-center overflow-hidden">
+            <svg viewBox="0 0 64 64" class="w-8 h-8 cat-float" aria-hidden="true">
+              <path d="M14 26 L18 10 L29 20 Z" fill="#fff1f5" stroke="#f472b6" stroke-width="2.5" stroke-linejoin="round"/>
+              <path d="M50 26 L46 10 L35 20 Z" fill="#fff1f5" stroke="#f472b6" stroke-width="2.5" stroke-linejoin="round"/>
+              <path d="M17 23 L20 14 L26 20 Z" fill="#fbcfe8"/>
+              <path d="M47 23 L44 14 L38 20 Z" fill="#fbcfe8"/>
+              <ellipse cx="32" cy="36" rx="20" ry="17" fill="#fff1f5" stroke="#f472b6" stroke-width="2.5"/>
+              <circle cx="24" cy="35" r="2.6" fill="#4a1834"/>
+              <circle cx="40" cy="35" r="2.6" fill="#4a1834"/>
+              <circle cx="24.8" cy="34" r="0.9" fill="#ffffff"/>
+              <circle cx="40.8" cy="34" r="0.9" fill="#ffffff"/>
+              <ellipse cx="20" cy="39" rx="3" ry="1.8" fill="#f9a8d4"/>
+              <ellipse cx="44" cy="39" rx="3" ry="1.8" fill="#f9a8d4"/>
+              <path d="M30 38 Q32 40 34 38" fill="none" stroke="#db2777" stroke-width="2" stroke-linecap="round"/>
+              <polygon points="32,37 30,35 34,35" fill="#fb7185"/>
+              <path d="M27 40 Q30 43 32 40 Q34 43 37 40" fill="none" stroke="#4a1834" stroke-width="1.8" stroke-linecap="round"/>
+              <circle cx="47" cy="48" r="7" fill="#fbbf24" stroke="#d97706" stroke-width="1.8"/>
+              <text x="47" y="51" text-anchor="middle" font-size="8" font-weight="bold" fill="#78350f">Rp</text>
+            </svg>
           </div>
           <div>
-            <h1 class="text-sm font-bold text-white leading-tight">KasPribadi</h1>
+            <h1 class="text-sm font-bold text-white leading-tight">KasPribadi ✨</h1>
             <p class="text-[11px] text-pink-200/80">Cash Flow &amp; PNBP</p>
           </div>
         </div>
@@ -425,7 +452,80 @@
       const priorityCard = state.creditCards.find(c => c.isPriority) || state.creditCards[0];
       const needCashDeposit = acc.dompetTunai >= state.settings.walletAlertThreshold;
 
+      const kittyMood = weekPct >= 90
+        ? 'Meow! Jatah mingguan hampir habis, yuk rem jajan dulu hari ini! 🐾'
+        : weekPct >= 70
+          ? 'Meow! Pengeluaran mulai naik, tetap jaga dompet tetap manis ya~ 💖'
+          : 'Meow! Keuanganmu terlihat rapi &amp; aman hari ini. Semangat menabung! ✨';
+
       container.innerHTML = `
+        <!-- Festive Kitty Banner -->
+        <section class="relative overflow-hidden rounded-2xl border border-pink-200 bg-gradient-to-r from-pink-100/90 via-rose-50 to-purple-100/90 p-4 sm:p-5 shadow-xs">
+          <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-4">
+              <div class="w-20 h-20 sm:w-24 sm:h-24 flex-shrink-0 rounded-2xl bg-white/85 border border-pink-200 shadow-xs flex items-center justify-center p-1.5">
+                <svg viewBox="0 0 120 120" class="w-full h-full cat-float" aria-hidden="true">
+                  <!-- Sparkles -->
+                  <path d="M16 24 L19 16 L22 24 L30 27 L22 30 L19 38 L16 30 L8 27 Z" fill="#f472b6" class="cat-sparkle"/>
+                  <path d="M100 20 L102 14 L104 20 L110 22 L104 24 L102 30 L100 24 L94 22 Z" fill="#fbbf24" class="cat-sparkle"/>
+                  <circle cx="98" cy="46" r="3" fill="#c084fc" class="cat-sparkle"/>
+                  <!-- Cat Ears -->
+                  <path d="M30 48 L34 20 L52 36 Z" fill="#fff5f7" stroke="#db2777" stroke-width="3" stroke-linejoin="round"/>
+                  <path d="M90 48 L86 20 L68 36 Z" fill="#fff5f7" stroke="#db2777" stroke-width="3" stroke-linejoin="round"/>
+                  <path d="M35 44 L37 27 L48 37 Z" fill="#fbcfe8"/>
+                  <path d="M85 44 L83 27 L72 37 Z" fill="#fbcfe8"/>
+                  <!-- Cat Body -->
+                  <path d="M34 84 Q34 106 60 106 Q86 106 86 84 L82 68 L38 68 Z" fill="#fff5f7" stroke="#db2777" stroke-width="3"/>
+                  <!-- Pink Bow -->
+                  <polygon points="60,73 48,66 48,80" fill="#ec4899" stroke="#be185d" stroke-width="1.8" stroke-linejoin="round"/>
+                  <polygon points="60,73 72,66 72,80" fill="#ec4899" stroke="#be185d" stroke-width="1.8" stroke-linejoin="round"/>
+                  <circle cx="60" cy="73" r="4" fill="#fbcfe8" stroke="#be185d" stroke-width="1.8"/>
+                  <!-- Cat Head -->
+                  <ellipse cx="60" cy="54" rx="31" ry="25" fill="#fff5f7" stroke="#db2777" stroke-width="3"/>
+                  <!-- Eyes -->
+                  <circle cx="47" cy="52" r="4.2" fill="#4a1834"/>
+                  <circle cx="73" cy="52" r="4.2" fill="#4a1834"/>
+                  <circle cx="48.5" cy="50.3" r="1.5" fill="#ffffff"/>
+                  <circle cx="74.5" cy="50.3" r="1.5" fill="#ffffff"/>
+                  <!-- Blush -->
+                  <ellipse cx="38" cy="59" rx="5.5" ry="3" fill="#f9a8d4" opacity="0.85"/>
+                  <ellipse cx="82" cy="59" rx="5.5" ry="3" fill="#f9a8d4" opacity="0.85"/>
+                  <!-- Nose & Mouth -->
+                  <polygon points="60,57 57,54 63,54" fill="#fb7185"/>
+                  <path d="M52 60 Q56 64 60 60 Q64 64 68 60" fill="none" stroke="#4a1834" stroke-width="2.2" stroke-linecap="round"/>
+                  <!-- Whiskers -->
+                  <line x1="23" y1="53" x2="34" y2="55" stroke="#f472b6" stroke-width="2" stroke-linecap="round"/>
+                  <line x1="22" y1="60" x2="34" y2="59" stroke="#f472b6" stroke-width="2" stroke-linecap="round"/>
+                  <line x1="97" y1="53" x2="86" y2="55" stroke="#f472b6" stroke-width="2" stroke-linecap="round"/>
+                  <line x1="98" y1="60" x2="86" y2="59" stroke="#f472b6" stroke-width="2" stroke-linecap="round"/>
+                  <!-- Gold Coin in Paws -->
+                  <circle cx="88" cy="90" r="13" fill="#fbbf24" stroke="#b45309" stroke-width="2.5"/>
+                  <circle cx="88" cy="90" r="9" fill="none" stroke="#fef3c7" stroke-width="1.5"/>
+                  <text x="88" y="94" text-anchor="middle" font-size="10" font-weight="bold" fill="#78350f">Rp</text>
+                  <!-- Paws -->
+                  <ellipse cx="45" cy="88" rx="6" ry="5" fill="#fff5f7" stroke="#db2777" stroke-width="2.2"/>
+                  <ellipse cx="75" cy="91" rx="6" ry="5" fill="#fff5f7" stroke="#db2777" stroke-width="2.2"/>
+                </svg>
+              </div>
+              <div class="space-y-1">
+                <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/80 border border-pink-200 text-[11px] font-bold text-pink-700">
+                  <span>🐾 Asisten Kucing Bendahara</span>
+                </div>
+                <h3 class="text-sm sm:text-base font-extrabold text-[#3b1d2e]">Halo! Selamat Datang di KasPribadi</h3>
+                <p class="text-xs text-[#6e425a]">${kittyMood}</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 self-end sm:self-center">
+              <button type="button" onclick="openTxModal()" class="px-3 py-2 rounded-xl bg-white/90 hover:bg-white border border-pink-200 text-pink-700 text-xs font-bold shadow-xs transition">
+                + Catat Cepat
+              </button>
+              <button type="button" onclick="openAturSaldoModal()" class="px-3 py-2 rounded-xl bg-pink-500 hover:bg-pink-600 text-white text-xs font-bold shadow-xs transition">
+                Atur Saldo
+              </button>
+            </div>
+          </div>
+        </section>
+
         <!-- 4 Wadah Aset -->
         <section class="space-y-3">
           <div class="flex items-center justify-between">
@@ -916,10 +1016,30 @@
 
       container.innerHTML = `
         <div class="bg-gradient-to-r from-[#4a1834] to-[#6b2149] text-white rounded-2xl p-5 shadow-xs flex flex-wrap items-center justify-between gap-4">
-          <div class="space-y-1 max-w-xl">
-            <div class="text-xs font-semibold text-emerald-400 uppercase tracking-wider">Strategi Financial Advisor (Anti-Minus)</div>
-            <h3 class="text-base sm:text-lg font-bold">Income ${formatRp(state.settings.monthlyIncomeTarget)} • Batas Hidup ${formatRp(state.settings.weeklyLivingCap)} / Minggu</h3>
-            <p class="text-xs text-pink-200">Kunci komitmen wajib (Rp 8.479.000) di awal bulan, amankan Tabungan Rp 500rb, dan arahkan ekstra Rp 521rb ke 1 Kartu Kredit prioritas.</p>
+          <div class="flex items-center gap-4 max-w-xl">
+            <div class="hidden sm:flex w-16 h-16 flex-shrink-0 rounded-2xl bg-pink-950/60 border border-pink-400/30 items-center justify-center p-1">
+              <svg viewBox="0 0 80 80" class="w-full h-full cat-float" aria-hidden="true">
+                <path d="M18 34 L22 14 L34 25 Z" fill="#fff1f5" stroke="#f472b6" stroke-width="2.5" stroke-linejoin="round"/>
+                <path d="M62 34 L58 14 L46 25 Z" fill="#fff1f5" stroke="#f472b6" stroke-width="2.5" stroke-linejoin="round"/>
+                <path d="M21 31 L24 19 L31 26 Z" fill="#fbcfe8"/>
+                <path d="M59 31 L56 19 L49 26 Z" fill="#fbcfe8"/>
+                <ellipse cx="40" cy="45" rx="24" ry="20" fill="#fff1f5" stroke="#f472b6" stroke-width="2.5"/>
+                <circle cx="31" cy="43" r="6" fill="none" stroke="#fbbf24" stroke-width="2"/>
+                <circle cx="49" cy="43" r="6" fill="none" stroke="#fbbf24" stroke-width="2"/>
+                <line x1="37" y1="43" x2="43" y2="43" stroke="#fbbf24" stroke-width="2"/>
+                <circle cx="31" cy="43" r="2.3" fill="#4a1834"/>
+                <circle cx="49" cy="43" r="2.3" fill="#4a1834"/>
+                <polygon points="40,48 38,46 42,46" fill="#fb7185"/>
+                <path d="M35 51 Q38 54 40 51 Q42 54 45 51" fill="none" stroke="#4a1834" stroke-width="1.8" stroke-linecap="round"/>
+                <ellipse cx="24" cy="49" rx="3.2" ry="1.8" fill="#f9a8d4"/>
+                <ellipse cx="56" cy="49" rx="3.2" ry="1.8" fill="#f9a8d4"/>
+              </svg>
+            </div>
+            <div class="space-y-1">
+              <div class="text-xs font-semibold text-emerald-400 uppercase tracking-wider">Strategi Financial Advisor (Anti-Minus) 🐾</div>
+              <h3 class="text-base sm:text-lg font-bold">Income ${formatRp(state.settings.monthlyIncomeTarget)} • Batas Hidup ${formatRp(state.settings.weeklyLivingCap)} / Minggu</h3>
+              <p class="text-xs text-pink-200">Kunci komitmen wajib (Rp 8.479.000) di awal bulan, amankan Tabungan Rp 500rb, dan arahkan ekstra Rp 521rb ke 1 Kartu Kredit prioritas.</p>
+            </div>
           </div>
           <button type="button" onclick="executePayYourselfFirst()" class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-[#3b1d2e] text-xs font-bold shadow-sm transition">
             Eksekusi Alokasi Tabungan Awal Bulan
