@@ -776,7 +776,8 @@
               <button type="button" onclick="setTxFilter('expense')" class="px-3 py-1.5 rounded-lg text-xs font-semibold ${filterType === 'expense' ? 'bg-rose-600 text-white' : 'bg-pink-50 text-[#592e46]'}">Pengeluaran</button>
               <button type="button" onclick="setTxFilter('transfer')" class="px-3 py-1.5 rounded-lg text-xs font-semibold ${filterType === 'transfer' ? 'bg-pink-500 text-white' : 'bg-pink-50 text-[#592e46]'}">Pindah Saldo</button>
             </div>
-            <div class="flex gap-2">
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="openResetTransactionsModal()" class="px-3 py-2 rounded-xl border border-rose-200 bg-rose-50/70 text-rose-700 text-xs font-semibold hover:bg-rose-100 transition">Reset Riwayat</button>
               <button type="button" onclick="openTransferModal('dompetTunai', 'rekeningUtama')" class="px-3 py-2 rounded-xl bg-purple-50 text-purple-700 border border-purple-200 text-xs font-semibold hover:bg-purple-100">Setor Tunai → Rekening</button>
               <button type="button" onclick="openTxModal()" class="px-3 py-2 rounded-xl bg-pink-500 text-white text-xs font-semibold hover:bg-pink-600">+ Tambah Transaksi</button>
             </div>
@@ -1981,6 +1982,44 @@
         render();
         showToast(`Berhasil menambah ${gr} gram ke Tabungan Emas!`);
       });
+    }
+
+    function openResetTransactionsModal() {
+      openModal(`
+        <div class="space-y-4 text-xs">
+          <div class="flex items-center justify-between">
+            <h3 class="text-base font-bold text-[#3b1d2e]">Reset Riwayat Transaksi?</h3>
+            <button type="button" onclick="closeModal()" class="text-[#a3758d] hover:text-[#6e425a] text-sm font-bold">✕</button>
+          </div>
+          <p class="text-[#6e425a]">Seluruh catatan di halaman <strong>Riwayat Transaksi</strong> (${state.transactions.length} catatan) akan dihapus agar bersih kembali. Saldo 4 wadah aset Anda saat ini tetap aman tidak berubah.</p>
+          <label class="flex items-start gap-2 cursor-pointer select-none text-[11px] text-[#6e425a]">
+            <input id="resetTxZeroAccounts" type="checkbox" class="mt-0.5 rounded border-pink-300 text-pink-600 focus:ring-pink-500" />
+            <span>Sekalian nol-kan saldo 4 wadah aset ke Rp 0</span>
+          </label>
+          <div class="flex justify-end gap-2 pt-1">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-pink-100 text-[#6e425a] font-semibold">Batal</button>
+            <button type="button" onclick="confirmResetTransactions()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-semibold">Ya, Bersihkan Riwayat</button>
+          </div>
+        </div>
+      `);
+    }
+
+    function confirmResetTransactions() {
+      const zeroAcc = document.getElementById('resetTxZeroAccounts')?.checked;
+      state.transactions = [];
+      if (zeroAcc) {
+        state.accounts = {
+          rekeningUtama: 0,
+          dompetTunai: 0,
+          rekeningTabungan: 0,
+          tabunganEmasRp: 0,
+          tabunganEmasGram: 0
+        };
+      }
+      saveState();
+      closeModal();
+      render();
+      showToast(zeroAcc ? 'Riwayat transaksi & saldo berhasil dibersihkan ke 0!' : 'Riwayat transaksi berhasil dibersihkan!');
     }
 
     function openResetConfirmModal() {
