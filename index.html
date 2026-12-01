@@ -1527,7 +1527,9 @@
     }
 
     function renderBudget(container) {
-      const currentMonth = new Date().toISOString().slice(0, 7);
+      const now = new Date();
+      const localMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+      const currentMonth = window._selectedMonth || localMonth;
       const monthTx = state.transactions.filter(t => t.type === 'expense' && (t.date || '').startsWith(currentMonth));
       const totalAllocated = state.budgetItems.reduce((s, b) => s + Number(b.limit || 0), 0);
 
@@ -1535,7 +1537,18 @@
       const flexibleItems = state.budgetItems.filter(b => !fixedNames.includes(b.name));
       const fixedItems = state.budgetItems.filter(b => fixedNames.includes(b.name));
       const totalFlexible = flexibleItems.reduce((s, b) => s + Number(b.limit || 0), 0);
-      const totalFixed = fixedItems.reduce((s, b) => s + Number(b.limit || 0), 0);
+      const matchFixedTx = (itemName, catName) => {
+        const a = (itemName || '').toLowerCase();
+        const b = (catName || '').toLowerCase();
+        if (a === b) return true;
+        if (a.startsWith('cicilan ') && b === a.replace('cicilan ', '')) return true;
+        return false;
+      };
+      const getFixedTarget = (item) => {
+        const inst = (state.installments || []).find(i => matchFixedTx(item.name, i.name));
+        return inst && Number(inst.monthlyAmount) > 0 ? Number(inst.monthlyAmount) : Number(item.limit || 0);
+      };
+      const totalFixed = fixedItems.reduce((s, b) => s + getFixedTarget(b), 0);
 
       container.innerHTML = `
         <div class="bg-gradient-to-r from-[#4a1834] to-[#6b2149] text-white rounded-2xl p-5 shadow-xs flex flex-wrap items-center justify-between gap-4">
@@ -1610,13 +1623,14 @@
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
             ${fixedItems.map(item => {
-              const spent = monthTx.filter(t => t.category === item.name).reduce((s, t) => s + Number(t.amount), 0);
-              const isPaid = spent >= item.limit && item.limit > 0;
+              const targetAmt = getFixedTarget(item);
+              const spent = monthTx.filter(t => matchFixedTx(item.name, t.category)).reduce((s, t) => s + Number(t.amount), 0);
+              const isPaid = spent >= targetAmt && targetAmt > 0;
               return `
                 <div class="p-3 rounded-xl border ${isPaid ? 'border-emerald-200 bg-emerald-50/50' : 'border-pink-100 bg-pink-50/30'} flex items-center justify-between gap-2">
                   <div>
                     <div class="text-xs font-bold text-[#3b1d2e]">${escapeHtml(item.name)}</div>
-                    <div class="text-[11px] text-[#875a72]">${formatRp(spent)} / ${formatRp(item.limit)}</div>
+                    <div class="text-[11px] text-[#875a72]">${formatRp(spent)} / ${formatRp(targetAmt)}</div>
                   </div>
                   <div class="flex items-center gap-2">
                     <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${isPaid ? 'bg-emerald-100 text-emerald-700' : 'bg-pink-100 text-[#6e425a]'}">${isPaid ? 'Terbayar ✓' : 'Belum'}</span>
