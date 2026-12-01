@@ -11,11 +11,11 @@
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
     body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      background-color: #fdf6f8;
-      color: #3b1d2e;
+      background-color: #f8fafc;
+      color: #0f172a;
     }
     .nav-item.active {
-      background-color: rgba(244, 114, 182, 0.22);
+      background-color: rgba(255, 255, 255, 0.12);
       color: #ffffff;
       font-weight: 600;
     }
@@ -24,115 +24,78 @@
       height: 6px;
     }
     .custom-scroll::-webkit-scrollbar-thumb {
-      background: #f9a8d4;
+      background: #cbd5e1;
       border-radius: 9999px;
     }
-    @keyframes catFloat {
-      0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-4px); }
-    }
-    @keyframes sparklePulse {
-      0%, 100% { opacity: 0.45; transform: scale(0.92); }
-      50% { opacity: 1; transform: scale(1.08); }
-    }
-    .cat-float { animation: catFloat 3.2s ease-in-out infinite; }
-    .cat-sparkle { animation: sparklePulse 2.2s ease-in-out infinite; }
   </style>
 </head>
 <body class="min-h-screen flex flex-col lg:flex-row">
 
   <!-- Sidebar Desktop / Header Mobile -->
-  <aside class="bg-gradient-to-b from-[#43152f] via-[#361126] to-[#290c1c] text-pink-100 w-full lg:w-64 lg:min-h-screen flex-shrink-0 flex flex-col justify-between">
+  <aside class="bg-slate-900 text-slate-300 w-full lg:w-64 lg:min-h-screen flex-shrink-0 flex flex-col justify-between">
     <div>
-      <div class="px-5 py-4 flex items-center justify-between border-b border-pink-900/60">
+      <div class="px-5 py-4 flex items-center justify-between border-b border-slate-800">
         <div class="flex items-center gap-2.5">
-          <div class="w-10 h-10 rounded-xl bg-pink-500/20 border border-pink-400/30 flex items-center justify-center overflow-hidden">
-            <svg viewBox="0 0 64 64" class="w-8 h-8 cat-float" aria-hidden="true">
-              <path d="M14 26 L18 10 L29 20 Z" fill="#fff1f5" stroke="#f472b6" stroke-width="2.5" stroke-linejoin="round"/>
-              <path d="M50 26 L46 10 L35 20 Z" fill="#fff1f5" stroke="#f472b6" stroke-width="2.5" stroke-linejoin="round"/>
-              <path d="M17 23 L20 14 L26 20 Z" fill="#fbcfe8"/>
-              <path d="M47 23 L44 14 L38 20 Z" fill="#fbcfe8"/>
-              <ellipse cx="32" cy="36" rx="20" ry="17" fill="#fff1f5" stroke="#f472b6" stroke-width="2.5"/>
-              <circle cx="24" cy="35" r="2.6" fill="#4a1834"/>
-              <circle cx="40" cy="35" r="2.6" fill="#4a1834"/>
-              <circle cx="24.8" cy="34" r="0.9" fill="#ffffff"/>
-              <circle cx="40.8" cy="34" r="0.9" fill="#ffffff"/>
-              <ellipse cx="20" cy="39" rx="3" ry="1.8" fill="#f9a8d4"/>
-              <ellipse cx="44" cy="39" rx="3" ry="1.8" fill="#f9a8d4"/>
-              <path d="M30 38 Q32 40 34 38" fill="none" stroke="#db2777" stroke-width="2" stroke-linecap="round"/>
-              <polygon points="32,37 30,35 34,35" fill="#fb7185"/>
-              <path d="M27 40 Q30 43 32 40 Q34 43 37 40" fill="none" stroke="#4a1834" stroke-width="1.8" stroke-linecap="round"/>
-              <circle cx="47" cy="48" r="7" fill="#fbbf24" stroke="#d97706" stroke-width="1.8"/>
-              <text x="47" y="51" text-anchor="middle" font-size="8" font-weight="bold" fill="#78350f">Rp</text>
-            </svg>
+          <div class="w-9 h-9 rounded-xl bg-teal-500/20 border border-teal-400/30 flex items-center justify-center text-teal-400">
+            <i data-lucide="wallet" class="w-5 h-5"></i>
           </div>
           <div>
-            <h1 class="text-sm font-bold text-white leading-tight">KasPribadi ✨</h1>
-            <p class="text-[11px] text-pink-200/80">Cash Flow &amp; PNBP</p>
+            <h1 class="text-sm font-bold text-white leading-tight">KasPribadi</h1>
+            <p class="text-[11px] text-slate-400">Cash Flow &amp; PNBP</p>
           </div>
         </div>
-        <button id="mobileMenuBtn" type="button" class="lg:hidden p-2 rounded-lg text-pink-200 hover:bg-pink-900/50" aria-label="Buka Menu">
+        <button id="mobileMenuBtn" type="button" class="lg:hidden p-2 rounded-lg text-slate-300 hover:bg-slate-800" aria-label="Buka Menu">
           <i data-lucide="menu" class="w-5 h-5"></i>
         </button>
       </div>
 
       <nav id="sidebarNav" class="hidden lg:block px-3 py-4 space-y-1">
-        <button type="button" data-tab="dashboard" class="nav-item active w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm transition hover:bg-pink-900/50">
+        <button type="button" data-tab="dashboard" class="nav-item active w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm transition hover:bg-slate-800/80">
           <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
           <span>Dashboard</span>
         </button>
-        <button type="button" data-tab="transaksi" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm transition hover:bg-pink-900/50">
+        <button type="button" data-tab="transaksi" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm transition hover:bg-slate-800/80">
           <i data-lucide="arrow-left-right" class="w-4 h-4"></i>
           <span>Transaksi</span>
         </button>
-        <button type="button" data-tab="pnbp" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm transition hover:bg-pink-900/50">
-          <i data-lucide="landmark" class="w-4 h-4 text-pink-300"></i>
+        <button type="button" data-tab="pnbp" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm transition hover:bg-slate-800/80">
+          <i data-lucide="landmark" class="w-4 h-4 text-teal-400"></i>
           <span>Setoran PNBP</span>
         </button>
-        <button type="button" data-tab="kewajiban" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm transition hover:bg-pink-900/50">
+        <button type="button" data-tab="kewajiban" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm transition hover:bg-slate-800/80">
           <i data-lucide="credit-card" class="w-4 h-4 text-amber-400"></i>
           <span>Kewajiban &amp; CC</span>
         </button>
-        <button type="button" data-tab="budget" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm transition hover:bg-pink-900/50">
+        <button type="button" data-tab="budget" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm transition hover:bg-slate-800/80">
           <i data-lucide="shield-check" class="w-4 h-4 text-emerald-400"></i>
           <span>Budget &amp; Advisor</span>
         </button>
-        <button type="button" data-tab="laporan" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm transition hover:bg-pink-900/50">
+        <button type="button" data-tab="laporan" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm transition hover:bg-slate-800/80">
           <i data-lucide="piggy-bank" class="w-4 h-4 text-yellow-400"></i>
           <span>Tabungan &amp; Laporan</span>
         </button>
-        <div class="pt-2 mt-2 border-t border-pink-900/50 space-y-1">
-          <button type="button" id="btnSideAturSaldo" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm text-pink-200 transition hover:bg-pink-900/50">
-            <i data-lucide="sliders-horizontal" class="w-4 h-4 text-pink-300"></i>
-            <span>Atur Ulang Saldo</span>
-          </button>
-          <button type="button" id="btnSideReset" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm text-rose-200 transition hover:bg-rose-900/40">
-            <i data-lucide="rotate-ccw" class="w-4 h-4 text-rose-300"></i>
-            <span>Reset / Mulai dari 0</span>
-          </button>
-        </div>
       </nav>
     </div>
 
-    <div class="hidden lg:block p-4 border-t border-pink-900/60 text-xs text-pink-200/80 space-y-2">
+    <div class="hidden lg:block p-4 border-t border-slate-800 text-xs text-slate-400 space-y-2">
       <div class="flex items-center justify-between">
         <span>Target Income/Bln</span>
-        <span class="font-semibold text-white" id="sideIncomeLabel">Rp 14.000.000</span>
+        <span class="font-semibold text-slate-200" id="sideIncomeLabel">Rp 14.000.000</span>
       </div>
       <div class="flex items-center justify-between">
         <span>Batas Hidup/Mgg</span>
         <span class="font-semibold text-emerald-400" id="sideWeeklyCap">Rp 1.125.000</span>
       </div>
-      <div id="cloudSyncBox" class="mt-3 p-2.5 rounded-xl bg-pink-950/60 border border-pink-800/60 space-y-2">
+      <div id="cloudSyncBox" class="mt-3 p-2.5 rounded-xl bg-slate-800/80 border border-slate-700/70 space-y-2">
         <div class="flex items-center justify-between">
-          <span class="text-[11px] font-semibold text-pink-200">Firebase Cloud</span>
-          <span id="cloudStatusBadge" class="text-[10px] px-2 py-0.5 rounded-full bg-pink-900/80 text-pink-200">Lokal</span>
+          <span class="text-[11px] font-semibold text-slate-300">Firebase Cloud</span>
+          <span id="cloudStatusBadge" class="text-[10px] px-2 py-0.5 rounded-full bg-slate-700 text-slate-300">Lokal</span>
         </div>
-        <p id="cloudUserEmail" class="text-[10px] text-pink-200/75 truncate">Belum login Google</p>
-        <button type="button" id="btnCloudLogin" class="w-full py-1.5 px-2.5 rounded-lg bg-purple-600 hover:bg-purple-500 text-white text-[11px] font-semibold transition">Login Google &amp; Sinkron</button>
-        <button type="button" id="btnCloudLogout" class="hidden w-full py-1.5 px-2.5 rounded-lg bg-pink-900 hover:bg-pink-800 text-pink-100 text-[11px] font-semibold transition">Keluar Akun</button>
+        <p id="cloudUserEmail" class="text-[10px] text-slate-400 truncate">Belum login Google</p>
+        <button type="button" id="btnCloudLogin" class="w-full py-1.5 px-2.5 rounded-lg bg-teal-600 hover:bg-teal-500 text-white text-[11px] font-semibold transition">Login Google &amp; Sinkron</button>
+        <button type="button" id="btnCloudLogout" class="hidden w-full py-1.5 px-2.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-slate-200 text-[11px] font-semibold transition">Keluar Akun</button>
       </div>
-      <button type="button" id="btnExportJsonSide" class="w-full mt-2 py-2 px-3 rounded-lg bg-pink-900/70 hover:bg-pink-800/80 text-pink-100 font-medium flex items-center justify-center gap-2 transition">
+      <button type="button" id="btnExportJsonSide" class="w-full mt-2 py-2 px-3 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-medium flex items-center justify-center gap-2 transition">
         <i data-lucide="download" class="w-3.5 h-3.5"></i>
         <span>Backup Data (JSON)</span>
       </button>
@@ -142,33 +105,25 @@
   <!-- Main Content -->
   <main class="flex-1 min-w-0 flex flex-col">
     <!-- Top Action Bar -->
-    <header class="bg-white border-b border-pink-100 px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3 sticky top-0 z-20">
+    <header class="bg-white border-b border-slate-200 px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3 sticky top-0 z-20">
       <div>
-        <h2 id="pageTitle" class="text-lg sm:text-xl font-bold text-[#3b1d2e]">Dashboard Keuangan</h2>
-        <p id="pageSubtitle" class="text-xs text-[#875a72]">Pantau 4 wadah aset, arus kas bersih, kewajiban, dan setoran PNBP harian</p>
+        <h2 id="pageTitle" class="text-lg sm:text-xl font-bold text-slate-900">Dashboard Keuangan</h2>
+        <p id="pageSubtitle" class="text-xs text-slate-500">Pantau 4 wadah aset, arus kas bersih, kewajiban, dan setoran PNBP harian</p>
       </div>
       <div class="flex flex-wrap items-center gap-2">
-        <button type="button" id="btnHeaderCloudSync" class="px-3 py-2 rounded-xl border border-purple-200 bg-purple-50 hover:bg-purple-100 text-purple-800 text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition">
+        <button type="button" id="btnHeaderCloudSync" class="px-3 py-2 rounded-xl border border-teal-200 bg-teal-50 hover:bg-teal-100 text-teal-800 text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition">
           <i data-lucide="cloud" class="w-4 h-4"></i>
           <span id="headerCloudLabel">Sinkron Cloud</span>
         </button>
-        <button type="button" id="btnPrivacyMode" class="px-2.5 py-2 rounded-xl border border-pink-100 bg-white hover:bg-pink-50/40 text-[#592e46] text-xs sm:text-sm font-medium flex items-center gap-1.5 transition" title="Sembunyikan / Tampilkan Saldo">
-          <i data-lucide="eye" class="w-4 h-4 text-pink-600"></i>
-          <span class="hidden sm:inline" id="privacyBtnLabel">Privasi</span>
-        </button>
-        <button type="button" id="btnOpenAturSaldo" class="px-3 py-2 rounded-xl border border-pink-200 bg-pink-50/70 hover:bg-pink-100 text-pink-800 text-xs sm:text-sm font-medium flex items-center gap-1.5 transition">
-          <i data-lucide="sliders-horizontal" class="w-4 h-4 text-pink-600"></i>
-          <span>Atur Saldo</span>
-        </button>
-        <button type="button" id="btnOpenCekDompet" class="px-3 py-2 rounded-xl border border-pink-100 bg-white hover:bg-pink-50/40 text-[#592e46] text-xs sm:text-sm font-medium flex items-center gap-1.5 transition">
-          <i data-lucide="scan-line" class="w-4 h-4 text-violet-600"></i>
+        <button type="button" id="btnOpenCekDompet" class="px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-medium flex items-center gap-1.5 transition">
+          <i data-lucide="scan-line" class="w-4 h-4 text-indigo-600"></i>
           <span>Cek Dompet</span>
         </button>
-        <button type="button" id="btnOpenTxModal" class="px-3.5 py-2 rounded-xl bg-pink-500 hover:bg-pink-600 text-white text-xs sm:text-sm font-semibold flex items-center gap-1.5 shadow-sm transition">
+        <button type="button" id="btnOpenTxModal" class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-semibold flex items-center gap-1.5 shadow-sm transition">
           <i data-lucide="plus" class="w-4 h-4"></i>
           <span>Transaksi</span>
         </button>
-        <button type="button" id="btnOpenPnbpModal" class="px-3.5 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs sm:text-sm font-semibold flex items-center gap-1.5 shadow-sm transition">
+        <button type="button" id="btnOpenPnbpModal" class="px-3.5 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs sm:text-sm font-semibold flex items-center gap-1.5 shadow-sm transition">
           <i data-lucide="landmark" class="w-4 h-4"></i>
           <span>Setor PNBP</span>
         </button>
@@ -183,7 +138,7 @@
   <div id="toastContainer" class="fixed bottom-4 right-4 z-50 space-y-2 max-w-sm"></div>
 
   <!-- Modal Backdrop -->
-  <div id="modalOverlay" class="fixed inset-0 bg-[#290c1c]/50 backdrop-blur-xs z-40 hidden items-center justify-center p-4">
+  <div id="modalOverlay" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-40 hidden items-center justify-center p-4">
     <div id="modalContent" class="bg-white rounded-2xl shadow-xl w-full max-w-lg max-h-[90vh] overflow-y-auto custom-scroll p-5 sm:p-6"></div>
   </div>
 
@@ -202,17 +157,8 @@
           monthlyLivingCap: 4500000,
           monthlySavingsTarget: 500000,
           walletAlertThreshold: 1500000,
-          goldPricePerGram: 1450000,
-          privacyMode: false,
-          emergencyFundTarget: 15000000,
-          goldGramTarget: 10
+          goldPricePerGram: 1450000
         },
-        quickTemplates: [
-          { id: 'tpl_1', label: '⛽ Bensin', type: 'expense', amount: 50000, account: 'dompetTunai', category: 'Biaya Hidup (Makan, Bensin, Harian)', note: 'Isi bensin' },
-          { id: 'tpl_2', label: '🍱 Makan Harian', type: 'expense', amount: 35000, account: 'dompetTunai', category: 'Biaya Hidup (Makan, Bensin, Harian)', note: 'Makan harian' },
-          { id: 'tpl_3', label: '💝 Bantu Orang Tua', type: 'expense', amount: 2300000, account: 'rekeningUtama', category: 'Bantu Orang Tua', note: 'Transfer rutin orang tua' },
-          { id: 'tpl_4', label: '🏠 Bayar Kost', type: 'expense', amount: 900000, account: 'rekeningUtama', category: 'Kost', note: 'Bayar kost bulanan' }
-        ],
         accounts: {
           rekeningUtama: 5521000,
           dompetTunai: 750000,
@@ -233,7 +179,6 @@
         debts: [
           { id: 'debt1', person: 'Pinjaman Personal', remaining: 1000000, note: 'Dana talangan keluarga' }
         ],
-        receivables: [],
         budgetItems: [
           { id: 'b_rumah', name: 'Cicilan Rumah', group: 'kewajiban', limit: 1600000 },
           { id: 'b_motor', name: 'Cicilan Motor', group: 'kewajiban', limit: 829000 },
@@ -268,8 +213,7 @@
           ...def,
           ...parsed,
           settings: { ...def.settings, ...(parsed.settings || {}) },
-          accounts: { ...def.accounts, ...(parsed.accounts || {}) },
-          quickTemplates: Array.isArray(parsed.quickTemplates) ? parsed.quickTemplates : def.quickTemplates
+          accounts: { ...def.accounts, ...(parsed.accounts || {}) }
         };
       } catch (e) {
         return getDefaultState();
@@ -294,33 +238,11 @@
     let state = loadState();
     let currentTab = 'dashboard';
     let cashflowChartInstance = null;
-    let categoryDonutInstance = null;
-    let trendChartInstance = null;
 
     function formatRp(num) {
-      if (state?.settings?.privacyMode) return 'Rp ••••••';
       const val = Math.round(Number(num) || 0);
       const sign = val < 0 ? '-' : '';
       return sign + 'Rp ' + Math.abs(val).toLocaleString('id-ID');
-    }
-
-    function togglePrivacyMode() {
-      state.settings.privacyMode = !state.settings.privacyMode;
-      saveState();
-      updatePrivacyButtonUI();
-      render();
-      showToast(state.settings.privacyMode ? 'Mode Privasi aktif (nominal disembunyikan)' : 'Mode Privasi dimatikan');
-    }
-
-    function updatePrivacyButtonUI() {
-      const btn = document.getElementById('btnPrivacyMode');
-      const lbl = document.getElementById('privacyBtnLabel');
-      if (!btn || !lbl) return;
-      const isPriv = !!state.settings.privacyMode;
-      lbl.textContent = isPriv ? 'Tampilkan' : 'Privasi';
-      btn.className = isPriv
-        ? 'px-2.5 py-2 rounded-xl border border-pink-300 bg-pink-100 text-pink-800 text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition'
-        : 'px-2.5 py-2 rounded-xl border border-pink-100 bg-white hover:bg-pink-50/40 text-[#592e46] text-xs sm:text-sm font-medium flex items-center gap-1.5 transition';
     }
 
     function escapeHtml(str) {
@@ -337,7 +259,7 @@
         ? 'bg-rose-600 text-white'
         : type === 'warning'
         ? 'bg-amber-600 text-white'
-        : 'bg-[#4a1834] text-white';
+        : 'bg-slate-900 text-white';
       const el = document.createElement('div');
       el.className = `${colors} px-4 py-3 rounded-xl shadow-lg text-xs sm:text-sm font-medium flex items-center gap-2 transition-all`;
       el.innerHTML = `<span>${escapeHtml(message)}</span>`;
@@ -379,7 +301,7 @@
       return map[key] || key;
     }
 
-    function computeSummary(targetMonth) {
+    function computeSummary() {
       const acc = state.accounts;
       const pendingPnbp = state.pnbpLogs
         .filter(p => p.status === 'pending')
@@ -400,12 +322,11 @@
       }, 0);
       const monthlyInstallmentsTotal = state.installments.reduce((s, i) => s + Number(i.monthlyAmount || 0), 0);
       const totalPersonalDebt = state.debts.reduce((s, d) => s + Number(d.remaining || 0), 0);
-      const totalReceivables = (state.receivables || []).reduce((s, r) => s + Number(r.remaining || 0), 0);
 
       const totalLiabilities = totalCcBalance + totalInstallmentsRemaining + totalPersonalDebt;
       const netWorth = (totalLiquid + totalSavings) - pendingPnbp - totalCcBalance - totalPersonalDebt;
 
-      const currentMonth = targetMonth || window._selectedMonth || new Date().toISOString().slice(0, 7);
+      const currentMonth = new Date().toISOString().slice(0, 7);
       const monthTx = state.transactions.filter(t => (t.date || '').startsWith(currentMonth));
       const monthIncome = monthTx.filter(t => t.type === 'income').reduce((s, t) => s + Number(t.amount), 0);
       const monthExpense = monthTx.filter(t => t.type === 'expense').reduce((s, t) => s + Number(t.amount), 0);
@@ -425,7 +346,6 @@
         .reduce((s, t) => s + Number(t.amount), 0);
 
       return {
-        selectedMonth: currentMonth,
         pendingPnbp,
         settledPnbp,
         totalLiquid,
@@ -436,7 +356,6 @@
         monthlyInstallmentsTotal,
         totalInstallmentsRemaining,
         totalPersonalDebt,
-        totalReceivables,
         totalLiabilities,
         netWorth,
         monthIncome,
@@ -444,41 +363,6 @@
         weekLivingSpent,
         monthLivingSpent
       };
-    }
-
-    function getDueReminders() {
-      const todayDay = new Date().getDate();
-      const items = [];
-      state.creditCards.forEach(cc => {
-        if (Number(cc.balance) > 0) {
-          const diff = Number(cc.dueDay) - todayDay;
-          if (diff >= 0 && diff <= 5) {
-            items.push({ kind: 'CC', name: cc.name, dueDay: cc.dueDay, diff, amount: cc.minPayment });
-          }
-        }
-      });
-      state.installments.forEach(inst => {
-        if (Number(inst.paidCount) < Number(inst.totalTenor)) {
-          const diff = Number(inst.dueDay) - todayDay;
-          if (diff >= 0 && diff <= 5) {
-            items.push({ kind: 'Cicilan', name: inst.name, dueDay: inst.dueDay, diff, amount: inst.monthlyAmount });
-          }
-        }
-      });
-      return items.sort((a, b) => a.diff - b.diff);
-    }
-
-    function getCatStreakInfo(weekPct) {
-      if (weekPct < 70) return { badge: '🏆 Kucing Hemat Emas', desc: 'Zona Hijau (<70%)', cls: 'bg-emerald-100 text-emerald-800 border-emerald-200' };
-      if (weekPct <= 90) return { badge: '🐾 Kucing Waspada', desc: 'Zona Kuning (70–90%)', cls: 'bg-amber-100 text-amber-800 border-amber-200' };
-      return { badge: '🚨 Mode Rem Jajan', desc: 'Zona Merah (>90%)', cls: 'bg-rose-100 text-rose-800 border-rose-200' };
-    }
-
-    function getAvailableMonths() {
-      const set = new Set([new Date().toISOString().slice(0, 7)]);
-      state.transactions.forEach(t => { if (t.date && t.date.length >= 7) set.add(t.date.slice(0, 7)); });
-      state.pnbpLogs.forEach(p => { if (p.date && p.date.length >= 7) set.add(p.date.slice(0, 7)); });
-      return Array.from(set).sort().reverse();
     }
 
     function setTab(tab) {
@@ -531,206 +415,80 @@
       const priorityCard = state.creditCards.find(c => c.isPriority) || state.creditCards[0];
       const needCashDeposit = acc.dompetTunai >= state.settings.walletAlertThreshold;
 
-      const kittyMood = weekPct >= 90
-        ? 'Meow! Jatah mingguan hampir habis, yuk rem jajan dulu hari ini! 🐾'
-        : weekPct >= 70
-          ? 'Meow! Pengeluaran mulai naik, tetap jaga dompet tetap manis ya~ 💖'
-          : 'Meow! Keuanganmu terlihat rapi &amp; aman hari ini. Semangat menabung! ✨';
-      const streak = getCatStreakInfo(weekPct);
-      const dueList = getDueReminders();
-      const dayNum = new Date().getDay();
-      const isWeekday = dayNum >= 1 && dayNum <= 5;
-      const availMonths = getAvailableMonths();
-      const selMonth = sum.selectedMonth;
-
       container.innerHTML = `
-        <!-- Festive Kitty Banner -->
-        <section class="relative overflow-hidden rounded-2xl border border-pink-200 bg-gradient-to-r from-pink-100/90 via-rose-50 to-purple-100/90 p-4 sm:p-5 shadow-xs">
-          <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
-            <div class="flex items-center gap-4">
-              <div class="w-20 h-20 sm:w-24 sm:h-24 flex-shrink-0 rounded-2xl bg-white/85 border border-pink-200 shadow-xs flex items-center justify-center p-1.5">
-                <svg viewBox="0 0 120 120" class="w-full h-full cat-float" aria-hidden="true">
-                  <!-- Sparkles -->
-                  <path d="M16 24 L19 16 L22 24 L30 27 L22 30 L19 38 L16 30 L8 27 Z" fill="#f472b6" class="cat-sparkle"/>
-                  <path d="M100 20 L102 14 L104 20 L110 22 L104 24 L102 30 L100 24 L94 22 Z" fill="#fbbf24" class="cat-sparkle"/>
-                  <circle cx="98" cy="46" r="3" fill="#c084fc" class="cat-sparkle"/>
-                  <!-- Cat Ears -->
-                  <path d="M30 48 L34 20 L52 36 Z" fill="#fff5f7" stroke="#db2777" stroke-width="3" stroke-linejoin="round"/>
-                  <path d="M90 48 L86 20 L68 36 Z" fill="#fff5f7" stroke="#db2777" stroke-width="3" stroke-linejoin="round"/>
-                  <path d="M35 44 L37 27 L48 37 Z" fill="#fbcfe8"/>
-                  <path d="M85 44 L83 27 L72 37 Z" fill="#fbcfe8"/>
-                  <!-- Cat Body -->
-                  <path d="M34 84 Q34 106 60 106 Q86 106 86 84 L82 68 L38 68 Z" fill="#fff5f7" stroke="#db2777" stroke-width="3"/>
-                  <!-- Pink Bow -->
-                  <polygon points="60,73 48,66 48,80" fill="#ec4899" stroke="#be185d" stroke-width="1.8" stroke-linejoin="round"/>
-                  <polygon points="60,73 72,66 72,80" fill="#ec4899" stroke="#be185d" stroke-width="1.8" stroke-linejoin="round"/>
-                  <circle cx="60" cy="73" r="4" fill="#fbcfe8" stroke="#be185d" stroke-width="1.8"/>
-                  <!-- Cat Head -->
-                  <ellipse cx="60" cy="54" rx="31" ry="25" fill="#fff5f7" stroke="#db2777" stroke-width="3"/>
-                  <!-- Eyes -->
-                  <circle cx="47" cy="52" r="4.2" fill="#4a1834"/>
-                  <circle cx="73" cy="52" r="4.2" fill="#4a1834"/>
-                  <circle cx="48.5" cy="50.3" r="1.5" fill="#ffffff"/>
-                  <circle cx="74.5" cy="50.3" r="1.5" fill="#ffffff"/>
-                  <!-- Blush -->
-                  <ellipse cx="38" cy="59" rx="5.5" ry="3" fill="#f9a8d4" opacity="0.85"/>
-                  <ellipse cx="82" cy="59" rx="5.5" ry="3" fill="#f9a8d4" opacity="0.85"/>
-                  <!-- Nose & Mouth -->
-                  <polygon points="60,57 57,54 63,54" fill="#fb7185"/>
-                  <path d="M52 60 Q56 64 60 60 Q64 64 68 60" fill="none" stroke="#4a1834" stroke-width="2.2" stroke-linecap="round"/>
-                  <!-- Whiskers -->
-                  <line x1="23" y1="53" x2="34" y2="55" stroke="#f472b6" stroke-width="2" stroke-linecap="round"/>
-                  <line x1="22" y1="60" x2="34" y2="59" stroke="#f472b6" stroke-width="2" stroke-linecap="round"/>
-                  <line x1="97" y1="53" x2="86" y2="55" stroke="#f472b6" stroke-width="2" stroke-linecap="round"/>
-                  <line x1="98" y1="60" x2="86" y2="59" stroke="#f472b6" stroke-width="2" stroke-linecap="round"/>
-                  <!-- Gold Coin in Paws -->
-                  <circle cx="88" cy="90" r="13" fill="#fbbf24" stroke="#b45309" stroke-width="2.5"/>
-                  <circle cx="88" cy="90" r="9" fill="none" stroke="#fef3c7" stroke-width="1.5"/>
-                  <text x="88" y="94" text-anchor="middle" font-size="10" font-weight="bold" fill="#78350f">Rp</text>
-                  <!-- Paws -->
-                  <ellipse cx="45" cy="88" rx="6" ry="5" fill="#fff5f7" stroke="#db2777" stroke-width="2.2"/>
-                  <ellipse cx="75" cy="91" rx="6" ry="5" fill="#fff5f7" stroke="#db2777" stroke-width="2.2"/>
-                </svg>
-              </div>
-              <div class="space-y-1">
-                <div class="flex flex-wrap items-center gap-1.5">
-                  <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-white/80 border border-pink-200 text-[11px] font-bold text-pink-700">🐾 Asisten Kucing Bendahara</span>
-                  <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full border text-[11px] font-bold ${streak.cls}">${streak.badge}</span>
-                </div>
-                <h3 class="text-sm sm:text-base font-extrabold text-[#3b1d2e]">Halo! Selamat Datang di KasPribadi</h3>
-                <p class="text-xs text-[#6e425a]">${kittyMood}</p>
-              </div>
-            </div>
-            <div class="flex items-center gap-2 self-end sm:self-center">
-              <button type="button" onclick="openTxModal()" class="px-3 py-2 rounded-xl bg-white/90 hover:bg-white border border-pink-200 text-pink-700 text-xs font-bold shadow-xs transition">
-                + Catat Cepat
-              </button>
-              <button type="button" onclick="openAturSaldoModal()" class="px-3 py-2 rounded-xl bg-pink-500 hover:bg-pink-600 text-white text-xs font-bold shadow-xs transition">
-                Atur Saldo
-              </button>
-            </div>
-          </div>
-        </section>
-
-        ${(dueList.length > 0 || (isWeekday && (sum.pendingPnbp > 0 || needCashDeposit))) ? `
-        <!-- Pengingat Jatuh Tempo & PNBP Hari Kerja -->
-        <section class="grid grid-cols-1 md:grid-cols-2 gap-3">
-          ${(isWeekday && (sum.pendingPnbp > 0 || needCashDeposit)) ? `
-            <div class="rounded-2xl border border-purple-200 bg-purple-50/90 p-3.5 flex items-center justify-between gap-3 text-xs">
-              <div>
-                <div class="font-bold text-purple-900">🏛️ Pengingat Setor PNBP Hari Kerja</div>
-                <div class="text-[11px] text-purple-700 mt-0.5">${sum.pendingPnbp > 0 ? `Ada titipan PNBP belum disetor: <strong>${formatRp(sum.pendingPnbp)}</strong>.` : ''} ${needCashDeposit ? 'Saldo Dompet Tunai melebihi batas aman — segera setor ke Rekening Utama.' : ''}</div>
-              </div>
-              <button type="button" onclick="setTab('pnbp')" class="px-3 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-700 text-white font-semibold whitespace-nowrap">Cek PNBP</button>
-            </div>
-          ` : ''}
-          ${dueList.length > 0 ? `
-            <div class="rounded-2xl border border-amber-200 bg-amber-50/90 p-3.5 flex items-center justify-between gap-3 text-xs">
-              <div>
-                <div class="font-bold text-amber-900">⏰ Jatuh Tempo Terdekat (${dueList.length} pos)</div>
-                <div class="text-[11px] text-amber-800 mt-0.5">${dueList.slice(0, 2).map(d => `${escapeHtml(d.name)} (Tgl ${d.dueDay}, ${d.diff === 0 ? 'Hari ini!' : d.diff + ' hr lagi'})`).join(' • ')}</div>
-              </div>
-              <button type="button" onclick="setTab('kewajiban')" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-[#3b1d2e] font-bold whitespace-nowrap">Bayar</button>
-            </div>
-          ` : ''}
-        </section>
-        ` : ''}
-
-        <!-- Quick Add Templates -->
-        <section class="bg-white rounded-2xl px-4 py-3 border border-pink-100 shadow-xs flex flex-wrap items-center justify-between gap-2">
-          <div class="flex flex-wrap items-center gap-2">
-            <span class="text-[11px] font-bold uppercase tracking-wider text-[#875a72] mr-1">⚡ Catat 1-Klik:</span>
-            ${(state.quickTemplates || []).map(tpl => `
-              <button type="button" onclick="applyQuickTemplate('${tpl.id}')" class="px-2.5 py-1.5 rounded-xl bg-pink-50/80 hover:bg-pink-100 border border-pink-200 text-xs font-semibold text-[#4a2338] transition">
-                ${escapeHtml(tpl.label)} <span class="text-pink-700 font-bold">(${formatRp(tpl.amount)})</span>
-              </button>
-            `).join('')}
-          </div>
-          <button type="button" onclick="openManageTemplatesModal()" class="text-[11px] font-semibold text-pink-600 hover:underline">Kelola Template</button>
-        </section>
-
         <!-- 4 Wadah Aset -->
-        <section class="space-y-3">
-          <div class="flex items-center justify-between">
-            <h3 class="text-xs font-bold uppercase tracking-wider text-[#875a72]">4 Wadah Aset Saat Ini</h3>
-            <button type="button" onclick="openAturSaldoModal()" class="text-xs font-semibold text-pink-600 hover:text-pink-700 flex items-center gap-1 transition">
-              <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>
-              <span>Atur / Koreksi Saldo</span>
-            </button>
-          </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-          <div class="bg-white rounded-2xl p-4 border border-pink-100 border-l-4 border-l-pink-500 shadow-xs">
-            <div class="flex items-center justify-between text-xs text-[#875a72] mb-1">
+        <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+          <div class="bg-white rounded-2xl p-4 border border-slate-200 border-l-4 border-l-blue-600 shadow-xs">
+            <div class="flex items-center justify-between text-xs text-slate-500 mb-1">
               <span class="font-medium">1. Rekening Utama</span>
-              <span class="px-2 py-0.5 rounded-full bg-pink-50 text-pink-700 font-medium">Operasional</span>
+              <span class="px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 font-medium">Operasional</span>
             </div>
-            <div class="text-xl font-bold text-[#3b1d2e]">${formatRp(acc.rekeningUtama)}</div>
-            <p class="text-[11px] text-[#a3758d] mt-1">Gaji, cicilan, &amp; jalur setor PNBP</p>
+            <div class="text-xl font-bold text-slate-900">${formatRp(acc.rekeningUtama)}</div>
+            <p class="text-[11px] text-slate-400 mt-1">Gaji, cicilan, &amp; jalur setor PNBP</p>
           </div>
 
-          <div class="bg-white rounded-2xl p-4 border border-pink-100 border-l-4 border-l-rose-400 shadow-xs">
-            <div class="flex items-center justify-between text-xs text-[#875a72] mb-1">
+          <div class="bg-white rounded-2xl p-4 border border-slate-200 border-l-4 border-l-teal-500 shadow-xs">
+            <div class="flex items-center justify-between text-xs text-slate-500 mb-1">
               <span class="font-medium">2. Dompet Tunai</span>
-              <span class="px-2 py-0.5 rounded-full bg-purple-50 text-purple-700 font-medium">Uang Fisik</span>
+              <span class="px-2 py-0.5 rounded-full bg-teal-50 text-teal-700 font-medium">Uang Fisik</span>
             </div>
-            <div class="text-xl font-bold text-[#3b1d2e]">${formatRp(acc.dompetTunai)}</div>
-            <p class="text-[11px] ${needCashDeposit ? 'text-amber-600 font-semibold' : 'text-[#a3758d]'} mt-1">
+            <div class="text-xl font-bold text-slate-900">${formatRp(acc.dompetTunai)}</div>
+            <p class="text-[11px] ${needCashDeposit ? 'text-amber-600 font-semibold' : 'text-slate-400'} mt-1">
               ${needCashDeposit ? 'Melebihi batas aman — waktunya setor tunai ke bank' : 'Termasuk uang pengganti PNBP'}
             </p>
           </div>
 
-          <div class="bg-white rounded-2xl p-4 border border-pink-100 border-l-4 border-l-violet-500 shadow-xs">
-            <div class="flex items-center justify-between text-xs text-[#875a72] mb-1">
+          <div class="bg-white rounded-2xl p-4 border border-slate-200 border-l-4 border-l-indigo-600 shadow-xs">
+            <div class="flex items-center justify-between text-xs text-slate-500 mb-1">
               <span class="font-medium">3. Rekening Tabungan</span>
-              <span class="px-2 py-0.5 rounded-full bg-violet-50 text-violet-700 font-medium">Fleksibel</span>
+              <span class="px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 font-medium">Diamankan</span>
             </div>
-            <div class="text-xl font-bold text-[#3b1d2e]">${formatRp(acc.rekeningTabungan)}</div>
-            <p class="text-[11px] text-[#a3758d] mt-1">Simpanan &amp; dapat dipakai transaksi</p>
+            <div class="text-xl font-bold text-slate-900">${formatRp(acc.rekeningTabungan)}</div>
+            <p class="text-[11px] text-slate-400 mt-1">Terpisah dari uang harian</p>
           </div>
 
-          <div class="bg-white rounded-2xl p-4 border border-pink-100 border-l-4 border-l-amber-500 shadow-xs">
-            <div class="flex items-center justify-between text-xs text-[#875a72] mb-1">
+          <div class="bg-white rounded-2xl p-4 border border-slate-200 border-l-4 border-l-amber-500 shadow-xs">
+            <div class="flex items-center justify-between text-xs text-slate-500 mb-1">
               <span class="font-medium">4. Tabungan Emas</span>
               <span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 font-medium">${Number(acc.tabunganEmasGram).toFixed(2)} gr</span>
             </div>
-            <div class="text-xl font-bold text-[#3b1d2e]">${formatRp(acc.tabunganEmasRp)}</div>
-            <p class="text-[11px] text-[#a3758d] mt-1">Aset emas &amp; progres cicilan emas</p>
-          </div>
+            <div class="text-xl font-bold text-slate-900">${formatRp(acc.tabunganEmasRp)}</div>
+            <p class="text-[11px] text-slate-400 mt-1">Aset emas &amp; progres cicilan emas</p>
           </div>
         </section>
 
         <!-- Advisor Banner & Weekly Cap -->
         <section class="grid grid-cols-1 lg:grid-cols-3 gap-4">
-          <div class="lg:col-span-2 bg-white rounded-2xl p-5 border border-pink-100 shadow-xs space-y-3">
+          <div class="lg:col-span-2 bg-white rounded-2xl p-5 border border-slate-200 shadow-xs space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h3 class="text-sm font-bold text-[#3b1d2e]">Batas Biaya Hidup Mingguan (Anti-Minus)</h3>
-                <p class="text-xs text-[#875a72]">Jatah makan, bensin, &amp; harian minggu ini dari target Rp 4.500.000/bln</p>
+                <h3 class="text-sm font-bold text-slate-900">Batas Biaya Hidup Mingguan (Anti-Minus)</h3>
+                <p class="text-xs text-slate-500">Jatah makan, bensin, &amp; harian minggu ini dari target Rp 4.500.000/bln</p>
               </div>
               <span class="text-xs font-semibold px-2.5 py-1 rounded-full border ${weekBadge}">
                 ${weekPct}% Terpakai (${weekPct >= 90 ? 'Merah: Rem!' : weekPct >= 70 ? 'Kuning: Waspada' : 'Hijau: Aman'})
               </span>
             </div>
-            <div class="w-full h-3 bg-pink-50 rounded-full overflow-hidden">
+            <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden">
               <div class="h-full ${weekColor} transition-all duration-300" style="width: ${weekPct}%"></div>
             </div>
-            <div class="flex flex-wrap items-center justify-between text-xs text-[#6e425a]">
-              <span>Terpakai minggu ini: <strong class="text-[#3b1d2e]">${formatRp(sum.weekLivingSpent)}</strong></span>
+            <div class="flex flex-wrap items-center justify-between text-xs text-slate-600">
+              <span>Terpakai minggu ini: <strong class="text-slate-900">${formatRp(sum.weekLivingSpent)}</strong></span>
               <span>Sisa aman minggu ini: <strong class="${state.settings.weeklyLivingCap - sum.weekLivingSpent < 0 ? 'text-rose-600' : 'text-emerald-600'}">${formatRp(state.settings.weeklyLivingCap - sum.weekLivingSpent)}</strong> dari ${formatRp(state.settings.weeklyLivingCap)}</span>
             </div>
           </div>
 
-          <div class="bg-gradient-to-br from-[#4a1834] to-[#6b2149] text-white rounded-2xl p-5 shadow-xs flex flex-col justify-between">
+          <div class="bg-slate-900 text-white rounded-2xl p-5 shadow-xs flex flex-col justify-between">
             <div>
-              <div class="flex items-center justify-between text-xs text-[#a3758d] mb-1">
+              <div class="flex items-center justify-between text-xs text-slate-400 mb-1">
                 <span>Kas Pribadi Bersih (Likuid)</span>
-                <span class="text-pink-300 font-medium">Non-PNBP</span>
+                <span class="text-teal-400 font-medium">Non-PNBP</span>
               </div>
               <div class="text-2xl font-extrabold text-white">${formatRp(sum.netPersonalCash)}</div>
-              <p class="text-[11px] text-[#a3758d] mt-1">Titipan PNBP belum disetor: <strong class="text-amber-300">${formatRp(sum.pendingPnbp)}</strong></p>
+              <p class="text-[11px] text-slate-400 mt-1">Titipan PNBP belum disetor: <strong class="text-amber-300">${formatRp(sum.pendingPnbp)}</strong></p>
             </div>
-            <div class="mt-4 pt-3 border-t border-pink-800/50 flex items-center justify-between text-xs">
-              <span class="text-[#a3758d]">Prioritas Lunas #1:</span>
+            <div class="mt-4 pt-3 border-t border-slate-800 flex items-center justify-between text-xs">
+              <span class="text-slate-400">Prioritas Lunas #1:</span>
               <span class="font-semibold text-amber-300 truncate max-w-[170px]">${escapeHtml(priorityCard ? priorityCard.name : '-')}</span>
             </div>
           </div>
@@ -738,68 +496,51 @@
 
         <!-- Chart + Kewajiban -->
         <section class="grid grid-cols-1 lg:grid-cols-5 gap-4">
-          <div class="lg:col-span-3 bg-white rounded-2xl p-5 border border-pink-100 shadow-xs space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="lg:col-span-3 bg-white rounded-2xl p-5 border border-slate-200 shadow-xs">
+            <div class="flex items-center justify-between mb-3">
               <div>
-                <h3 class="text-sm font-bold text-[#3b1d2e]">Arus Kas Pribadi &amp; Proporsi Kategori</h3>
-                <p class="text-xs text-[#875a72]">Mutasi PNBP otomatis dikecualikan agar grafik tetap akurat</p>
+                <h3 class="text-sm font-bold text-slate-900">Arus Kas Pribadi Bulan Ini</h3>
+                <p class="text-xs text-slate-500">Mutasi PNBP otomatis dikecualikan agar grafik tetap akurat</p>
               </div>
-              <div class="flex items-center gap-3 text-xs">
-                <select onchange="window._selectedMonth=this.value; render();" class="border border-pink-200 rounded-lg px-2 py-1 text-xs font-semibold text-[#4a2338] bg-pink-50/50">
-                  ${availMonths.map(m => `<option value="${m}" ${m === selMonth ? 'selected' : ''}>${m}</option>`).join('')}
-                </select>
-                <div>
-                  <span class="text-[#875a72]">Selisih:</span>
-                  <strong class="${sum.monthIncome - sum.monthExpense >= 0 ? 'text-emerald-600' : 'text-rose-600'}">${formatRp(sum.monthIncome - sum.monthExpense)}</strong>
-                </div>
+              <div class="text-right text-xs">
+                <span class="text-slate-500">Selisih:</span>
+                <strong class="${sum.monthIncome - sum.monthExpense >= 0 ? 'text-emerald-600' : 'text-rose-600'}">${formatRp(sum.monthIncome - sum.monthExpense)}</strong>
               </div>
             </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div class="relative h-56">
-                <canvas id="cashflowChart"></canvas>
-              </div>
-              <div class="relative h-56">
-                <canvas id="categoryDonutChart"></canvas>
-              </div>
+            <div class="relative h-64">
+              <canvas id="cashflowChart"></canvas>
             </div>
           </div>
 
-          <div class="lg:col-span-2 bg-white rounded-2xl p-5 border border-pink-100 shadow-xs flex flex-col justify-between">
+          <div class="lg:col-span-2 bg-white rounded-2xl p-5 border border-slate-200 shadow-xs flex flex-col justify-between">
             <div>
               <div class="flex items-center justify-between mb-3">
-                <h3 class="text-sm font-bold text-[#3b1d2e]">Ringkasan Kewajiban &amp; CC</h3>
-                <button type="button" onclick="setTab('kewajiban')" class="text-xs font-semibold text-pink-600 hover:underline">Kelola</button>
+                <h3 class="text-sm font-bold text-slate-900">Ringkasan Kewajiban &amp; CC</h3>
+                <button type="button" onclick="setTab('kewajiban')" class="text-xs font-semibold text-blue-600 hover:underline">Kelola</button>
               </div>
               <div class="space-y-2.5">
                 ${state.installments.map(inst => `
-                  <div class="flex items-center justify-between p-2.5 rounded-xl bg-pink-50/40 border border-pink-100/70">
+                  <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-100">
                     <div>
-                      <div class="text-xs font-semibold text-[#4a2338]">${escapeHtml(inst.name)}</div>
-                      <div class="text-[11px] text-[#875a72]">Angsuran ke-${inst.paidCount}/${inst.totalTenor} • Tgl ${inst.dueDay}</div>
+                      <div class="text-xs font-semibold text-slate-800">${escapeHtml(inst.name)}</div>
+                      <div class="text-[11px] text-slate-500">Angsuran ke-${inst.paidCount}/${inst.totalTenor} • Tgl ${inst.dueDay}</div>
                     </div>
-                    <div class="text-xs font-bold text-[#3b1d2e]">${formatRp(inst.monthlyAmount)}</div>
+                    <div class="text-xs font-bold text-slate-900">${formatRp(inst.monthlyAmount)}</div>
                   </div>
                 `).join('')}
                 <div class="flex items-center justify-between p-2.5 rounded-xl bg-amber-50/70 border border-amber-200/60">
                   <div>
-                    <div class="text-xs font-semibold text-[#4a2338]">Total Tagihan 3 Kartu Kredit</div>
-                    <div class="text-[11px] text-[#6e425a]">Min. payment gabungan: ${formatRp(sum.totalCcMin)}</div>
+                    <div class="text-xs font-semibold text-slate-800">Total Tagihan 3 Kartu Kredit</div>
+                    <div class="text-[11px] text-slate-600">Min. payment gabungan: ${formatRp(sum.totalCcMin)}</div>
                   </div>
                   <div class="text-xs font-bold text-amber-800">${formatRp(sum.totalCcBalance)}</div>
                 </div>
-                <div class="flex items-center justify-between p-2.5 rounded-xl bg-pink-50/40 border border-pink-100/70">
+                <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-100">
                   <div>
-                    <div class="text-xs font-semibold text-[#4a2338]">Utang Personal</div>
-                    <div class="text-[11px] text-[#875a72]">${state.debts.filter(d => d.remaining > 0).length} pos aktif</div>
+                    <div class="text-xs font-semibold text-slate-800">Utang Personal</div>
+                    <div class="text-[11px] text-slate-500">${state.debts.filter(d => d.remaining > 0).length} pos aktif</div>
                   </div>
-                  <div class="text-xs font-bold text-[#3b1d2e]">${formatRp(sum.totalPersonalDebt)}</div>
-                </div>
-                <div class="flex items-center justify-between p-2.5 rounded-xl bg-teal-50/60 border border-teal-200/60">
-                  <div>
-                    <div class="text-xs font-semibold text-[#4a2338]">Piutang (Uang Dipinjamkan)</div>
-                    <div class="text-[11px] text-[#6e425a]">${(state.receivables || []).filter(r => r.remaining > 0).length} orang belum lunas</div>
-                  </div>
-                  <div class="text-xs font-bold text-teal-700">${formatRp(sum.totalReceivables)}</div>
+                  <div class="text-xs font-bold text-slate-900">${formatRp(sum.totalPersonalDebt)}</div>
                 </div>
               </div>
             </div>
@@ -807,18 +548,18 @@
         </section>
 
         <!-- Aktivitas & Log PNBP Terbaru -->
-        <section class="bg-white rounded-2xl p-5 border border-pink-100 shadow-xs">
+        <section class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-            <h3 class="text-sm font-bold text-[#3b1d2e]">Aktivitas Keuangan &amp; Log PNBP Terbaru</h3>
+            <h3 class="text-sm font-bold text-slate-900">Aktivitas Keuangan &amp; Log PNBP Terbaru</h3>
             <div class="flex gap-3 text-xs">
-              <button type="button" onclick="setTab('transaksi')" class="text-pink-600 font-semibold hover:underline">Semua Transaksi</button>
-              <button type="button" onclick="setTab('pnbp')" class="text-purple-600 font-semibold hover:underline">Log PNBP</button>
+              <button type="button" onclick="setTab('transaksi')" class="text-blue-600 font-semibold hover:underline">Semua Transaksi</button>
+              <button type="button" onclick="setTab('pnbp')" class="text-teal-600 font-semibold hover:underline">Log PNBP</button>
             </div>
           </div>
           <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse text-xs">
               <thead>
-                <tr class="border-b border-pink-100 text-[#875a72]">
+                <tr class="border-b border-slate-200 text-slate-500">
                   <th class="py-2 pr-3 font-medium">Tanggal</th>
                   <th class="py-2 pr-3 font-medium">Keterangan</th>
                   <th class="py-2 pr-3 font-medium">Jalur / Wadah</th>
@@ -827,9 +568,9 @@
               </thead>
               <tbody class="divide-y divide-slate-100">
                 ${getMergedRecentRows(7).map(r => `
-                  <tr class="hover:bg-pink-50/40">
-                    <td class="py-2.5 pr-3 text-[#875a72] whitespace-nowrap">${escapeHtml(r.date)}</td>
-                    <td class="py-2.5 pr-3 font-medium text-[#4a2338]">${escapeHtml(r.title)}</td>
+                  <tr class="hover:bg-slate-50">
+                    <td class="py-2.5 pr-3 text-slate-500 whitespace-nowrap">${escapeHtml(r.date)}</td>
+                    <td class="py-2.5 pr-3 font-medium text-slate-800">${escapeHtml(r.title)}</td>
                     <td class="py-2.5 pr-3"><span class="px-2 py-0.5 rounded-full text-[11px] font-medium ${r.badgeClass}">${escapeHtml(r.badge)}</span></td>
                     <td class="py-2.5 text-right font-bold whitespace-nowrap ${r.amountClass}">${r.amountText}</td>
                   </tr>
@@ -841,7 +582,6 @@
       `;
 
       renderCashflowChart(sum);
-      renderCategoryDonutChart(sum.selectedMonth);
     }
 
     function getMergedRecentRows(limit) {
@@ -849,16 +589,16 @@
         date: t.date,
         title: `${t.category}${t.note ? ' — ' + t.note : ''}`,
         badge: t.type === 'transfer' ? `${getAccountLabel(t.fromAccount)} → ${getAccountLabel(t.toAccount)}` : getAccountLabel(t.account),
-        badgeClass: t.type === 'income' ? 'bg-emerald-50 text-emerald-700' : t.type === 'transfer' ? 'bg-pink-50 text-pink-700' : 'bg-pink-50 text-[#592e46]',
-        amountClass: t.type === 'income' ? 'text-emerald-600' : t.type === 'transfer' ? 'text-pink-600' : 'text-rose-600',
+        badgeClass: t.type === 'income' ? 'bg-emerald-50 text-emerald-700' : t.type === 'transfer' ? 'bg-blue-50 text-blue-700' : 'bg-slate-100 text-slate-700',
+        amountClass: t.type === 'income' ? 'text-emerald-600' : t.type === 'transfer' ? 'text-blue-600' : 'text-rose-600',
         amountText: (t.type === 'income' ? '+' : t.type === 'expense' ? '-' : '') + formatRp(t.amount)
       }));
       const pnbpRows = state.pnbpLogs.map(p => ({
         date: p.date,
         title: `PNBP${p.note ? ': ' + p.note : ''}${p.billingCode ? ' (' + p.billingCode + ')' : ''}`,
         badge: p.status === 'settled' ? 'PNBP Lunas (Tunai↔Rek)' : 'PNBP Titipan Belum Disetor',
-        badgeClass: p.status === 'settled' ? 'bg-purple-50 text-purple-700' : 'bg-amber-50 text-amber-700',
-        amountClass: 'text-purple-700',
+        badgeClass: p.status === 'settled' ? 'bg-teal-50 text-teal-700' : 'bg-amber-50 text-amber-700',
+        amountClass: 'text-teal-700',
         amountText: formatRp(p.amount)
       }));
       return [...txRows, ...pnbpRows].sort((a, b) => (b.date || '').localeCompare(a.date || '')).slice(0, limit);
@@ -876,7 +616,7 @@
           datasets: [{
             label: 'Nominal (Rp)',
             data: [sum.monthIncome, sum.monthExpense, sum.monthlyInstallmentsTotal + sum.totalCcMin, sum.totalSavings],
-            backgroundColor: ['#10b981', '#f43f5e', '#f59e0b', '#ec4899'],
+            backgroundColor: ['#10b981', '#ef4444', '#f59e0b', '#3b82f6'],
             borderRadius: 8
           }]
         },
@@ -890,7 +630,7 @@
             y: {
               beginAtZero: true,
               ticks: {
-                callback: v => state?.settings?.privacyMode ? 'Rp ••' : 'Rp ' + (v / 1000000).toFixed(1) + 'jt'
+                callback: v => 'Rp ' + (v / 1000000).toFixed(1) + 'jt'
               }
             }
           }
@@ -898,221 +638,31 @@
       });
     }
 
-    function renderCategoryDonutChart(targetMonth) {
-      const canvas = document.getElementById('categoryDonutChart');
-      if (!canvas || typeof Chart === 'undefined') return;
-      if (categoryDonutInstance) categoryDonutInstance.destroy();
-
-      const map = {};
-      state.transactions
-        .filter(t => t.type === 'expense' && (t.date || '').startsWith(targetMonth))
-        .forEach(t => {
-          const k = t.category || 'Lainnya';
-          map[k] = (map[k] || 0) + Number(t.amount || 0);
-        });
-      const labels = Object.keys(map);
-      const data = Object.values(map);
-      const hasData = data.some(v => v > 0);
-
-      categoryDonutInstance = new Chart(canvas.getContext('2d'), {
-        type: 'doughnut',
-        data: {
-          labels: hasData ? labels : ['Belum ada pengeluaran'],
-          datasets: [{
-            data: hasData ? data : [1],
-            backgroundColor: hasData
-              ? ['#ec4899', '#f43f5e', '#a855f7', '#f59e0b', '#10b981', '#fb7185', '#8b5cf6']
-              : ['#fce7f3'],
-            borderWidth: 2,
-            borderColor: '#ffffff'
-          }]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          cutout: '62%',
-          plugins: {
-            legend: {
-              position: 'bottom',
-              labels: { boxWidth: 10, font: { size: 10 } }
-            }
-          }
-        }
-      });
-    }
-
-    function applyQuickTemplate(id) {
-      const tpl = (state.quickTemplates || []).find(t => t.id === id);
-      if (!tpl) return;
-      const amt = Number(tpl.amount || 0);
-      if (tpl.type === 'income') {
-        state.accounts[tpl.account] = Number(state.accounts[tpl.account] || 0) + amt;
-      } else {
-        state.accounts[tpl.account] = Number(state.accounts[tpl.account] || 0) - amt;
-      }
-      state.transactions.push({
-        id: 'tx_' + Date.now(),
-        date: new Date().toISOString().slice(0, 10),
-        type: tpl.type,
-        amount: amt,
-        account: tpl.account,
-        category: tpl.category,
-        note: tpl.note || tpl.label
-      });
-      saveState();
-      render();
-      showToast(`Tercatat cepat: ${tpl.label} (${formatRp(amt)})`);
-    }
-
-    function deleteQuickTemplate(id) {
-      state.quickTemplates = (state.quickTemplates || []).filter(t => t.id !== id);
-      saveState();
-      openManageTemplatesModal();
-      showToast('Template dihapus.');
-    }
-
-    function openManageTemplatesModal() {
-      const tpls = state.quickTemplates || [];
-      openModal(`
-        <div class="flex items-center justify-between mb-3">
-          <h3 class="text-base font-bold text-[#3b1d2e]">Kelola Template Catat Cepat</h3>
-          <button type="button" onclick="closeModal()" class="text-[#a3758d] hover:text-[#6e425a] text-sm font-bold">✕</button>
-        </div>
-        <div class="space-y-3 text-xs">
-          <div class="space-y-1.5 max-h-40 overflow-y-auto custom-scroll">
-            ${tpls.length === 0 ? '<p class="text-[#a3758d] text-center py-2">Belum ada template.</p>' : tpls.map(t => `
-              <div class="flex items-center justify-between p-2 rounded-xl bg-pink-50/60 border border-pink-100">
-                <div>
-                  <span class="font-bold text-[#3b1d2e]">${escapeHtml(t.label)}</span>
-                  <span class="text-[#6e425a] ml-1">• ${formatRp(t.amount)} (${getAccountLabel(t.account)})</span>
-                </div>
-                <button type="button" onclick="deleteQuickTemplate('${t.id}')" class="text-rose-600 font-semibold hover:underline">Hapus</button>
-              </div>
-            `).join('')}
-          </div>
-          <form id="addTplForm" class="space-y-2.5 pt-2 border-t border-pink-100">
-            <div class="font-bold text-[#3b1d2e]">+ Tambah Template Baru</div>
-            <div class="grid grid-cols-2 gap-2">
-              <input id="tplLabel" type="text" required placeholder="Label (mis: ☕ Kopi)" class="border border-pink-200 rounded-xl px-3 py-2" />
-              <input id="tplAmount" type="number" min="1" required placeholder="Nominal (Rp)" class="border border-pink-200 rounded-xl px-3 py-2" />
-            </div>
-            <div class="grid grid-cols-2 gap-2">
-              <select id="tplType" class="border border-pink-200 rounded-xl px-3 py-2">
-                <option value="expense">Pengeluaran</option>
-                <option value="income">Income</option>
-              </select>
-              <select id="tplAcc" class="border border-pink-200 rounded-xl px-3 py-2">
-                <option value="dompetTunai">Dompet Tunai</option>
-                <option value="rekeningUtama">Rekening Utama</option>
-              </select>
-            </div>
-            <input id="tplCat" type="text" required value="Biaya Hidup (Makan, Bensin, Harian)" placeholder="Kategori" class="w-full border border-pink-200 rounded-xl px-3 py-2" />
-            <div class="flex justify-end gap-2">
-              <button type="button" onclick="closeModal(); render();" class="px-4 py-2 rounded-xl border border-pink-100 font-semibold">Tutup</button>
-              <button type="submit" class="px-4 py-2 rounded-xl bg-pink-500 text-white font-semibold">Simpan Template</button>
-            </div>
-          </form>
-        </div>
-      `);
-      document.getElementById('addTplForm').addEventListener('submit', (e) => {
-        e.preventDefault();
-        state.quickTemplates = state.quickTemplates || [];
-        state.quickTemplates.push({
-          id: 'tpl_' + Date.now(),
-          label: document.getElementById('tplLabel').value.trim(),
-          amount: Number(document.getElementById('tplAmount').value),
-          type: document.getElementById('tplType').value,
-          account: document.getElementById('tplAcc').value,
-          category: document.getElementById('tplCat').value.trim(),
-          note: document.getElementById('tplLabel').value.trim()
-        });
-        saveState();
-        openManageTemplatesModal();
-        showToast('Template baru ditambahkan!');
-      });
-    }
-
-    function getFilteredTransactions() {
-      const filterType = window._txFilterType || 'all';
-      const filterMonth = window._txMonth || 'all';
-      const q = (window._txSearch || '').trim().toLowerCase();
-      return state.transactions
-        .filter(t => filterType === 'all' || t.type === filterType)
-        .filter(t => filterMonth === 'all' || (t.date || '').startsWith(filterMonth))
-        .filter(t => !q || (t.category || '').toLowerCase().includes(q) || (t.note || '').toLowerCase().includes(q))
-        .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
-    }
-
-    function renderTxRowsHtml(rows) {
-      if (rows.length === 0) {
-        return `<tr><td colspan="6" class="py-6 text-center text-[#a3758d]">Belum ada transaksi pada filter ini.</td></tr>`;
-      }
-      return rows.map(t => `
-        <tr class="hover:bg-pink-50/40">
-          <td class="py-2.5 pr-3 whitespace-nowrap text-[#875a72]">${escapeHtml(t.date)}</td>
-          <td class="py-2.5 pr-3">
-            <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${t.type === 'income' ? 'bg-emerald-50 text-emerald-700' : t.type === 'transfer' ? 'bg-pink-50 text-pink-700' : 'bg-rose-50 text-rose-700'}">
-              ${t.type === 'income' ? 'Income' : t.type === 'transfer' ? 'Pindah Saldo' : 'Pengeluaran'}
-            </span>
-          </td>
-          <td class="py-2.5 pr-3">
-            <div class="font-semibold text-[#4a2338]">${escapeHtml(t.category)}</div>
-            ${t.note ? `<div class="text-[11px] text-[#875a72]">${escapeHtml(t.note)}</div>` : ''}
-          </td>
-          <td class="py-2.5 pr-3 text-[#6e425a]">
-            ${t.type === 'transfer' ? `${getAccountLabel(t.fromAccount)} → ${getAccountLabel(t.toAccount)}` : getAccountLabel(t.account)}
-          </td>
-          <td class="py-2.5 pr-3 text-right font-bold whitespace-nowrap ${t.type === 'income' ? 'text-emerald-600' : t.type === 'transfer' ? 'text-pink-600' : 'text-rose-600'}">
-            ${formatRp(t.amount)}
-          </td>
-          <td class="py-2.5 text-right whitespace-nowrap space-x-2">
-            <button type="button" onclick="openEditTxModal('${t.id}')" class="text-pink-600 hover:text-pink-800 font-semibold">Edit</button>
-            <button type="button" onclick="deleteTransaction('${t.id}')" class="text-rose-500 hover:text-rose-700 font-medium">Hapus</button>
-          </td>
-        </tr>
-      `).join('');
-    }
-
-    function updateTxTableOnly() {
-      const tbody = document.getElementById('txTableBody');
-      if (tbody) tbody.innerHTML = renderTxRowsHtml(getFilteredTransactions());
-    }
-
     function renderTransaksi(container) {
       const filterType = window._txFilterType || 'all';
-      const filterMonth = window._txMonth || 'all';
-      const searchVal = window._txSearch || '';
-      const months = getAvailableMonths();
-      const rows = getFilteredTransactions();
+      const rows = state.transactions
+        .filter(t => filterType === 'all' || t.type === filterType)
+        .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
 
       container.innerHTML = `
-        <div class="bg-white rounded-2xl p-5 border border-pink-100 shadow-xs space-y-4">
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div class="flex flex-wrap gap-2">
-              <button type="button" onclick="setTxFilter('all')" class="px-3 py-1.5 rounded-lg text-xs font-semibold ${filterType === 'all' ? 'bg-[#4a1834] text-white' : 'bg-pink-50 text-[#592e46]'}">Semua</button>
-              <button type="button" onclick="setTxFilter('income')" class="px-3 py-1.5 rounded-lg text-xs font-semibold ${filterType === 'income' ? 'bg-emerald-600 text-white' : 'bg-pink-50 text-[#592e46]'}">Income</button>
-              <button type="button" onclick="setTxFilter('expense')" class="px-3 py-1.5 rounded-lg text-xs font-semibold ${filterType === 'expense' ? 'bg-rose-600 text-white' : 'bg-pink-50 text-[#592e46]'}">Pengeluaran</button>
-              <button type="button" onclick="setTxFilter('transfer')" class="px-3 py-1.5 rounded-lg text-xs font-semibold ${filterType === 'transfer' ? 'bg-pink-500 text-white' : 'bg-pink-50 text-[#592e46]'}">Pindah Saldo</button>
+              <button type="button" onclick="setTxFilter('all')" class="px-3 py-1.5 rounded-lg text-xs font-semibold ${filterType === 'all' ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-700'}">Semua</button>
+              <button type="button" onclick="setTxFilter('income')" class="px-3 py-1.5 rounded-lg text-xs font-semibold ${filterType === 'income' ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-700'}">Income</button>
+              <button type="button" onclick="setTxFilter('expense')" class="px-3 py-1.5 rounded-lg text-xs font-semibold ${filterType === 'expense' ? 'bg-rose-600 text-white' : 'bg-slate-100 text-slate-700'}">Pengeluaran</button>
+              <button type="button" onclick="setTxFilter('transfer')" class="px-3 py-1.5 rounded-lg text-xs font-semibold ${filterType === 'transfer' ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-700'}">Pindah Saldo</button>
             </div>
-            <div class="flex flex-wrap gap-2">
-              <button type="button" onclick="openResetTransactionsModal()" class="px-3 py-2 rounded-xl border border-rose-200 bg-rose-50/70 text-rose-700 text-xs font-semibold hover:bg-rose-100 transition">Reset Riwayat</button>
-              <button type="button" onclick="openTransferModal('dompetTunai', 'rekeningUtama')" class="px-3 py-2 rounded-xl bg-purple-50 text-purple-700 border border-purple-200 text-xs font-semibold hover:bg-purple-100">Setor Tunai → Rekening</button>
-              <button type="button" onclick="openTxModal()" class="px-3 py-2 rounded-xl bg-pink-500 text-white text-xs font-semibold hover:bg-pink-600">+ Tambah Transaksi</button>
+            <div class="flex gap-2">
+              <button type="button" onclick="openTransferModal('dompetTunai', 'rekeningUtama')" class="px-3 py-2 rounded-xl bg-teal-50 text-teal-700 border border-teal-200 text-xs font-semibold hover:bg-teal-100">Setor Tunai → Rekening</button>
+              <button type="button" onclick="openTxModal()" class="px-3 py-2 rounded-xl bg-blue-600 text-white text-xs font-semibold hover:bg-blue-700">+ Tambah Transaksi</button>
             </div>
-          </div>
-
-          <div class="flex flex-wrap items-center gap-2 pt-1">
-            <input type="text" value="${escapeHtml(searchVal)}" oninput="window._txSearch=this.value; updateTxTableOnly();" placeholder="🔍 Cari kategori atau catatan..." class="flex-1 min-w-[180px] border border-pink-200 rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-pink-300" />
-            <select onchange="window._txMonth=this.value; render();" class="border border-pink-200 rounded-xl px-3 py-2 text-xs font-semibold text-[#4a2338] bg-pink-50/40">
-              <option value="all" ${filterMonth === 'all' ? 'selected' : ''}>Semua Bulan</option>
-              ${months.map(m => `<option value="${m}" ${filterMonth === m ? 'selected' : ''}>${m}</option>`).join('')}
-            </select>
           </div>
 
           <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse text-xs">
               <thead>
-                <tr class="border-b border-pink-100 text-[#875a72]">
+                <tr class="border-b border-slate-200 text-slate-500">
                   <th class="py-2 pr-3 font-medium">Tanggal</th>
                   <th class="py-2 pr-3 font-medium">Jenis</th>
                   <th class="py-2 pr-3 font-medium">Kategori &amp; Catatan</th>
@@ -1121,8 +671,30 @@
                   <th class="py-2 text-right font-medium">Aksi</th>
                 </tr>
               </thead>
-              <tbody id="txTableBody" class="divide-y divide-slate-100">
-                ${renderTxRowsHtml(rows)}
+              <tbody class="divide-y divide-slate-100">
+                ${rows.length === 0 ? `<tr><td colspan="6" class="py-6 text-center text-slate-400">Belum ada transaksi pada filter ini.</td></tr>` : rows.map(t => `
+                  <tr class="hover:bg-slate-50">
+                    <td class="py-2.5 pr-3 whitespace-nowrap text-slate-500">${escapeHtml(t.date)}</td>
+                    <td class="py-2.5 pr-3">
+                      <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${t.type === 'income' ? 'bg-emerald-50 text-emerald-700' : t.type === 'transfer' ? 'bg-blue-50 text-blue-700' : 'bg-rose-50 text-rose-700'}">
+                        ${t.type === 'income' ? 'Income' : t.type === 'transfer' ? 'Pindah Saldo' : 'Pengeluaran'}
+                      </span>
+                    </td>
+                    <td class="py-2.5 pr-3">
+                      <div class="font-semibold text-slate-800">${escapeHtml(t.category)}</div>
+                      ${t.note ? `<div class="text-[11px] text-slate-500">${escapeHtml(t.note)}</div>` : ''}
+                    </td>
+                    <td class="py-2.5 pr-3 text-slate-600">
+                      ${t.type === 'transfer' ? `${getAccountLabel(t.fromAccount)} → ${getAccountLabel(t.toAccount)}` : getAccountLabel(t.account)}
+                    </td>
+                    <td class="py-2.5 pr-3 text-right font-bold whitespace-nowrap ${t.type === 'income' ? 'text-emerald-600' : t.type === 'transfer' ? 'text-blue-600' : 'text-rose-600'}">
+                      ${formatRp(t.amount)}
+                    </td>
+                    <td class="py-2.5 text-right">
+                      <button type="button" onclick="deleteTransaction('${t.id}')" class="text-rose-500 hover:text-rose-700 font-medium">Hapus</button>
+                    </td>
+                  </tr>
+                `).join('')}
               </tbody>
             </table>
           </div>
@@ -1135,154 +707,47 @@
       render();
     }
 
-    function openEditTxModal(id) {
-      const tx = state.transactions.find(t => t.id === id);
-      if (!tx) return;
-      if (tx.type === 'transfer') {
-        showToast('Transaksi pindah saldo dapat dihapus lalu dibuat ulang.', 'warning');
-        return;
-      }
-      openModal(`
-        <div class="flex items-center justify-between mb-4">
-          <h3 class="text-base font-bold text-[#3b1d2e]">Edit Transaksi</h3>
-          <button type="button" onclick="closeModal()" class="text-[#a3758d] hover:text-[#6e425a] text-sm font-bold">✕</button>
-        </div>
-        <form id="editTxForm" class="space-y-3 text-xs">
-          <div class="grid grid-cols-2 gap-3">
-            <div>
-              <label class="block font-semibold text-[#592e46] mb-1">Jenis</label>
-              <select id="editTxType" class="w-full border border-pink-200 rounded-xl px-3 py-2">
-                <option value="expense" ${tx.type === 'expense' ? 'selected' : ''}>Pengeluaran (-)</option>
-                <option value="income" ${tx.type === 'income' ? 'selected' : ''}>Income (+)</option>
-              </select>
-            </div>
-            <div>
-              <label class="block font-semibold text-[#592e46] mb-1">Tanggal</label>
-              <input id="editTxDate" type="date" value="${escapeHtml(tx.date)}" required class="w-full border border-pink-200 rounded-xl px-3 py-2" />
-            </div>
-          </div>
-          <div class="grid grid-cols-2 gap-3">
-            <div>
-              <label class="block font-semibold text-[#592e46] mb-1">Wadah / Akun</label>
-              <select id="editTxAcc" class="w-full border border-pink-200 rounded-xl px-3 py-2">
-                <option value="rekeningUtama" ${tx.account === 'rekeningUtama' ? 'selected' : ''}>Rekening Utama</option>
-                <option value="dompetTunai" ${tx.account === 'dompetTunai' ? 'selected' : ''}>Dompet Tunai</option>
-                <option value="rekeningTabungan" ${tx.account === 'rekeningTabungan' ? 'selected' : ''}>Rekening Tabungan</option>
-                ${state.creditCards.map(cc => `<option value="${cc.id}" ${tx.account === cc.id ? 'selected' : ''}>${escapeHtml(cc.name)}</option>`).join('')}
-              </select>
-            </div>
-            <div>
-              <label class="block font-semibold text-[#592e46] mb-1">Nominal (Rp)</label>
-              <input id="editTxAmt" type="number" min="1" value="${Number(tx.amount) || 0}" required class="w-full border border-pink-200 rounded-xl px-3 py-2" />
-            </div>
-          </div>
-          <div>
-            <label class="block font-semibold text-[#592e46] mb-1">Kategori</label>
-            <input id="editTxCat" type="text" value="${escapeHtml(tx.category)}" required class="w-full border border-pink-200 rounded-xl px-3 py-2" />
-          </div>
-          <div>
-            <label class="block font-semibold text-[#592e46] mb-1">Catatan</label>
-            <input id="editTxNote" type="text" value="${escapeHtml(tx.note || '')}" class="w-full border border-pink-200 rounded-xl px-3 py-2" />
-          </div>
-          <div class="flex justify-end gap-2 pt-2">
-            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-pink-100 text-[#6e425a] font-semibold">Batal</button>
-            <button type="submit" class="px-4 py-2 rounded-xl bg-pink-500 hover:bg-pink-600 text-white font-semibold">Simpan Perubahan</button>
-          </div>
-        </form>
-      `);
-      document.getElementById('editTxForm').addEventListener('submit', (e) => {
-        e.preventDefault();
-        const newType = document.getElementById('editTxType').value;
-        const newAcc = document.getElementById('editTxAcc').value;
-        if (newType === 'income' && newAcc.startsWith('cc')) {
-          showToast('Pemasukan tidak dapat masuk ke Kartu Kredit.', 'error');
-          return;
-        }
-        // Revert old balance effect
-        if (tx.type === 'income') {
-          state.accounts[tx.account] = Number(state.accounts[tx.account] || 0) - Number(tx.amount || 0);
-        } else if ((tx.account || '').startsWith('cc')) {
-          const oldCc = state.creditCards.find(c => c.id === tx.account);
-          if (oldCc) oldCc.balance = Math.max(0, Number(oldCc.balance || 0) - Number(tx.amount || 0));
-        } else {
-          state.accounts[tx.account] = Number(state.accounts[tx.account] || 0) + Number(tx.amount || 0);
-        }
-        // Apply new values
-        tx.type = newType;
-        tx.date = document.getElementById('editTxDate').value;
-        tx.account = newAcc;
-        tx.amount = Math.max(1, Number(document.getElementById('editTxAmt').value) || 0);
-        tx.category = document.getElementById('editTxCat').value.trim();
-        tx.note = document.getElementById('editTxNote').value.trim();
-        if (tx.type === 'income') {
-          state.accounts[tx.account] = Number(state.accounts[tx.account] || 0) + tx.amount;
-        } else if (tx.account.startsWith('cc')) {
-          const newCc = state.creditCards.find(c => c.id === tx.account);
-          if (newCc) newCc.balance = Number(newCc.balance || 0) + tx.amount;
-        } else {
-          state.accounts[tx.account] = Number(state.accounts[tx.account] || 0) - tx.amount;
-        }
-        saveState();
-        closeModal();
-        render();
-        showToast('Transaksi berhasil diperbarui!');
-      });
-    }
-
     function renderPnbp(container) {
       const sum = computeSummary();
-      const pnbpMonth = window._pnbpMonth || 'all';
-      const months = getAvailableMonths();
-      const sorted = [...state.pnbpLogs]
-        .filter(p => pnbpMonth === 'all' || (p.date || '').startsWith(pnbpMonth))
-        .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
-      const filteredSettled = sorted.filter(p => p.status === 'settled').reduce((s, p) => s + Number(p.amount || 0), 0);
-      const filteredPending = sorted.filter(p => p.status === 'pending').reduce((s, p) => s + Number(p.amount || 0), 0);
+      const sorted = [...state.pnbpLogs].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
 
       container.innerHTML = `
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div class="bg-white rounded-2xl p-4 border border-pink-100 shadow-xs">
-            <div class="text-xs text-[#875a72] mb-1">Total PNBP Tersalurkan ${pnbpMonth === 'all' ? '' : '(' + pnbpMonth + ')'}</div>
-            <div class="text-xl font-bold text-purple-700">${formatRp(filteredSettled)}</div>
-            <p class="text-[11px] text-[#a3758d] mt-1">Tidak dihitung sebagai Income/Pengeluaran</p>
+          <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs">
+            <div class="text-xs text-slate-500 mb-1">Total PNBP Tersalurkan</div>
+            <div class="text-xl font-bold text-teal-700">${formatRp(sum.settledPnbp)}</div>
+            <p class="text-[11px] text-slate-400 mt-1">Tidak dihitung sebagai Income/Pengeluaran</p>
           </div>
-          <div class="bg-white rounded-2xl p-4 border border-pink-100 shadow-xs">
-            <div class="text-xs text-[#875a72] mb-1">Titipan PNBP Belum Disetor</div>
-            <div class="text-xl font-bold ${filteredPending > 0 ? 'text-amber-600' : 'text-[#3b1d2e]'}">${formatRp(filteredPending)}</div>
-            <p class="text-[11px] text-[#a3758d] mt-1">Mengendap di Dompet Tunai</p>
+          <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs">
+            <div class="text-xs text-slate-500 mb-1">Titipan PNBP Belum Disetor</div>
+            <div class="text-xl font-bold ${sum.pendingPnbp > 0 ? 'text-amber-600' : 'text-slate-900'}">${formatRp(sum.pendingPnbp)}</div>
+            <p class="text-[11px] text-slate-400 mt-1">Mengendap di Dompet Tunai</p>
           </div>
-          <div class="bg-gradient-to-br from-purple-900 to-fuchsia-900 text-white rounded-2xl p-4 shadow-xs flex flex-col justify-between">
-            <div class="text-xs text-purple-200">Saldo Dompet Tunai Saat Ini</div>
+          <div class="bg-teal-900 text-white rounded-2xl p-4 shadow-xs flex flex-col justify-between">
+            <div class="text-xs text-teal-200">Saldo Dompet Tunai Saat Ini</div>
             <div class="text-xl font-bold">${formatRp(state.accounts.dompetTunai)}</div>
-            <button type="button" onclick="openTransferModal('dompetTunai', 'rekeningUtama')" class="mt-2 py-1.5 px-3 rounded-lg bg-pink-400 hover:bg-pink-300 text-[#290c1c] text-xs font-bold transition">
+            <button type="button" onclick="openTransferModal('dompetTunai', 'rekeningUtama')" class="mt-2 py-1.5 px-3 rounded-lg bg-teal-500 hover:bg-teal-400 text-slate-950 text-xs font-bold transition">
               Setor Tunai Kumpulan → Rekening Utama
             </button>
           </div>
         </div>
 
-        <div class="bg-white rounded-2xl p-5 border border-pink-100 shadow-xs space-y-4">
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h3 class="text-sm font-bold text-[#3b1d2e]">Log Transaksi Khusus PNBP (Senin–Jumat)</h3>
-              <p class="text-xs text-[#875a72]">Terima tunai → Dompet Tunai (+), Setor via m-banking → Rekening Utama (-)</p>
+              <h3 class="text-sm font-bold text-slate-900">Log Transaksi Khusus PNBP (Senin–Jumat)</h3>
+              <p class="text-xs text-slate-500">Terima tunai → Dompet Tunai (+), Setor via m-banking → Rekening Utama (-)</p>
             </div>
-            <div class="flex flex-wrap items-center gap-2">
-              <select onchange="window._pnbpMonth=this.value; render();" class="border border-purple-200 rounded-xl px-3 py-2 text-xs font-semibold text-purple-900 bg-purple-50/50">
-                <option value="all" ${pnbpMonth === 'all' ? 'selected' : ''}>Semua Bulan</option>
-                ${months.map(m => `<option value="${m}" ${pnbpMonth === m ? 'selected' : ''}>${m}</option>`).join('')}
-              </select>
-              <button type="button" onclick="printPnbpReport()" class="px-3 py-2 rounded-xl border border-purple-200 bg-purple-50 hover:bg-purple-100 text-purple-800 text-xs font-semibold">Cetak / Ekspor Rekap</button>
-              <button type="button" onclick="openPnbpModal()" class="px-3.5 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-semibold flex items-center gap-1.5">
-                <i data-lucide="plus" class="w-4 h-4"></i>
-                <span>Catat PNBP Baru</span>
-              </button>
-            </div>
+            <button type="button" onclick="openPnbpModal()" class="px-3.5 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold flex items-center gap-1.5">
+              <i data-lucide="plus" class="w-4 h-4"></i>
+              <span>Catat PNBP Baru</span>
+            </button>
           </div>
 
           <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse text-xs">
               <thead>
-                <tr class="border-b border-pink-100 text-[#875a72]">
+                <tr class="border-b border-slate-200 text-slate-500">
                   <th class="py-2 pr-3 font-medium">Tanggal</th>
                   <th class="py-2 pr-3 font-medium">Keterangan / Sumber</th>
                   <th class="py-2 pr-3 font-medium">Kode Billing / NTPN</th>
@@ -1292,19 +757,19 @@
                 </tr>
               </thead>
               <tbody class="divide-y divide-slate-100">
-                ${sorted.length === 0 ? `<tr><td colspan="6" class="py-6 text-center text-[#a3758d]">Belum ada catatan setoran PNBP.</td></tr>` : sorted.map(p => `
-                  <tr class="hover:bg-pink-50/40">
-                    <td class="py-2.5 pr-3 whitespace-nowrap text-[#875a72]">${escapeHtml(p.date)}</td>
-                    <td class="py-2.5 pr-3 font-medium text-[#4a2338]">${escapeHtml(p.note || 'Transaksi PNBP')}</td>
-                    <td class="py-2.5 pr-3 font-mono text-[11px] text-[#6e425a]">${escapeHtml(p.billingCode || '-')}</td>
+                ${sorted.length === 0 ? `<tr><td colspan="6" class="py-6 text-center text-slate-400">Belum ada catatan setoran PNBP.</td></tr>` : sorted.map(p => `
+                  <tr class="hover:bg-slate-50">
+                    <td class="py-2.5 pr-3 whitespace-nowrap text-slate-500">${escapeHtml(p.date)}</td>
+                    <td class="py-2.5 pr-3 font-medium text-slate-800">${escapeHtml(p.note || 'Transaksi PNBP')}</td>
+                    <td class="py-2.5 pr-3 font-mono text-[11px] text-slate-600">${escapeHtml(p.billingCode || '-')}</td>
                     <td class="py-2.5 pr-3">
-                      <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${p.status === 'settled' ? 'bg-purple-50 text-purple-700' : 'bg-amber-50 text-amber-700'}">
+                      <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${p.status === 'settled' ? 'bg-teal-50 text-teal-700' : 'bg-amber-50 text-amber-700'}">
                         ${p.status === 'settled' ? 'Sudah Disetor' : 'Titipan (Belum Disetor)'}
                       </span>
                     </td>
-                    <td class="py-2.5 pr-3 text-right font-bold text-[#3b1d2e] whitespace-nowrap">${formatRp(p.amount)}</td>
+                    <td class="py-2.5 pr-3 text-right font-bold text-slate-900 whitespace-nowrap">${formatRp(p.amount)}</td>
                     <td class="py-2.5 text-right whitespace-nowrap space-x-2">
-                      ${p.status === 'pending' ? `<button type="button" onclick="settlePnbp('${p.id}')" class="px-2.5 py-1 rounded-lg bg-purple-600 text-white font-semibold hover:bg-purple-700">Setor Sekarang</button>` : ''}
+                      ${p.status === 'pending' ? `<button type="button" onclick="settlePnbp('${p.id}')" class="px-2.5 py-1 rounded-lg bg-teal-600 text-white font-semibold hover:bg-teal-700">Setor Sekarang</button>` : ''}
                       <button type="button" onclick="deletePnbp('${p.id}')" class="text-rose-500 hover:text-rose-700 font-medium">Hapus</button>
                     </td>
                   </tr>
@@ -1316,35 +781,14 @@
       `;
     }
 
-    function printPnbpReport() {
-      const pnbpMonth = window._pnbpMonth || 'all';
-      const rows = [...state.pnbpLogs]
-        .filter(p => pnbpMonth === 'all' || (p.date || '').startsWith(pnbpMonth))
-        .sort((a, b) => (a.date || '').localeCompare(b.date || ''));
-      const headers = ['Tanggal', 'Keterangan', 'Kode Billing / NTPN', 'Status', 'Nominal'];
-      const lines = [headers.join(',')];
-      rows.forEach(p => {
-        lines.push([p.date, `"${(p.note || '').replace(/"/g, '""')}"`, `"${(p.billingCode || '').replace(/"/g, '""')}"`, p.status === 'settled' ? 'Sudah Disetor' : 'Titipan', p.amount].join(','));
-      });
-      const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `rekap-pnbp-${pnbpMonth}-${new Date().toISOString().slice(0, 10)}.csv`;
-      a.click();
-      URL.revokeObjectURL(url);
-      showToast('Rekap PNBP (CSV) berhasil diunduh!');
-    }
-
     function renderKewajiban(container) {
-      const sum = computeSummary();
       container.innerHTML = `
         <!-- 3 Kartu Kredit -->
         <section class="space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h3 class="text-sm font-bold text-[#3b1d2e]">3 Kartu Kredit (Fleksibel Minimum / Lunas)</h3>
-              <p class="text-xs text-[#875a72]">Pilih 1 kartu prioritas untuk dilunasi lebih cepat saat ada dana lebih</p>
+              <h3 class="text-sm font-bold text-slate-900">3 Kartu Kredit (Fleksibel Minimum / Lunas)</h3>
+              <p class="text-xs text-slate-500">Pilih 1 kartu prioritas untuk dilunasi lebih cepat saat ada dana lebih</p>
             </div>
           </div>
           <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -1352,84 +796,66 @@
               const avail = Math.max(0, cc.limit - cc.balance);
               const pct = cc.limit > 0 ? Math.min(100, Math.round((cc.balance / cc.limit) * 100)) : 0;
               return `
-                <div class="bg-white rounded-2xl p-4 border ${cc.isPriority ? 'border-amber-400 ring-2 ring-amber-100' : 'border-pink-100'} shadow-xs flex flex-col justify-between space-y-3">
+                <div class="bg-white rounded-2xl p-4 border ${cc.isPriority ? 'border-amber-400 ring-2 ring-amber-100' : 'border-slate-200'} shadow-xs flex flex-col justify-between space-y-3">
                   <div>
                     <div class="flex items-start justify-between gap-2">
                       <div>
-                        <h4 class="text-sm font-bold text-[#3b1d2e]">${escapeHtml(cc.name)}</h4>
-                        <p class="text-[11px] text-[#875a72]">Jatuh tempo tgl ${cc.dueDay} • Limit ${formatRp(cc.limit)}</p>
+                        <h4 class="text-sm font-bold text-slate-900">${escapeHtml(cc.name)}</h4>
+                        <p class="text-[11px] text-slate-500">Jatuh tempo tgl ${cc.dueDay} • Limit ${formatRp(cc.limit)}</p>
                       </div>
-                      <button type="button" onclick="toggleCcPriority('${cc.id}')" class="px-2 py-0.5 rounded-full text-[10px] font-bold ${cc.isPriority ? 'bg-amber-100 text-amber-800' : 'bg-pink-50 text-[#6e425a] hover:bg-pink-100'}">
+                      <button type="button" onclick="toggleCcPriority('${cc.id}')" class="px-2 py-0.5 rounded-full text-[10px] font-bold ${cc.isPriority ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">
                         ${cc.isPriority ? 'Prioritas #1' : 'Jadikan Prioritas'}
                       </button>
                     </div>
                     <div class="mt-3">
-                      <div class="text-xs text-[#875a72]">Tagihan Berjalan</div>
-                      <div class="text-lg font-extrabold text-[#3b1d2e]">${formatRp(cc.balance)}</div>
-                      <div class="w-full h-2 bg-pink-50 rounded-full mt-2 overflow-hidden">
+                      <div class="text-xs text-slate-500">Tagihan Berjalan</div>
+                      <div class="text-lg font-extrabold text-slate-900">${formatRp(cc.balance)}</div>
+                      <div class="w-full h-2 bg-slate-100 rounded-full mt-2 overflow-hidden">
                         <div class="h-full bg-amber-500" style="width: ${pct}%"></div>
                       </div>
-                      <div class="flex justify-between text-[11px] text-[#875a72] mt-1">
+                      <div class="flex justify-between text-[11px] text-slate-500 mt-1">
                         <span>Min: ${formatRp(cc.minPayment)}</span>
                         <span>Sisa Limit: ${formatRp(avail)}</span>
                       </div>
                     </div>
                   </div>
-                  <div class="flex gap-2 pt-2 border-t border-pink-100/70">
-                    <button type="button" onclick="openPayCcModal('${cc.id}')" class="flex-1 py-2 rounded-xl bg-[#4a1834] hover:bg-[#5e2042] text-white text-xs font-semibold">Bayar Tagihan</button>
-                    <button type="button" onclick="openEditCcModal('${cc.id}')" class="px-3 py-2 rounded-xl border border-pink-100 hover:bg-pink-50/40 text-[#592e46] text-xs font-medium">Edit</button>
+                  <div class="flex gap-2 pt-2 border-t border-slate-100">
+                    <button type="button" onclick="openPayCcModal('${cc.id}')" class="flex-1 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold">Bayar Tagihan</button>
+                    <button type="button" onclick="openEditCcModal('${cc.id}')" class="px-3 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-medium">Edit</button>
                   </div>
                 </div>
               `;
             }).join('')}
           </div>
-
-          <!-- Kalkulator Simulasi Pelunasan CC (Debt Snowball) -->
-          <div class="bg-gradient-to-r from-pink-50 via-rose-50/70 to-amber-50/70 rounded-2xl p-4 border border-pink-200 shadow-xs space-y-2.5">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <h4 class="text-xs font-bold text-[#3b1d2e]">🧮 Simulasi Pelunasan Kartu Kredit (Prioritas #1)</h4>
-                <p class="text-[11px] text-[#6e425a]">Hitung estimasi lunas jika Anda menambahkan dana ekstra bulanan ke kartu prioritas.</p>
-              </div>
-              <div class="flex items-center gap-2 text-xs">
-                <span class="text-[#592e46] font-medium">Dana Ekstra/bln:</span>
-                <input id="ccExtraInput" type="number" min="0" step="50000" value="${Number(window._ccSimExtra ?? 521000)}" oninput="window._ccSimExtra=Number(this.value||0); updateCcSimulator();" class="w-32 border border-pink-200 rounded-xl px-2.5 py-1.5 bg-white font-bold text-[#3b1d2e]" />
-              </div>
-            </div>
-            <div id="ccSimResult" class="text-xs text-[#4a2338] bg-white/80 rounded-xl p-3 border border-pink-100"></div>
-          </div>
         </section>
 
         <!-- Cicilan Rutin (Rumah, Motor, Emas) & Utang Personal -->
         <section class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-          <div class="bg-white rounded-2xl p-5 border border-pink-100 shadow-xs space-y-3">
+          <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs space-y-3">
             <div class="flex items-center justify-between">
               <div>
-                <h3 class="text-sm font-bold text-[#3b1d2e]">Cicilan Rutin (Rumah, Motor, Emas)</h3>
-                <p class="text-xs text-[#875a72]">Bayar angsuran otomatis memotong Rekening Utama &amp; update tenor</p>
+                <h3 class="text-sm font-bold text-slate-900">Cicilan Rutin (Rumah, Motor, Emas)</h3>
+                <p class="text-xs text-slate-500">Bayar angsuran otomatis memotong Rekening Utama &amp; update tenor</p>
               </div>
-              <button type="button" onclick="openAddInstallmentModal()" class="px-3 py-1.5 rounded-lg bg-pink-50 text-pink-700 text-xs font-semibold hover:bg-pink-100">+ Cicilan</button>
+              <button type="button" onclick="openAddInstallmentModal()" class="px-3 py-1.5 rounded-lg bg-blue-50 text-blue-700 text-xs font-semibold hover:bg-blue-100">+ Cicilan</button>
             </div>
             <div class="space-y-2.5">
               ${state.installments.map(inst => {
                 const pct = inst.totalTenor > 0 ? Math.min(100, Math.round((inst.paidCount / inst.totalTenor) * 100)) : 0;
                 return `
-                  <div class="p-3 rounded-xl border border-pink-100/70 bg-pink-50/40 space-y-2">
+                  <div class="p-3 rounded-xl border border-slate-100 bg-slate-50 space-y-2">
                     <div class="flex items-center justify-between">
                       <div>
-                        <div class="text-xs font-bold text-[#3b1d2e]">${escapeHtml(inst.name)} ${inst.linksToGold ? '<span class="text-[10px] text-amber-700 bg-amber-100 px-1.5 py-0.5 rounded-md ml-1">+Tabungan Emas</span>' : ''}</div>
-                        <div class="text-[11px] text-[#875a72]">Angsuran ke-${inst.paidCount} dari ${inst.totalTenor} • Tgl ${inst.dueDay}</div>
+                        <div class="text-xs font-bold text-slate-900">${escapeHtml(inst.name)} ${inst.linksToGold ? '<span class="text-[10px] text-amber-700 bg-amber-100 px-1.5 py-0.5 rounded-md ml-1">+Tabungan Emas</span>' : ''}</div>
+                        <div class="text-[11px] text-slate-500">Angsuran ke-${inst.paidCount} dari ${inst.totalTenor} • Tgl ${inst.dueDay}</div>
                       </div>
                       <div class="text-right">
-                        <div class="text-xs font-bold text-[#3b1d2e]">${formatRp(inst.monthlyAmount)}/bln</div>
-                        <div class="mt-1 flex items-center justify-end gap-1.5">
-                          <button type="button" onclick="openEditInstallmentModal('${inst.id}')" class="px-2.5 py-1 rounded-lg border border-pink-200 bg-white hover:bg-pink-50 text-[#592e46] text-[11px] font-semibold">Koreksi</button>
-                          <button type="button" onclick="payInstallment('${inst.id}')" class="px-2.5 py-1 rounded-lg bg-pink-500 hover:bg-pink-600 text-white text-[11px] font-semibold">Bayar Angsuran</button>
-                        </div>
+                        <div class="text-xs font-bold text-slate-900">${formatRp(inst.monthlyAmount)}/bln</div>
+                        <button type="button" onclick="payInstallment('${inst.id}')" class="mt-1 px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-semibold">Bayar Angsuran</button>
                       </div>
                     </div>
-                    <div class="w-full h-1.5 bg-pink-100 rounded-full overflow-hidden">
-                      <div class="h-full bg-pink-500" style="width: ${pct}%"></div>
+                    <div class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
+                      <div class="h-full bg-blue-600" style="width: ${pct}%"></div>
                     </div>
                   </div>
                 `;
@@ -1437,91 +863,30 @@
             </div>
           </div>
 
-          <div class="bg-white rounded-2xl p-5 border border-pink-100 shadow-xs space-y-3">
+          <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs space-y-3">
             <div class="flex items-center justify-between">
               <div>
-                <h3 class="text-sm font-bold text-[#3b1d2e]">Utang Personal (Non-Tenor)</h3>
-                <p class="text-xs text-[#875a72]">Catat pinjaman pribadi &amp; pelunasannya</p>
+                <h3 class="text-sm font-bold text-slate-900">Utang Personal (Non-Tenor)</h3>
+                <p class="text-xs text-slate-500">Catat pinjaman pribadi &amp; pelunasannya</p>
               </div>
               <button type="button" onclick="openAddDebtModal()" class="px-3 py-1.5 rounded-lg bg-rose-50 text-rose-700 text-xs font-semibold hover:bg-rose-100">+ Utang</button>
             </div>
             <div class="space-y-2.5">
-              ${state.debts.length === 0 ? `<p class="text-xs text-[#a3758d] py-4 text-center">Tidak ada catatan utang personal.</p>` : state.debts.map(d => `
-                <div class="p-3 rounded-xl border border-pink-100/70 bg-pink-50/40 flex items-center justify-between gap-2">
+              ${state.debts.length === 0 ? `<p class="text-xs text-slate-400 py-4 text-center">Tidak ada catatan utang personal.</p>` : state.debts.map(d => `
+                <div class="p-3 rounded-xl border border-slate-100 bg-slate-50 flex items-center justify-between gap-2">
                   <div>
-                    <div class="text-xs font-bold text-[#3b1d2e]">${escapeHtml(d.person)}</div>
-                    <div class="text-[11px] text-[#875a72]">${escapeHtml(d.note || 'Tanpa catatan')}</div>
+                    <div class="text-xs font-bold text-slate-900">${escapeHtml(d.person)}</div>
+                    <div class="text-[11px] text-slate-500">${escapeHtml(d.note || 'Tanpa catatan')}</div>
                   </div>
                   <div class="text-right">
                     <div class="text-xs font-bold ${d.remaining <= 0 ? 'text-emerald-600' : 'text-rose-600'}">${d.remaining <= 0 ? 'LUNAS' : formatRp(d.remaining)}</div>
-                    <div class="mt-1 flex items-center justify-end gap-1.5">
-                      <button type="button" onclick="openEditDebtModal('${d.id}')" class="px-2.5 py-1 rounded-lg border border-pink-200 bg-white hover:bg-pink-50 text-[#592e46] text-[11px] font-semibold">Koreksi</button>
-                      ${d.remaining > 0 ? `<button type="button" onclick="openPayDebtModal('${d.id}')" class="px-2.5 py-1 rounded-lg bg-[#4a1834] text-white text-[11px] font-semibold hover:bg-[#5e2042]">Cicil / Lunasi</button>` : ''}
-                    </div>
+                    ${d.remaining > 0 ? `<button type="button" onclick="openPayDebtModal('${d.id}')" class="mt-1 px-2.5 py-1 rounded-lg bg-slate-900 text-white text-[11px] font-semibold hover:bg-slate-800">Cicil / Lunasi</button>` : ''}
                   </div>
                 </div>
               `).join('')}
             </div>
           </div>
         </section>
-
-        <!-- Piutang (Uang Dipinjamkan) -->
-        <section class="bg-white rounded-2xl p-5 border border-pink-100 shadow-xs space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h3 class="text-sm font-bold text-[#3b1d2e]">Piutang (Uang Dipinjamkan ke Orang Lain)</h3>
-              <p class="text-xs text-[#875a72]">Catat uang yang Anda pinjamkan &amp; pantau pengembaliannya (Total aktif: <strong class="text-teal-700">${formatRp(sum.totalReceivables)}</strong>)</p>
-            </div>
-            <button type="button" onclick="openAddReceivableModal()" class="px-3 py-1.5 rounded-lg bg-teal-600 text-white text-xs font-semibold hover:bg-teal-700">+ Pinjamkan Uang</button>
-          </div>
-          <div class="space-y-2.5">
-            ${(state.receivables || []).length === 0 ? `<p class="text-xs text-[#a3758d] py-4 text-center">Belum ada catatan uang yang dipinjamkan ke orang lain.</p>` : (state.receivables || []).map(r => `
-              <div class="p-3 rounded-xl border border-teal-100 bg-teal-50/30 flex flex-wrap items-center justify-between gap-2">
-                <div>
-                  <div class="flex items-center gap-2">
-                    <span class="text-xs font-bold text-[#3b1d2e]">${escapeHtml(r.person)}</span>
-                    ${r.date ? `<span class="text-[10px] text-[#875a72] bg-white px-2 py-0.5 rounded-full border border-pink-100">Tgl: ${escapeHtml(r.date)}</span>` : ''}
-                    ${r.dueDate ? `<span class="text-[10px] text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full border border-amber-200">Tempo: ${escapeHtml(r.dueDate)}</span>` : ''}
-                  </div>
-                  <div class="text-[11px] text-[#875a72] mt-0.5">${escapeHtml(r.note || 'Tanpa catatan')}${r.amount && r.amount !== r.remaining ? ` • Awal: ${formatRp(r.amount)}` : ''}</div>
-                </div>
-                <div class="text-right ml-auto">
-                  <div class="text-xs font-bold ${r.remaining <= 0 ? 'text-emerald-600' : 'text-teal-700'}">${r.remaining <= 0 ? 'LUNAS' : formatRp(r.remaining)}</div>
-                  <div class="mt-1 flex items-center justify-end gap-1.5">
-                    <button type="button" onclick="openEditReceivableModal('${r.id}')" class="px-2.5 py-1 rounded-lg border border-pink-200 bg-white hover:bg-pink-50 text-[#592e46] text-[11px] font-semibold">Koreksi</button>
-                    ${r.remaining > 0 ? `<button type="button" onclick="openReceiveReceivableModal('${r.id}')" class="px-2.5 py-1 rounded-lg bg-teal-600 text-white text-[11px] font-semibold hover:bg-teal-700">Terima Bayar</button>` : ''}
-                  </div>
-                </div>
-              </div>
-            `).join('')}
-          </div>
-        </section>
-      `;
-      updateCcSimulator();
-    }
-
-    function updateCcSimulator() {
-      const box = document.getElementById('ccSimResult');
-      if (!box) return;
-      const extra = Math.max(0, Number(window._ccSimExtra ?? 521000));
-      const prio = state.creditCards.find(c => c.isPriority) || state.creditCards[0];
-      const totalBal = state.creditCards.reduce((s, c) => s + Number(c.balance || 0), 0);
-      const totalMin = state.creditCards.reduce((s, c) => s + Number(c.minPayment || 0), 0);
-      if (totalBal <= 0) {
-        box.innerHTML = `<span class="text-emerald-700 font-bold">🎉 Selamat! Seluruh tagihan 3 Kartu Kredit sudah Rp 0 (Lunas).</span>`;
-        return;
-      }
-      const prioMonthly = (Number(prio?.minPayment || 0) + extra);
-      const prioMonths = prio && Number(prio.balance) > 0 && prioMonthly > 0
-        ? Math.ceil(Number(prio.balance) / prioMonthly)
-        : 0;
-      const allMonthly = totalMin + extra;
-      const allMonths = allMonthly > 0 ? Math.ceil(totalBal / allMonthly) : 0;
-      box.innerHTML = `
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <span>Prioritas <strong>${escapeHtml(prio?.name || 'CC #1')}</strong> (${formatRp(prio?.balance || 0)}) estimasi lunas dalam <strong class="text-pink-600">${prioMonths} bulan</strong> (bayar ${formatRp(prioMonthly)}/bln).</span>
-          <span>Total 3 CC (${formatRp(totalBal)}) lunas <strong class="text-purple-700">~${allMonths} bulan</strong>.</span>
-        </div>
       `;
     }
 
@@ -1531,44 +896,24 @@
       const totalAllocated = state.budgetItems.reduce((s, b) => s + Number(b.limit || 0), 0);
 
       container.innerHTML = `
-        <div class="bg-gradient-to-r from-[#4a1834] to-[#6b2149] text-white rounded-2xl p-5 shadow-xs flex flex-wrap items-center justify-between gap-4">
-          <div class="flex items-center gap-4 max-w-xl">
-            <div class="hidden sm:flex w-16 h-16 flex-shrink-0 rounded-2xl bg-pink-950/60 border border-pink-400/30 items-center justify-center p-1">
-              <svg viewBox="0 0 80 80" class="w-full h-full cat-float" aria-hidden="true">
-                <path d="M18 34 L22 14 L34 25 Z" fill="#fff1f5" stroke="#f472b6" stroke-width="2.5" stroke-linejoin="round"/>
-                <path d="M62 34 L58 14 L46 25 Z" fill="#fff1f5" stroke="#f472b6" stroke-width="2.5" stroke-linejoin="round"/>
-                <path d="M21 31 L24 19 L31 26 Z" fill="#fbcfe8"/>
-                <path d="M59 31 L56 19 L49 26 Z" fill="#fbcfe8"/>
-                <ellipse cx="40" cy="45" rx="24" ry="20" fill="#fff1f5" stroke="#f472b6" stroke-width="2.5"/>
-                <circle cx="31" cy="43" r="6" fill="none" stroke="#fbbf24" stroke-width="2"/>
-                <circle cx="49" cy="43" r="6" fill="none" stroke="#fbbf24" stroke-width="2"/>
-                <line x1="37" y1="43" x2="43" y2="43" stroke="#fbbf24" stroke-width="2"/>
-                <circle cx="31" cy="43" r="2.3" fill="#4a1834"/>
-                <circle cx="49" cy="43" r="2.3" fill="#4a1834"/>
-                <polygon points="40,48 38,46 42,46" fill="#fb7185"/>
-                <path d="M35 51 Q38 54 40 51 Q42 54 45 51" fill="none" stroke="#4a1834" stroke-width="1.8" stroke-linecap="round"/>
-                <ellipse cx="24" cy="49" rx="3.2" ry="1.8" fill="#f9a8d4"/>
-                <ellipse cx="56" cy="49" rx="3.2" ry="1.8" fill="#f9a8d4"/>
-              </svg>
-            </div>
-            <div class="space-y-1">
-              <div class="text-xs font-semibold text-emerald-400 uppercase tracking-wider">Strategi Financial Advisor (Anti-Minus) 🐾</div>
-              <h3 class="text-base sm:text-lg font-bold">Income ${formatRp(state.settings.monthlyIncomeTarget)} • Batas Hidup ${formatRp(state.settings.weeklyLivingCap)} / Minggu</h3>
-              <p class="text-xs text-pink-200">Kunci komitmen wajib (Rp 8.479.000) di awal bulan, amankan Tabungan Rp 500rb, dan arahkan ekstra Rp 521rb ke 1 Kartu Kredit prioritas.</p>
-            </div>
+        <div class="bg-gradient-to-r from-slate-900 to-slate-800 text-white rounded-2xl p-5 shadow-xs flex flex-wrap items-center justify-between gap-4">
+          <div class="space-y-1 max-w-xl">
+            <div class="text-xs font-semibold text-emerald-400 uppercase tracking-wider">Strategi Financial Advisor (Anti-Minus)</div>
+            <h3 class="text-base sm:text-lg font-bold">Income ${formatRp(state.settings.monthlyIncomeTarget)} • Batas Hidup ${formatRp(state.settings.weeklyLivingCap)} / Minggu</h3>
+            <p class="text-xs text-slate-300">Kunci komitmen wajib (Rp 8.479.000) di awal bulan, amankan Tabungan Rp 500rb, dan arahkan ekstra Rp 521rb ke 1 Kartu Kredit prioritas.</p>
           </div>
-          <button type="button" onclick="executePayYourselfFirst()" class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-[#3b1d2e] text-xs font-bold shadow-sm transition">
+          <button type="button" onclick="executePayYourselfFirst()" class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold shadow-sm transition">
             Eksekusi Alokasi Tabungan Awal Bulan
           </button>
         </div>
 
-        <div class="bg-white rounded-2xl p-5 border border-pink-100 shadow-xs space-y-4">
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h3 class="text-sm font-bold text-[#3b1d2e]">Pos Anggaran Bulanan (Indikator Lampu Lalu Lintas)</h3>
-              <p class="text-xs text-[#875a72]">Total alokasi: <strong>${formatRp(totalAllocated)}</strong> vs Target Income: <strong>${formatRp(state.settings.monthlyIncomeTarget)}</strong></p>
+              <h3 class="text-sm font-bold text-slate-900">Pos Anggaran Bulanan (Indikator Lampu Lalu Lintas)</h3>
+              <p class="text-xs text-slate-500">Total alokasi: <strong>${formatRp(totalAllocated)}</strong> vs Target Income: <strong>${formatRp(state.settings.monthlyIncomeTarget)}</strong></p>
             </div>
-            <button type="button" onclick="openEditBudgetSettingsModal()" class="px-3 py-1.5 rounded-lg border border-pink-100 hover:bg-pink-50/40 text-xs font-semibold text-[#592e46]">Ubah Target Income &amp; Batas Mingguan</button>
+            <button type="button" onclick="openEditBudgetSettingsModal()" class="px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-700">Ubah Target Income &amp; Batas Mingguan</button>
           </div>
 
           <div class="space-y-3">
@@ -1577,15 +922,15 @@
               const pct = item.limit > 0 ? Math.min(100, Math.round((spent / item.limit) * 100)) : 0;
               const barColor = pct >= 90 ? 'bg-rose-500' : pct >= 70 ? 'bg-amber-500' : 'bg-emerald-500';
               return `
-                <div class="p-3 rounded-xl border border-pink-100/70 bg-pink-50/60 space-y-1.5">
+                <div class="p-3 rounded-xl border border-slate-100 bg-slate-50/70 space-y-1.5">
                   <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
-                    <span class="font-bold text-[#4a2338]">${escapeHtml(item.name)}</span>
+                    <span class="font-bold text-slate-800">${escapeHtml(item.name)}</span>
                     <div class="flex items-center gap-3">
-                      <span class="text-[#6e425a]">${formatRp(spent)} / <strong>${formatRp(item.limit)}</strong> (${pct}%)</span>
-                      <button type="button" onclick="openEditBudgetItemModal('${item.id}')" class="text-pink-600 font-semibold hover:underline">Edit</button>
+                      <span class="text-slate-600">${formatRp(spent)} / <strong>${formatRp(item.limit)}</strong> (${pct}%)</span>
+                      <button type="button" onclick="openEditBudgetItemModal('${item.id}')" class="text-blue-600 font-semibold hover:underline">Edit</button>
                     </div>
                   </div>
-                  <div class="w-full h-2 bg-pink-100 rounded-full overflow-hidden">
+                  <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
                     <div class="h-full ${barColor}" style="width: ${pct}%"></div>
                   </div>
                 </div>
@@ -1599,216 +944,110 @@
     function renderLaporan(container) {
       const sum = computeSummary();
       const acc = state.accounts;
-      const efTarget = Math.max(1, Number(state.settings.emergencyFundTarget || 15000000));
-      const efPct = Math.min(100, Math.round((Number(acc.rekeningTabungan || 0) / efTarget) * 100));
-      const goldTarget = Math.max(0.1, Number(state.settings.goldGramTarget || 10));
-      const goldPct = Math.min(100, Math.round((Number(acc.tabunganEmasGram || 0) / goldTarget) * 100));
 
       container.innerHTML = `
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div class="bg-white rounded-2xl p-5 border border-pink-100 shadow-xs space-y-3">
+          <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs space-y-3">
             <div class="flex items-center justify-between">
-              <h3 class="text-sm font-bold text-[#3b1d2e]">Rekening Tabungan (Dana Darurat)</h3>
-              <span class="text-xs font-semibold text-violet-700 bg-violet-50 px-2.5 py-1 rounded-full">${efPct}% dari Target</span>
+              <h3 class="text-sm font-bold text-slate-900">Rekening Tabungan (Dana Darurat)</h3>
+              <span class="text-xs font-semibold text-indigo-700 bg-indigo-50 px-2.5 py-1 rounded-full">Terpisah</span>
             </div>
-            <div class="text-2xl font-extrabold text-[#3b1d2e]">${formatRp(acc.rekeningTabungan)}</div>
-            <div class="space-y-1">
-              <div class="w-full h-2.5 bg-violet-50 rounded-full overflow-hidden">
-                <div class="h-full bg-violet-500 transition-all" style="width: ${efPct}%"></div>
-              </div>
-              <div class="flex justify-between text-[11px] text-[#875a72]">
-                <span>Target: ${formatRp(efTarget)}</span>
-                <button type="button" onclick="openEditSavingsTargetModal()" class="text-violet-700 font-semibold hover:underline">Ubah Target</button>
-              </div>
-            </div>
-            <div class="flex flex-wrap gap-2 pt-1">
-              <button type="button" onclick="openTransferModal('rekeningUtama', 'rekeningTabungan')" class="px-3.5 py-2 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-xs font-semibold">Setor ke Tabungan</button>
-              <button type="button" onclick="openTransferModal('rekeningTabungan', 'rekeningUtama')" class="px-3.5 py-2 rounded-xl border border-pink-100 hover:bg-pink-50/40 text-[#592e46] text-xs font-semibold">Tarik ke Utama</button>
-              <button type="button" onclick="openTxModal('rekeningTabungan')" class="px-3.5 py-2 rounded-xl border border-violet-200 bg-violet-50 hover:bg-violet-100 text-violet-700 text-xs font-semibold">+ Catat Transaksi</button>
+            <div class="text-2xl font-extrabold text-slate-900">${formatRp(acc.rekeningTabungan)}</div>
+            <div class="flex gap-2 pt-2">
+              <button type="button" onclick="openTransferModal('rekeningUtama', 'rekeningTabungan')" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">Setor ke Tabungan</button>
+              <button type="button" onclick="openTransferModal('rekeningTabungan', 'rekeningUtama')" class="px-3.5 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-semibold">Tarik Darurat</button>
             </div>
           </div>
 
-          <div class="bg-white rounded-2xl p-5 border border-pink-100 shadow-xs space-y-3">
+          <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs space-y-3">
             <div class="flex items-center justify-between">
-              <h3 class="text-sm font-bold text-[#3b1d2e]">Rekening Tabungan Emas</h3>
-              <span class="text-xs font-semibold text-amber-800 bg-amber-100 px-2.5 py-1 rounded-full">${Number(acc.tabunganEmasGram).toFixed(2)} / ${goldTarget} gr</span>
+              <h3 class="text-sm font-bold text-slate-900">Rekening Tabungan Emas</h3>
+              <span class="text-xs font-semibold text-amber-800 bg-amber-100 px-2.5 py-1 rounded-full">${Number(acc.tabunganEmasGram).toFixed(2)} gram</span>
             </div>
-            <div class="text-2xl font-extrabold text-[#3b1d2e]">${formatRp(acc.tabunganEmasRp)}</div>
-            <div class="space-y-1">
-              <div class="w-full h-2.5 bg-amber-50 rounded-full overflow-hidden">
-                <div class="h-full bg-amber-500 transition-all" style="width: ${goldPct}%"></div>
-              </div>
-              <div class="flex justify-between text-[11px] text-[#875a72]">
-                <span>Target Emas: ${goldTarget} gram (${goldPct}%)</span>
-                <button type="button" onclick="openEditSavingsTargetModal()" class="text-amber-700 font-semibold hover:underline">Ubah Target</button>
-              </div>
-            </div>
-            <div class="flex gap-2 pt-1">
-              <button type="button" onclick="openBuyGoldModal()" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-[#3b1d2e] text-xs font-bold">Top-up Tabungan Emas</button>
+            <div class="text-2xl font-extrabold text-slate-900">${formatRp(acc.tabunganEmasRp)}</div>
+            <div class="flex gap-2 pt-2">
+              <button type="button" onclick="openBuyGoldModal()" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-bold">Top-up Tabungan Emas</button>
             </div>
           </div>
         </div>
 
-        <!-- Grafik Tren 6 Bulan Terakhir -->
-        <div class="bg-white rounded-2xl p-5 border border-pink-100 shadow-xs space-y-3">
-          <div>
-            <h3 class="text-sm font-bold text-[#3b1d2e]">Tren Income vs Pengeluaran (6 Bulan Terakhir)</h3>
-            <p class="text-xs text-[#875a72]">Perbandingan arus kas pribadi bulanan (non-PNBP)</p>
-          </div>
-          <div class="relative h-56">
-            <canvas id="trendChart"></canvas>
-          </div>
-        </div>
-
-        <div class="bg-white rounded-2xl p-5 border border-pink-100 shadow-xs space-y-4">
-          <h3 class="text-sm font-bold text-[#3b1d2e]">Ringkasan Kekayaan Bersih (Net Worth) &amp; Backup Data</h3>
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs space-y-4">
+          <h3 class="text-sm font-bold text-slate-900">Ringkasan Kekayaan Bersih (Net Worth) &amp; Backup Data</h3>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
-            <div class="p-3 rounded-xl bg-pink-50/40 border border-pink-100/70">
-              <div class="text-[#875a72]">Total Aset (4 Wadah)</div>
-              <div class="text-base font-bold text-[#3b1d2e] mt-0.5">${formatRp(sum.totalLiquid + sum.totalSavings)}</div>
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-100">
+              <div class="text-slate-500">Total Aset (4 Wadah)</div>
+              <div class="text-base font-bold text-slate-900 mt-0.5">${formatRp(sum.totalLiquid + sum.totalSavings)}</div>
             </div>
-            <div class="p-3 rounded-xl bg-pink-50/40 border border-pink-100/70">
-              <div class="text-[#875a72]">Tagihan CC + Utang Personal</div>
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-100">
+              <div class="text-slate-500">Tagihan CC + Utang Personal</div>
               <div class="text-base font-bold text-rose-600 mt-0.5">${formatRp(sum.totalCcBalance + sum.totalPersonalDebt)}</div>
             </div>
-            <div class="p-3 rounded-xl bg-[#4a1834] text-white">
-              <div class="text-pink-200">Net Worth (Setelah PNBP)</div>
+            <div class="p-3 rounded-xl bg-slate-900 text-white">
+              <div class="text-slate-300">Net Worth (Setelah PNBP)</div>
               <div class="text-base font-bold text-emerald-400 mt-0.5">${formatRp(sum.netWorth)}</div>
             </div>
           </div>
 
-          <div class="flex flex-wrap gap-2 pt-2 border-t border-pink-100/70">
-            <button type="button" onclick="exportJson()" class="px-3.5 py-2 rounded-xl bg-[#4a1834] hover:bg-[#5e2042] text-white text-xs font-semibold">Ekspor Backup (JSON)</button>
+          <div class="flex flex-wrap gap-2 pt-2 border-t border-slate-100">
+            <button type="button" onclick="exportJson()" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold">Ekspor Backup (JSON)</button>
             <button type="button" onclick="exportCsv()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">Ekspor Laporan (CSV)</button>
-            <button type="button" onclick="document.getElementById('importJsonInput').click()" class="px-3.5 py-2 rounded-xl border border-pink-100 hover:bg-pink-50/40 text-[#592e46] text-xs font-semibold">Impor JSON</button>
+            <button type="button" onclick="document.getElementById('importJsonInput').click()" class="px-3.5 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-semibold">Impor JSON</button>
             <button type="button" onclick="openResetConfirmModal()" class="px-3.5 py-2 rounded-xl border border-rose-200 text-rose-600 hover:bg-rose-50 text-xs font-semibold ml-auto">Reset Data Awal</button>
           </div>
         </div>
       `;
-      renderTrendChart();
-    }
-
-    function renderTrendChart() {
-      const canvas = document.getElementById('trendChart');
-      if (!canvas || typeof Chart === 'undefined') return;
-      if (trendChartInstance) trendChartInstance.destroy();
-
-      const labels = [];
-      const incomes = [];
-      const expenses = [];
-      const now = new Date();
-      for (let i = 5; i >= 0; i--) {
-        const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
-        const ym = d.toISOString().slice(0, 7);
-        labels.push(ym);
-        const mTx = state.transactions.filter(t => (t.date || '').startsWith(ym));
-        incomes.push(mTx.filter(t => t.type === 'income').reduce((s, t) => s + Number(t.amount || 0), 0));
-        expenses.push(mTx.filter(t => t.type === 'expense').reduce((s, t) => s + Number(t.amount || 0), 0));
-      }
-
-      trendChartInstance = new Chart(canvas.getContext('2d'), {
-        type: 'line',
-        data: {
-          labels,
-          datasets: [
-            { label: 'Income', data: incomes, borderColor: '#10b981', backgroundColor: 'rgba(16,185,129,0.12)', tension: 0.35, fill: true },
-            { label: 'Pengeluaran', data: expenses, borderColor: '#f43f5e', backgroundColor: 'rgba(244,63,94,0.12)', tension: 0.35, fill: true }
-          ]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          scales: {
-            y: { beginAtZero: true, ticks: { callback: v => state?.settings?.privacyMode ? 'Rp ••' : 'Rp ' + (v / 1000000).toFixed(1) + 'jt' } }
-          }
-        }
-      });
-    }
-
-    function openEditSavingsTargetModal() {
-      openModal(`
-        <div class="flex items-center justify-between mb-4">
-          <h3 class="text-base font-bold text-[#3b1d2e]">Atur Target Tabungan &amp; Emas</h3>
-          <button type="button" onclick="closeModal()" class="text-[#a3758d] hover:text-[#6e425a] text-sm font-bold">✕</button>
-        </div>
-        <form id="savingsTargetForm" class="space-y-3 text-xs">
-          <div>
-            <label class="block font-semibold text-[#592e46] mb-1">Target Dana Darurat (Rp)</label>
-            <input id="efTargetInp" type="number" min="100000" value="${Number(state.settings.emergencyFundTarget || 15000000)}" required class="w-full border border-pink-200 rounded-xl px-3 py-2" />
-          </div>
-          <div>
-            <label class="block font-semibold text-[#592e46] mb-1">Target Tabungan Emas (gram)</label>
-            <input id="goldTargetInp" type="number" min="0.1" step="0.1" value="${Number(state.settings.goldGramTarget || 10)}" required class="w-full border border-pink-200 rounded-xl px-3 py-2" />
-          </div>
-          <div class="flex justify-end gap-2 pt-2">
-            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-pink-100 text-[#6e425a] font-semibold">Batal</button>
-            <button type="submit" class="px-4 py-2 rounded-xl bg-pink-500 text-white font-semibold">Simpan Target</button>
-          </div>
-        </form>
-      `);
-      document.getElementById('savingsTargetForm').addEventListener('submit', (e) => {
-        e.preventDefault();
-        state.settings.emergencyFundTarget = Math.max(1, Number(document.getElementById('efTargetInp').value) || 15000000);
-        state.settings.goldGramTarget = Math.max(0.1, Number(document.getElementById('goldTargetInp').value) || 10);
-        saveState();
-        closeModal();
-        render();
-        showToast('Target tabungan & emas diperbarui!');
-      });
     }
 
     // --- MODALS & ACTIONS ---
-    function openTxModal(defaultAccount) {
-      const selAcc = (typeof defaultAccount === 'string' && defaultAccount) ? defaultAccount : 'rekeningUtama';
+    function openTxModal() {
       const today = new Date().toISOString().slice(0, 10);
       const cats = state.budgetItems.map(b => b.name).concat(['Gaji / Tunjangan', 'Bonus / Lainnya', 'Belanja Konsumtif']);
       openModal(`
         <div class="flex items-center justify-between mb-4">
-          <h3 class="text-base font-bold text-[#3b1d2e]">Tambah Transaksi Pribadi</h3>
-          <button type="button" onclick="closeModal()" class="text-[#a3758d] hover:text-[#6e425a] text-sm font-bold">✕</button>
+          <h3 class="text-base font-bold text-slate-900">Tambah Transaksi Pribadi</h3>
+          <button type="button" onclick="closeModal()" class="text-slate-400 hover:text-slate-600 text-sm font-bold">✕</button>
         </div>
         <form id="txForm" class="space-y-3 text-xs">
           <div class="grid grid-cols-2 gap-3">
             <div>
-              <label class="block font-semibold text-[#592e46] mb-1">Jenis</label>
-              <select id="txType" class="w-full border border-pink-200 rounded-xl px-3 py-2">
+              <label class="block font-semibold text-slate-700 mb-1">Jenis</label>
+              <select id="txType" class="w-full border border-slate-300 rounded-xl px-3 py-2">
                 <option value="expense">Pengeluaran</option>
                 <option value="income">Income (Pemasukan)</option>
               </select>
             </div>
             <div>
-              <label class="block font-semibold text-[#592e46] mb-1">Tanggal</label>
-              <input id="txDate" type="date" value="${today}" required class="w-full border border-pink-200 rounded-xl px-3 py-2" />
+              <label class="block font-semibold text-slate-700 mb-1">Tanggal</label>
+              <input id="txDate" type="date" value="${today}" required class="w-full border border-slate-300 rounded-xl px-3 py-2" />
             </div>
           </div>
           <div>
-            <label class="block font-semibold text-[#592e46] mb-1">Sumber / Wadah Dana</label>
-            <select id="txAccount" class="w-full border border-pink-200 rounded-xl px-3 py-2">
-              <option value="rekeningUtama" ${selAcc === 'rekeningUtama' ? 'selected' : ''}>Rekening Utama (${formatRp(state.accounts.rekeningUtama)})</option>
-              <option value="dompetTunai" ${selAcc === 'dompetTunai' ? 'selected' : ''}>Dompet Tunai (${formatRp(state.accounts.dompetTunai)})</option>
-              <option value="rekeningTabungan" ${selAcc === 'rekeningTabungan' ? 'selected' : ''}>Rekening Tabungan (${formatRp(state.accounts.rekeningTabungan)})</option>
-              ${state.creditCards.map(c => `<option value="${c.id}" ${selAcc === c.id ? 'selected' : ''}>${escapeHtml(c.name)} (Tagihan: ${formatRp(c.balance)})</option>`).join('')}
+            <label class="block font-semibold text-slate-700 mb-1">Sumber / Wadah Dana</label>
+            <select id="txAccount" class="w-full border border-slate-300 rounded-xl px-3 py-2">
+              <option value="rekeningUtama">Rekening Utama (${formatRp(state.accounts.rekeningUtama)})</option>
+              <option value="dompetTunai">Dompet Tunai (${formatRp(state.accounts.dompetTunai)})</option>
+              ${state.creditCards.map(c => `<option value="${c.id}">${escapeHtml(c.name)} (Tagihan: ${formatRp(c.balance)})</option>`).join('')}
             </select>
           </div>
           <div class="grid grid-cols-2 gap-3">
             <div>
-              <label class="block font-semibold text-[#592e46] mb-1">Kategori</label>
-              <select id="txCategory" class="w-full border border-pink-200 rounded-xl px-3 py-2">
+              <label class="block font-semibold text-slate-700 mb-1">Kategori</label>
+              <select id="txCategory" class="w-full border border-slate-300 rounded-xl px-3 py-2">
                 ${cats.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('')}
               </select>
             </div>
             <div>
-              <label class="block font-semibold text-[#592e46] mb-1">Nominal (Rp)</label>
-              <input id="txAmount" type="number" min="1" required placeholder="Contoh: 50000" class="w-full border border-pink-200 rounded-xl px-3 py-2" />
+              <label class="block font-semibold text-slate-700 mb-1">Nominal (Rp)</label>
+              <input id="txAmount" type="number" min="1" required placeholder="Contoh: 50000" class="w-full border border-slate-300 rounded-xl px-3 py-2" />
             </div>
           </div>
           <div>
-            <label class="block font-semibold text-[#592e46] mb-1">Catatan (Opsional)</label>
-            <input id="txNote" type="text" placeholder="Contoh: Makan siang / Bensin" class="w-full border border-pink-200 rounded-xl px-3 py-2" />
+            <label class="block font-semibold text-slate-700 mb-1">Catatan (Opsional)</label>
+            <input id="txNote" type="text" placeholder="Contoh: Makan siang / Bensin" class="w-full border border-slate-300 rounded-xl px-3 py-2" />
           </div>
           <div class="flex justify-end gap-2 pt-2">
-            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-pink-100 text-[#6e425a] font-semibold">Batal</button>
-            <button type="submit" class="px-4 py-2 rounded-xl bg-pink-500 hover:bg-pink-600 text-white font-semibold">Simpan Transaksi</button>
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 font-semibold">Batal</button>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold">Simpan Transaksi</button>
           </div>
         </form>
       `);
@@ -1846,38 +1085,38 @@
       const today = new Date().toISOString().slice(0, 10);
       openModal(`
         <div class="flex items-center justify-between mb-4">
-          <h3 class="text-base font-bold text-[#3b1d2e]">Catat Transaksi PNBP (Senin–Jumat)</h3>
-          <button type="button" onclick="closeModal()" class="text-[#a3758d] hover:text-[#6e425a] text-sm font-bold">✕</button>
+          <h3 class="text-base font-bold text-slate-900">Catat Transaksi PNBP (Senin–Jumat)</h3>
+          <button type="button" onclick="closeModal()" class="text-slate-400 hover:text-slate-600 text-sm font-bold">✕</button>
         </div>
         <form id="pnbpForm" class="space-y-3 text-xs">
-          <div class="p-3 rounded-xl bg-purple-50 border border-purple-200 text-purple-800">
+          <div class="p-3 rounded-xl bg-teal-50 border border-teal-200 text-teal-800">
             Uang tunai masuk ke <strong>Dompet Tunai (+)</strong>. Jika langsung disetor, <strong>Rekening Utama (-)</strong> otomatis terpotong tanpa masuk laporan Income/Pengeluaran.
           </div>
           <div class="grid grid-cols-2 gap-3">
             <div>
-              <label class="block font-semibold text-[#592e46] mb-1">Tanggal</label>
-              <input id="pnbpDate" type="date" value="${today}" required class="w-full border border-pink-200 rounded-xl px-3 py-2" />
+              <label class="block font-semibold text-slate-700 mb-1">Tanggal</label>
+              <input id="pnbpDate" type="date" value="${today}" required class="w-full border border-slate-300 rounded-xl px-3 py-2" />
             </div>
             <div>
-              <label class="block font-semibold text-[#592e46] mb-1">Nominal PNBP (Rp)</label>
-              <input id="pnbpAmount" type="number" min="1" required placeholder="Contoh: 250000" class="w-full border border-pink-200 rounded-xl px-3 py-2" />
+              <label class="block font-semibold text-slate-700 mb-1">Nominal PNBP (Rp)</label>
+              <input id="pnbpAmount" type="number" min="1" required placeholder="Contoh: 250000" class="w-full border border-slate-300 rounded-xl px-3 py-2" />
             </div>
           </div>
           <div>
-            <label class="block font-semibold text-[#592e46] mb-1">Kode Billing / NTPN (Opsional)</label>
-            <input id="pnbpCode" type="text" placeholder="Contoh: 82026..." class="w-full border border-pink-200 rounded-xl px-3 py-2" />
+            <label class="block font-semibold text-slate-700 mb-1">Kode Billing / NTPN (Opsional)</label>
+            <input id="pnbpCode" type="text" placeholder="Contoh: 82026..." class="w-full border border-slate-300 rounded-xl px-3 py-2" />
           </div>
           <div>
-            <label class="block font-semibold text-[#592e46] mb-1">Keterangan / Sumber</label>
-            <input id="pnbpNote" type="text" placeholder="Contoh: Setoran PNBP harian" class="w-full border border-pink-200 rounded-xl px-3 py-2" />
+            <label class="block font-semibold text-slate-700 mb-1">Keterangan / Sumber</label>
+            <input id="pnbpNote" type="text" placeholder="Contoh: Setoran PNBP harian" class="w-full border border-slate-300 rounded-xl px-3 py-2" />
           </div>
-          <label class="flex items-center gap-2 p-3 rounded-xl bg-pink-50/40 border border-pink-100 cursor-pointer">
-            <input id="pnbpInstant" type="checkbox" checked class="w-4 h-4 text-purple-600 rounded" />
-            <span class="font-semibold text-[#4a2338]">Sudah langsung disetor ke rekening negara via Rekening Utama</span>
+          <label class="flex items-center gap-2 p-3 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
+            <input id="pnbpInstant" type="checkbox" checked class="w-4 h-4 text-teal-600 rounded" />
+            <span class="font-semibold text-slate-800">Sudah langsung disetor ke rekening negara via Rekening Utama</span>
           </label>
           <div class="flex justify-end gap-2 pt-2">
-            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-pink-100 text-[#6e425a] font-semibold">Batal</button>
-            <button type="submit" class="px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-semibold">Simpan PNBP</button>
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 font-semibold">Batal</button>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-semibold">Simpan PNBP</button>
           </div>
         </form>
       `);
@@ -1944,16 +1183,8 @@
           state.accounts[t.account] += Number(t.amount);
         }
       } else if (t.type === 'transfer') {
-        state.accounts[t.fromAccount] = Number(state.accounts[t.fromAccount] || 0) + Number(t.amount);
-        if (t.toAccount === 'tabunganEmas') {
-          state.accounts.tabunganEmasRp = Math.max(0, Number(state.accounts.tabunganEmasRp || 0) - Number(t.amount));
-          const price = Number(state.settings?.goldPricePerGram || 1450000);
-          if (price > 0) {
-            state.accounts.tabunganEmasGram = Math.max(0, Number(state.accounts.tabunganEmasGram || 0) - Number(t.amount) / price);
-          }
-        } else {
-          state.accounts[t.toAccount] = Number(state.accounts[t.toAccount] || 0) - Number(t.amount);
-        }
+        state.accounts[t.fromAccount] += Number(t.amount);
+        state.accounts[t.toAccount] -= Number(t.amount);
       }
       state.transactions.splice(idx, 1);
       saveState();
@@ -1965,22 +1196,22 @@
       const today = new Date().toISOString().slice(0, 10);
       openModal(`
         <div class="flex items-center justify-between mb-4">
-          <h3 class="text-base font-bold text-[#3b1d2e]">Pindah Saldo / Setor Tunai</h3>
-          <button type="button" onclick="closeModal()" class="text-[#a3758d] hover:text-[#6e425a] text-sm font-bold">✕</button>
+          <h3 class="text-base font-bold text-slate-900">Pindah Saldo / Setor Tunai</h3>
+          <button type="button" onclick="closeModal()" class="text-slate-400 hover:text-slate-600 text-sm font-bold">✕</button>
         </div>
         <form id="transferForm" class="space-y-3 text-xs">
           <div class="grid grid-cols-2 gap-3">
             <div>
-              <label class="block font-semibold text-[#592e46] mb-1">Dari Wadah</label>
-              <select id="trFrom" class="w-full border border-pink-200 rounded-xl px-3 py-2">
+              <label class="block font-semibold text-slate-700 mb-1">Dari Wadah</label>
+              <select id="trFrom" class="w-full border border-slate-300 rounded-xl px-3 py-2">
                 <option value="dompetTunai" ${defaultFrom === 'dompetTunai' ? 'selected' : ''}>Dompet Tunai</option>
                 <option value="rekeningUtama" ${defaultFrom === 'rekeningUtama' ? 'selected' : ''}>Rekening Utama</option>
                 <option value="rekeningTabungan" ${defaultFrom === 'rekeningTabungan' ? 'selected' : ''}>Rekening Tabungan</option>
               </select>
             </div>
             <div>
-              <label class="block font-semibold text-[#592e46] mb-1">Ke Wadah</label>
-              <select id="trTo" class="w-full border border-pink-200 rounded-xl px-3 py-2">
+              <label class="block font-semibold text-slate-700 mb-1">Ke Wadah</label>
+              <select id="trTo" class="w-full border border-slate-300 rounded-xl px-3 py-2">
                 <option value="rekeningUtama" ${defaultTo === 'rekeningUtama' ? 'selected' : ''}>Rekening Utama</option>
                 <option value="rekeningTabungan" ${defaultTo === 'rekeningTabungan' ? 'selected' : ''}>Rekening Tabungan</option>
                 <option value="dompetTunai" ${defaultTo === 'dompetTunai' ? 'selected' : ''}>Dompet Tunai</option>
@@ -1989,21 +1220,21 @@
           </div>
           <div class="grid grid-cols-2 gap-3">
             <div>
-              <label class="block font-semibold text-[#592e46] mb-1">Tanggal</label>
-              <input id="trDate" type="date" value="${today}" required class="w-full border border-pink-200 rounded-xl px-3 py-2" />
+              <label class="block font-semibold text-slate-700 mb-1">Tanggal</label>
+              <input id="trDate" type="date" value="${today}" required class="w-full border border-slate-300 rounded-xl px-3 py-2" />
             </div>
             <div>
-              <label class="block font-semibold text-[#592e46] mb-1">Nominal (Rp)</label>
-              <input id="trAmount" type="number" min="1" required placeholder="Contoh: 500000" class="w-full border border-pink-200 rounded-xl px-3 py-2" />
+              <label class="block font-semibold text-slate-700 mb-1">Nominal (Rp)</label>
+              <input id="trAmount" type="number" min="1" required placeholder="Contoh: 500000" class="w-full border border-slate-300 rounded-xl px-3 py-2" />
             </div>
           </div>
           <div>
-            <label class="block font-semibold text-[#592e46] mb-1">Catatan</label>
-            <input id="trNote" type="text" value="Pindah saldo antar wadah" class="w-full border border-pink-200 rounded-xl px-3 py-2" />
+            <label class="block font-semibold text-slate-700 mb-1">Catatan</label>
+            <input id="trNote" type="text" value="Pindah saldo antar wadah" class="w-full border border-slate-300 rounded-xl px-3 py-2" />
           </div>
           <div class="flex justify-end gap-2 pt-2">
-            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-pink-100 text-[#6e425a] font-semibold">Batal</button>
-            <button type="submit" class="px-4 py-2 rounded-xl bg-pink-500 hover:bg-pink-600 text-white font-semibold">Pindahkan Saldo</button>
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 font-semibold">Batal</button>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold">Pindahkan Saldo</button>
           </div>
         </form>
       `);
@@ -2035,21 +1266,21 @@
     function openCekDompetModal() {
       openModal(`
         <div class="flex items-center justify-between mb-4">
-          <h3 class="text-base font-bold text-[#3b1d2e]">Ritual Malam: Cek Selisih Dompet Tunai</h3>
-          <button type="button" onclick="closeModal()" class="text-[#a3758d] hover:text-[#6e425a] text-sm font-bold">✕</button>
+          <h3 class="text-base font-bold text-slate-900">Ritual Malam: Cek Selisih Dompet Tunai</h3>
+          <button type="button" onclick="closeModal()" class="text-slate-400 hover:text-slate-600 text-sm font-bold">✕</button>
         </div>
         <form id="cekDompetForm" class="space-y-3 text-xs">
-          <div class="p-3 rounded-xl bg-violet-50 border border-violet-200 text-violet-900">
+          <div class="p-3 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-900">
             Saldo Dompet Tunai tercatat di aplikasi: <strong>${formatRp(state.accounts.dompetTunai)}</strong>
           </div>
           <div>
-            <label class="block font-semibold text-[#592e46] mb-1">Uang Tunai Fisik di Dompet Anda Sekarang (Rp)</label>
-            <input id="fisikDompet" type="number" min="0" required value="${state.accounts.dompetTunai}" class="w-full border border-pink-200 rounded-xl px-3 py-2" />
+            <label class="block font-semibold text-slate-700 mb-1">Uang Tunai Fisik di Dompet Anda Sekarang (Rp)</label>
+            <input id="fisikDompet" type="number" min="0" required value="${state.accounts.dompetTunai}" class="w-full border border-slate-300 rounded-xl px-3 py-2" />
           </div>
-          <div id="selisihPreview" class="text-xs font-semibold text-[#6e425a]">Selisih: Rp 0 (Cocok)</div>
+          <div id="selisihPreview" class="text-xs font-semibold text-slate-600">Selisih: Rp 0 (Cocok)</div>
           <div class="flex justify-end gap-2 pt-2">
-            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-pink-100 text-[#6e425a] font-semibold">Tutup</button>
-            <button type="submit" class="px-4 py-2 rounded-xl bg-violet-600 hover:bg-violet-700 text-white font-semibold">Sesuaikan &amp; Catat Selisih</button>
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 font-semibold">Tutup</button>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold">Sesuaikan &amp; Catat Selisih</button>
           </div>
         </form>
       `);
@@ -2100,8 +1331,8 @@
       const today = new Date().toISOString().slice(0, 10);
       openModal(`
         <div class="flex items-center justify-between mb-4">
-          <h3 class="text-base font-bold text-[#3b1d2e]">Bayar ${escapeHtml(cc.name)}</h3>
-          <button type="button" onclick="closeModal()" class="text-[#a3758d] hover:text-[#6e425a] text-sm font-bold">✕</button>
+          <h3 class="text-base font-bold text-slate-900">Bayar ${escapeHtml(cc.name)}</h3>
+          <button type="button" onclick="closeModal()" class="text-slate-400 hover:text-slate-600 text-sm font-bold">✕</button>
         </div>
         <form id="payCcForm" class="space-y-3 text-xs">
           <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 flex justify-between">
@@ -2109,39 +1340,30 @@
             <span>Minimum: <strong>${formatRp(cc.minPayment)}</strong></span>
           </div>
           <div class="flex gap-2">
-            <button type="button" onclick="document.getElementById('payCcAmt').value=${cc.minPayment}" class="flex-1 py-1.5 rounded-lg bg-pink-50 hover:bg-pink-100 font-semibold">Bayar Minimum</button>
+            <button type="button" onclick="document.getElementById('payCcAmt').value=${cc.minPayment}" class="flex-1 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 font-semibold">Bayar Minimum</button>
             <button type="button" onclick="document.getElementById('payCcAmt').value=${cc.balance}" class="flex-1 py-1.5 rounded-lg bg-emerald-100 text-emerald-800 hover:bg-emerald-200 font-semibold">Bayar Lunas</button>
           </div>
           <div>
-            <label class="block font-semibold text-[#592e46] mb-1">Sumber Dana Pembayaran</label>
-            <select id="payCcAccount" class="w-full border border-pink-200 rounded-xl px-3 py-2">
-              <option value="rekeningUtama" selected>Rekening Utama (${formatRp(state.accounts.rekeningUtama)})</option>
-              <option value="rekeningTabungan">Rekening Tabungan (${formatRp(state.accounts.rekeningTabungan)})</option>
-              <option value="dompetTunai">Dompet Tunai (${formatRp(state.accounts.dompetTunai)})</option>
-            </select>
-          </div>
-          <div>
-            <label class="block font-semibold text-[#592e46] mb-1">Nominal Pembayaran (Rp)</label>
-            <input id="payCcAmt" type="number" min="1" required value="${cc.minPayment}" class="w-full border border-pink-200 rounded-xl px-3 py-2" />
+            <label class="block font-semibold text-slate-700 mb-1">Nominal Pembayaran dari Rekening Utama (Rp)</label>
+            <input id="payCcAmt" type="number" min="1" required value="${cc.minPayment}" class="w-full border border-slate-300 rounded-xl px-3 py-2" />
           </div>
           <div class="flex justify-end gap-2 pt-2">
-            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-pink-100 text-[#6e425a] font-semibold">Batal</button>
-            <button type="submit" class="px-4 py-2 rounded-xl bg-[#4a1834] text-white font-semibold">Bayar Sekarang</button>
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 font-semibold">Batal</button>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-slate-900 text-white font-semibold">Bayar Sekarang</button>
           </div>
         </form>
       `);
       document.getElementById('payCcForm').addEventListener('submit', (e) => {
         e.preventDefault();
-        const sourceAcc = document.getElementById('payCcAccount').value;
         const amt = Number(document.getElementById('payCcAmt').value);
         if (!amt || amt <= 0) return showToast('Nominal tidak valid', 'error');
-        state.accounts[sourceAcc] -= amt;
+        state.accounts.rekeningUtama -= amt;
         cc.balance = Math.max(0, cc.balance - amt);
         state.transactions.push({
           id: 'tx_' + Date.now(),
           date: today,
           type: 'expense',
-          account: sourceAcc,
+          account: 'rekeningUtama',
           category: 'Kartu Kredit (Rutin + Ekstra)',
           amount: amt,
           note: `Pembayaran ${cc.name}`
@@ -2158,37 +1380,37 @@
       if (!cc) return;
       openModal(`
         <div class="flex items-center justify-between mb-4">
-          <h3 class="text-base font-bold text-[#3b1d2e]">Edit ${escapeHtml(cc.name)}</h3>
-          <button type="button" onclick="closeModal()" class="text-[#a3758d] hover:text-[#6e425a] text-sm font-bold">✕</button>
+          <h3 class="text-base font-bold text-slate-900">Edit ${escapeHtml(cc.name)}</h3>
+          <button type="button" onclick="closeModal()" class="text-slate-400 hover:text-slate-600 text-sm font-bold">✕</button>
         </div>
         <form id="editCcForm" class="space-y-3 text-xs">
           <div>
-            <label class="block font-semibold text-[#592e46] mb-1">Nama Kartu</label>
-            <input id="ccName" type="text" value="${escapeHtml(cc.name)}" required class="w-full border border-pink-200 rounded-xl px-3 py-2" />
+            <label class="block font-semibold text-slate-700 mb-1">Nama Kartu</label>
+            <input id="ccName" type="text" value="${escapeHtml(cc.name)}" required class="w-full border border-slate-300 rounded-xl px-3 py-2" />
           </div>
           <div class="grid grid-cols-2 gap-3">
             <div>
-              <label class="block font-semibold text-[#592e46] mb-1">Limit (Rp)</label>
-              <input id="ccLimit" type="number" value="${cc.limit}" required class="w-full border border-pink-200 rounded-xl px-3 py-2" />
+              <label class="block font-semibold text-slate-700 mb-1">Limit (Rp)</label>
+              <input id="ccLimit" type="number" value="${cc.limit}" required class="w-full border border-slate-300 rounded-xl px-3 py-2" />
             </div>
             <div>
-              <label class="block font-semibold text-[#592e46] mb-1">Tagihan Berjalan (Rp)</label>
-              <input id="ccBal" type="number" value="${cc.balance}" required class="w-full border border-pink-200 rounded-xl px-3 py-2" />
+              <label class="block font-semibold text-slate-700 mb-1">Tagihan Berjalan (Rp)</label>
+              <input id="ccBal" type="number" value="${cc.balance}" required class="w-full border border-slate-300 rounded-xl px-3 py-2" />
             </div>
           </div>
           <div class="grid grid-cols-2 gap-3">
             <div>
-              <label class="block font-semibold text-[#592e46] mb-1">Min. Payment (Rp)</label>
-              <input id="ccMin" type="number" value="${cc.minPayment}" required class="w-full border border-pink-200 rounded-xl px-3 py-2" />
+              <label class="block font-semibold text-slate-700 mb-1">Min. Payment (Rp)</label>
+              <input id="ccMin" type="number" value="${cc.minPayment}" required class="w-full border border-slate-300 rounded-xl px-3 py-2" />
             </div>
             <div>
-              <label class="block font-semibold text-[#592e46] mb-1">Tgl Jatuh Tempo</label>
-              <input id="ccDue" type="number" min="1" max="31" value="${cc.dueDay}" required class="w-full border border-pink-200 rounded-xl px-3 py-2" />
+              <label class="block font-semibold text-slate-700 mb-1">Tgl Jatuh Tempo</label>
+              <input id="ccDue" type="number" min="1" max="31" value="${cc.dueDay}" required class="w-full border border-slate-300 rounded-xl px-3 py-2" />
             </div>
           </div>
           <div class="flex justify-end gap-2 pt-2">
-            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-pink-100 text-[#6e425a] font-semibold">Batal</button>
-            <button type="submit" class="px-4 py-2 rounded-xl bg-pink-500 text-white font-semibold">Simpan</button>
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 font-semibold">Batal</button>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-blue-600 text-white font-semibold">Simpan</button>
           </div>
         </form>
       `);
@@ -2209,10 +1431,6 @@
     function payInstallment(id) {
       const inst = state.installments.find(i => i.id === id);
       if (!inst) return;
-      if (Number(inst.paidCount) >= Number(inst.totalTenor)) {
-        showToast(`${inst.name} sudah lunas seluruhnya!`, 'warning');
-        return;
-      }
       const today = new Date().toISOString().slice(0, 10);
       state.accounts.rekeningUtama -= Number(inst.monthlyAmount);
       inst.paidCount = Math.min(inst.totalTenor, inst.paidCount + 1);
@@ -2237,31 +1455,31 @@
     function openAddInstallmentModal() {
       openModal(`
         <div class="flex items-center justify-between mb-4">
-          <h3 class="text-base font-bold text-[#3b1d2e]">Tambah Cicilan Rutin</h3>
-          <button type="button" onclick="closeModal()" class="text-[#a3758d] hover:text-[#6e425a] text-sm font-bold">✕</button>
+          <h3 class="text-base font-bold text-slate-900">Tambah Cicilan Rutin</h3>
+          <button type="button" onclick="closeModal()" class="text-slate-400 hover:text-slate-600 text-sm font-bold">✕</button>
         </div>
         <form id="addInstForm" class="space-y-3 text-xs">
           <div>
-            <label class="block font-semibold text-[#592e46] mb-1">Nama Cicilan</label>
-            <input id="instName" type="text" required placeholder="Contoh: Cicilan Laptop" class="w-full border border-pink-200 rounded-xl px-3 py-2" />
+            <label class="block font-semibold text-slate-700 mb-1">Nama Cicilan</label>
+            <input id="instName" type="text" required placeholder="Contoh: Cicilan Laptop" class="w-full border border-slate-300 rounded-xl px-3 py-2" />
           </div>
           <div class="grid grid-cols-3 gap-3">
             <div>
-              <label class="block font-semibold text-[#592e46] mb-1">Angsuran/Bln</label>
-              <input id="instAmt" type="number" min="1" required class="w-full border border-pink-200 rounded-xl px-3 py-2" />
+              <label class="block font-semibold text-slate-700 mb-1">Angsuran/Bln</label>
+              <input id="instAmt" type="number" min="1" required class="w-full border border-slate-300 rounded-xl px-3 py-2" />
             </div>
             <div>
-              <label class="block font-semibold text-[#592e46] mb-1">Sudah Bayar</label>
-              <input id="instPaid" type="number" min="0" value="0" required class="w-full border border-pink-200 rounded-xl px-3 py-2" />
+              <label class="block font-semibold text-slate-700 mb-1">Sudah Bayar</label>
+              <input id="instPaid" type="number" min="0" value="0" required class="w-full border border-slate-300 rounded-xl px-3 py-2" />
             </div>
             <div>
-              <label class="block font-semibold text-[#592e46] mb-1">Total Tenor</label>
-              <input id="instTotal" type="number" min="1" value="12" required class="w-full border border-pink-200 rounded-xl px-3 py-2" />
+              <label class="block font-semibold text-slate-700 mb-1">Total Tenor</label>
+              <input id="instTotal" type="number" min="1" value="12" required class="w-full border border-slate-300 rounded-xl px-3 py-2" />
             </div>
           </div>
           <div class="flex justify-end gap-2 pt-2">
-            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-pink-100 text-[#6e425a] font-semibold">Batal</button>
-            <button type="submit" class="px-4 py-2 rounded-xl bg-pink-500 text-white font-semibold">Simpan Cicilan</button>
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 font-semibold">Batal</button>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-blue-600 text-white font-semibold">Simpan Cicilan</button>
           </div>
         </form>
       `);
@@ -2283,146 +1501,27 @@
       });
     }
 
-    function deleteInstallment(id) {
-      state.installments = state.installments.filter(i => i.id !== id);
-      saveState();
-      closeModal();
-      render();
-      showToast('Cicilan dihapus.');
-    }
-
-    function openEditInstallmentModal(id) {
-      const inst = state.installments.find(i => i.id === id);
-      if (!inst) return;
-      openModal(`
-        <div class="flex items-center justify-between mb-4">
-          <h3 class="text-base font-bold text-[#3b1d2e]">Koreksi Cicilan Rutin</h3>
-          <button type="button" onclick="closeModal()" class="text-[#a3758d] hover:text-[#6e425a] text-sm font-bold">✕</button>
-        </div>
-        <form id="editInstForm" class="space-y-3 text-xs">
-          <div>
-            <label class="block font-semibold text-[#592e46] mb-1">Nama Cicilan</label>
-            <input id="editInstName" type="text" value="${escapeHtml(inst.name)}" required class="w-full border border-pink-200 rounded-xl px-3 py-2" />
-          </div>
-          <div class="grid grid-cols-2 gap-3">
-            <div>
-              <label class="block font-semibold text-[#592e46] mb-1">Angsuran/Bln (Rp)</label>
-              <input id="editInstAmt" type="number" min="0" value="${Number(inst.monthlyAmount) || 0}" required class="w-full border border-pink-200 rounded-xl px-3 py-2" />
-            </div>
-            <div>
-              <label class="block font-semibold text-[#592e46] mb-1">Tgl Jatuh Tempo</label>
-              <input id="editInstDue" type="number" min="1" max="31" value="${Number(inst.dueDay) || 1}" required class="w-full border border-pink-200 rounded-xl px-3 py-2" />
-            </div>
-          </div>
-          <div class="grid grid-cols-2 gap-3">
-            <div>
-              <label class="block font-semibold text-[#592e46] mb-1">Sudah Dibayar (kali)</label>
-              <input id="editInstPaid" type="number" min="0" value="${Number(inst.paidCount) || 0}" required class="w-full border border-pink-200 rounded-xl px-3 py-2" />
-            </div>
-            <div>
-              <label class="block font-semibold text-[#592e46] mb-1">Total Tenor (kali)</label>
-              <input id="editInstTotal" type="number" min="1" value="${Number(inst.totalTenor) || 1}" required class="w-full border border-pink-200 rounded-xl px-3 py-2" />
-            </div>
-          </div>
-          <label class="flex items-center gap-2 pt-1 cursor-pointer select-none text-[11px] text-[#6e425a]">
-            <input id="editInstGold" type="checkbox" ${inst.linksToGold ? 'checked' : ''} class="rounded border-pink-300 text-pink-600 focus:ring-pink-500" />
-            <span>Otomatis tambah ke Tabungan Emas saat dibayar</span>
-          </label>
-          <div class="flex items-center justify-between gap-2 pt-2 border-t border-pink-100">
-            <button type="button" onclick="deleteInstallment('${inst.id}')" class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold">Hapus</button>
-            <div class="flex gap-2">
-              <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-pink-100 text-[#6e425a] font-semibold">Batal</button>
-              <button type="submit" class="px-4 py-2 rounded-xl bg-pink-500 hover:bg-pink-600 text-white font-semibold">Simpan Koreksi</button>
-            </div>
-          </div>
-        </form>
-      `);
-      document.getElementById('editInstForm').addEventListener('submit', (e) => {
-        e.preventDefault();
-        inst.name = document.getElementById('editInstName').value.trim();
-        inst.monthlyAmount = Math.max(0, Number(document.getElementById('editInstAmt').value) || 0);
-        inst.dueDay = Math.min(31, Math.max(1, Number(document.getElementById('editInstDue').value) || 1));
-        inst.paidCount = Math.max(0, Number(document.getElementById('editInstPaid').value) || 0);
-        inst.totalTenor = Math.max(1, Number(document.getElementById('editInstTotal').value) || 1);
-        inst.linksToGold = document.getElementById('editInstGold').checked;
-        saveState();
-        closeModal();
-        render();
-        showToast('Data cicilan berhasil dikoreksi!');
-      });
-    }
-
-    function deleteDebt(id) {
-      state.debts = state.debts.filter(d => d.id !== id);
-      saveState();
-      closeModal();
-      render();
-      showToast('Catatan utang dihapus.');
-    }
-
-    function openEditDebtModal(id) {
-      const debt = state.debts.find(d => d.id === id);
-      if (!debt) return;
-      openModal(`
-        <div class="flex items-center justify-between mb-4">
-          <h3 class="text-base font-bold text-[#3b1d2e]">Koreksi Utang Personal</h3>
-          <button type="button" onclick="closeModal()" class="text-[#a3758d] hover:text-[#6e425a] text-sm font-bold">✕</button>
-        </div>
-        <form id="editDebtForm" class="space-y-3 text-xs">
-          <div>
-            <label class="block font-semibold text-[#592e46] mb-1">Nama Pemberi Pinjaman</label>
-            <input id="editDebtPerson" type="text" value="${escapeHtml(debt.person)}" required class="w-full border border-pink-200 rounded-xl px-3 py-2" />
-          </div>
-          <div>
-            <label class="block font-semibold text-[#592e46] mb-1">Sisa Utang (Rp)</label>
-            <input id="editDebtAmt" type="number" min="0" value="${Number(debt.remaining) || 0}" required class="w-full border border-pink-200 rounded-xl px-3 py-2" />
-          </div>
-          <div>
-            <label class="block font-semibold text-[#592e46] mb-1">Catatan</label>
-            <input id="editDebtNote" type="text" value="${escapeHtml(debt.note || '')}" class="w-full border border-pink-200 rounded-xl px-3 py-2" />
-          </div>
-          <div class="flex items-center justify-between gap-2 pt-2 border-t border-pink-100">
-            <button type="button" onclick="deleteDebt('${debt.id}')" class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold">Hapus</button>
-            <div class="flex gap-2">
-              <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-pink-100 text-[#6e425a] font-semibold">Batal</button>
-              <button type="submit" class="px-4 py-2 rounded-xl bg-pink-500 hover:bg-pink-600 text-white font-semibold">Simpan Koreksi</button>
-            </div>
-          </div>
-        </form>
-      `);
-      document.getElementById('editDebtForm').addEventListener('submit', (e) => {
-        e.preventDefault();
-        debt.person = document.getElementById('editDebtPerson').value.trim();
-        debt.remaining = Math.max(0, Number(document.getElementById('editDebtAmt').value) || 0);
-        debt.note = document.getElementById('editDebtNote').value.trim();
-        saveState();
-        closeModal();
-        render();
-        showToast('Catatan utang berhasil dikoreksi!');
-      });
-    }
-
     function openAddDebtModal() {
       openModal(`
         <div class="flex items-center justify-between mb-4">
-          <h3 class="text-base font-bold text-[#3b1d2e]">Tambah Utang Personal</h3>
-          <button type="button" onclick="closeModal()" class="text-[#a3758d] hover:text-[#6e425a] text-sm font-bold">✕</button>
+          <h3 class="text-base font-bold text-slate-900">Tambah Utang Personal</h3>
+          <button type="button" onclick="closeModal()" class="text-slate-400 hover:text-slate-600 text-sm font-bold">✕</button>
         </div>
         <form id="addDebtForm" class="space-y-3 text-xs">
           <div>
-            <label class="block font-semibold text-[#592e46] mb-1">Nama Pemberi Pinjaman</label>
-            <input id="debtPerson" type="text" required placeholder="Contoh: Teman / Keluarga" class="w-full border border-pink-200 rounded-xl px-3 py-2" />
+            <label class="block font-semibold text-slate-700 mb-1">Nama Pemberi Pinjaman</label>
+            <input id="debtPerson" type="text" required placeholder="Contoh: Teman / Keluarga" class="w-full border border-slate-300 rounded-xl px-3 py-2" />
           </div>
           <div>
-            <label class="block font-semibold text-[#592e46] mb-1">Nominal (Rp)</label>
-            <input id="debtAmt" type="number" min="1" required class="w-full border border-pink-200 rounded-xl px-3 py-2" />
+            <label class="block font-semibold text-slate-700 mb-1">Nominal (Rp)</label>
+            <input id="debtAmt" type="number" min="1" required class="w-full border border-slate-300 rounded-xl px-3 py-2" />
           </div>
           <div>
-            <label class="block font-semibold text-[#592e46] mb-1">Catatan</label>
-            <input id="debtNote" type="text" class="w-full border border-pink-200 rounded-xl px-3 py-2" />
+            <label class="block font-semibold text-slate-700 mb-1">Catatan</label>
+            <input id="debtNote" type="text" class="w-full border border-slate-300 rounded-xl px-3 py-2" />
           </div>
           <div class="flex justify-end gap-2 pt-2">
-            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-pink-100 text-[#6e425a] font-semibold">Batal</button>
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 font-semibold">Batal</button>
             <button type="submit" class="px-4 py-2 rounded-xl bg-rose-600 text-white font-semibold">Simpan Utang</button>
           </div>
         </form>
@@ -2447,41 +1546,32 @@
       if (!d) return;
       openModal(`
         <div class="flex items-center justify-between mb-4">
-          <h3 class="text-base font-bold text-[#3b1d2e]">Bayar ${escapeHtml(d.person)}</h3>
-          <button type="button" onclick="closeModal()" class="text-[#a3758d] hover:text-[#6e425a] text-sm font-bold">✕</button>
+          <h3 class="text-base font-bold text-slate-900">Bayar ${escapeHtml(d.person)}</h3>
+          <button type="button" onclick="closeModal()" class="text-slate-400 hover:text-slate-600 text-sm font-bold">✕</button>
         </div>
         <form id="payDebtForm" class="space-y-3 text-xs">
           <div>
-            <label class="block font-semibold text-[#592e46] mb-1">Sumber Dana Pembayaran</label>
-            <select id="payDebtAccount" class="w-full border border-pink-200 rounded-xl px-3 py-2">
-              <option value="rekeningUtama" selected>Rekening Utama (${formatRp(state.accounts.rekeningUtama)})</option>
-              <option value="rekeningTabungan">Rekening Tabungan (${formatRp(state.accounts.rekeningTabungan)})</option>
-              <option value="dompetTunai">Dompet Tunai (${formatRp(state.accounts.dompetTunai)})</option>
-            </select>
-          </div>
-          <div>
-            <label class="block font-semibold text-[#592e46] mb-1">Nominal Bayar (Sisa: ${formatRp(d.remaining)})</label>
-            <input id="payDebtAmt" type="number" min="1" max="${d.remaining}" value="${d.remaining}" required class="w-full border border-pink-200 rounded-xl px-3 py-2" />
+            <label class="block font-semibold text-slate-700 mb-1">Nominal Bayar dari Rekening Utama (Sisa: ${formatRp(d.remaining)})</label>
+            <input id="payDebtAmt" type="number" min="1" max="${d.remaining}" value="${d.remaining}" required class="w-full border border-slate-300 rounded-xl px-3 py-2" />
           </div>
           <div class="flex justify-end gap-2 pt-2">
-            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-pink-100 text-[#6e425a] font-semibold">Batal</button>
-            <button type="submit" class="px-4 py-2 rounded-xl bg-[#4a1834] text-white font-semibold">Bayar Utang</button>
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 font-semibold">Batal</button>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-slate-900 text-white font-semibold">Bayar Utang</button>
           </div>
         </form>
       `);
       document.getElementById('payDebtForm').addEventListener('submit', (e) => {
         e.preventDefault();
-        const sourceAcc = document.getElementById('payDebtAccount').value;
         const amt = Number(document.getElementById('payDebtAmt').value);
         if (!amt || amt <= 0) return;
         const today = new Date().toISOString().slice(0, 10);
-        state.accounts[sourceAcc] -= amt;
+        state.accounts.rekeningUtama -= amt;
         d.remaining = Math.max(0, d.remaining - amt);
         state.transactions.push({
           id: 'tx_' + Date.now(),
           date: today,
           type: 'expense',
-          account: sourceAcc,
+          account: 'rekeningUtama',
           category: 'Utang Personal',
           amount: amt,
           note: `Bayar utang ke ${d.person}`
@@ -2490,208 +1580,6 @@
         closeModal();
         render();
         showToast('Pembayaran utang berhasil!');
-      });
-    }
-
-    function deleteReceivable(id) {
-      state.receivables = (state.receivables || []).filter(r => r.id !== id);
-      saveState();
-      closeModal();
-      render();
-      showToast('Catatan piutang dihapus.');
-    }
-
-    function openAddReceivableModal() {
-      const today = new Date().toISOString().slice(0, 10);
-      openModal(`
-        <div class="flex items-center justify-between mb-4">
-          <h3 class="text-base font-bold text-[#3b1d2e]">Catat Uang Dipinjamkan (Piutang)</h3>
-          <button type="button" onclick="closeModal()" class="text-[#a3758d] hover:text-[#6e425a] text-sm font-bold">✕</button>
-        </div>
-        <form id="addRcvForm" class="space-y-3 text-xs">
-          <div>
-            <label class="block font-semibold text-[#592e46] mb-1">Nama Peminjam</label>
-            <input id="rcvPerson" type="text" required placeholder="Contoh: Budi / Rekan Kantor" class="w-full border border-pink-200 rounded-xl px-3 py-2" />
-          </div>
-          <div class="grid grid-cols-2 gap-3">
-            <div>
-              <label class="block font-semibold text-[#592e46] mb-1">Nominal (Rp)</label>
-              <input id="rcvAmt" type="number" min="1" required placeholder="Contoh: 500000" class="w-full border border-pink-200 rounded-xl px-3 py-2" />
-            </div>
-            <div>
-              <label class="block font-semibold text-[#592e46] mb-1">Sumber Dana</label>
-              <select id="rcvAccount" class="w-full border border-pink-200 rounded-xl px-3 py-2">
-                <option value="rekeningUtama">Rekening Utama (${formatRp(state.accounts.rekeningUtama)})</option>
-                <option value="dompetTunai">Dompet Tunai (${formatRp(state.accounts.dompetTunai)})</option>
-                <option value="rekeningTabungan">Rekening Tabungan (${formatRp(state.accounts.rekeningTabungan)})</option>
-                <option value="none">Catat saja (tanpa potong saldo)</option>
-              </select>
-            </div>
-          </div>
-          <div class="grid grid-cols-2 gap-3">
-            <div>
-              <label class="block font-semibold text-[#592e46] mb-1">Tanggal Dipinjamkan</label>
-              <input id="rcvDate" type="date" value="${today}" required class="w-full border border-pink-200 rounded-xl px-3 py-2" />
-            </div>
-            <div>
-              <label class="block font-semibold text-[#592e46] mb-1">Jatuh Tempo (Opsional)</label>
-              <input id="rcvDueDate" type="date" class="w-full border border-pink-200 rounded-xl px-3 py-2" />
-            </div>
-          </div>
-          <div>
-            <label class="block font-semibold text-[#592e46] mb-1">Catatan (Opsional)</label>
-            <input id="rcvNote" type="text" placeholder="Contoh: Janji balik gajian" class="w-full border border-pink-200 rounded-xl px-3 py-2" />
-          </div>
-          <div class="flex justify-end gap-2 pt-2">
-            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-pink-100 text-[#6e425a] font-semibold">Batal</button>
-            <button type="submit" class="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-semibold">Simpan Piutang</button>
-          </div>
-        </form>
-      `);
-      document.getElementById('addRcvForm').addEventListener('submit', (e) => {
-        e.preventDefault();
-        const person = document.getElementById('rcvPerson').value.trim();
-        const amt = Number(document.getElementById('rcvAmt').value);
-        const sourceAcc = document.getElementById('rcvAccount').value;
-        const date = document.getElementById('rcvDate').value;
-        const dueDate = document.getElementById('rcvDueDate').value;
-        const note = document.getElementById('rcvNote').value.trim();
-        if (!person || !amt || amt <= 0) return showToast('Data tidak valid', 'error');
-
-        if (!Array.isArray(state.receivables)) state.receivables = [];
-        state.receivables.push({
-          id: 'rcv_' + Date.now(),
-          person,
-          amount: amt,
-          remaining: amt,
-          date,
-          dueDate,
-          account: sourceAcc,
-          note
-        });
-
-        if (sourceAcc !== 'none') {
-          state.accounts[sourceAcc] -= amt;
-          state.transactions.push({
-            id: 'tx_' + Date.now(),
-            date,
-            type: 'expense',
-            account: sourceAcc,
-            category: 'Piutang (Pinjamkan Uang)',
-            amount: amt,
-            note: `Pinjamkan ke ${person}${note ? ' - ' + note : ''}`
-          });
-        }
-
-        saveState();
-        closeModal();
-        render();
-        showToast(`Piutang kepada ${person} sebesar ${formatRp(amt)} dicatat!`);
-      });
-    }
-
-    function openEditReceivableModal(id) {
-      const r = (state.receivables || []).find(item => item.id === id);
-      if (!r) return;
-      openModal(`
-        <div class="flex items-center justify-between mb-4">
-          <h3 class="text-base font-bold text-[#3b1d2e]">Koreksi Catatan Piutang</h3>
-          <button type="button" onclick="closeModal()" class="text-[#a3758d] hover:text-[#6e425a] text-sm font-bold">✕</button>
-        </div>
-        <form id="editRcvForm" class="space-y-3 text-xs">
-          <div>
-            <label class="block font-semibold text-[#592e46] mb-1">Nama Peminjam</label>
-            <input id="editRcvPerson" type="text" value="${escapeHtml(r.person)}" required class="w-full border border-pink-200 rounded-xl px-3 py-2" />
-          </div>
-          <div>
-            <label class="block font-semibold text-[#592e46] mb-1">Sisa Piutang (Rp)</label>
-            <input id="editRcvAmt" type="number" min="0" value="${Number(r.remaining) || 0}" required class="w-full border border-pink-200 rounded-xl px-3 py-2" />
-          </div>
-          <div class="grid grid-cols-2 gap-3">
-            <div>
-              <label class="block font-semibold text-[#592e46] mb-1">Tanggal Dipinjamkan</label>
-              <input id="editRcvDate" type="date" value="${escapeHtml(r.date || '')}" class="w-full border border-pink-200 rounded-xl px-3 py-2" />
-            </div>
-            <div>
-              <label class="block font-semibold text-[#592e46] mb-1">Jatuh Tempo</label>
-              <input id="editRcvDueDate" type="date" value="${escapeHtml(r.dueDate || '')}" class="w-full border border-pink-200 rounded-xl px-3 py-2" />
-            </div>
-          </div>
-          <div>
-            <label class="block font-semibold text-[#592e46] mb-1">Catatan</label>
-            <input id="editRcvNote" type="text" value="${escapeHtml(r.note || '')}" class="w-full border border-pink-200 rounded-xl px-3 py-2" />
-          </div>
-          <div class="flex items-center justify-between gap-2 pt-2 border-t border-pink-100">
-            <button type="button" onclick="deleteReceivable('${r.id}')" class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold">Hapus</button>
-            <div class="flex gap-2">
-              <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-pink-100 text-[#6e425a] font-semibold">Batal</button>
-              <button type="submit" class="px-4 py-2 rounded-xl bg-pink-500 hover:bg-pink-600 text-white font-semibold">Simpan Koreksi</button>
-            </div>
-          </div>
-        </form>
-      `);
-      document.getElementById('editRcvForm').addEventListener('submit', (e) => {
-        e.preventDefault();
-        r.person = document.getElementById('editRcvPerson').value.trim();
-        r.remaining = Math.max(0, Number(document.getElementById('editRcvAmt').value) || 0);
-        r.date = document.getElementById('editRcvDate').value;
-        r.dueDate = document.getElementById('editRcvDueDate').value;
-        r.note = document.getElementById('editRcvNote').value.trim();
-        saveState();
-        closeModal();
-        render();
-        showToast('Catatan piutang berhasil dikoreksi!');
-      });
-    }
-
-    function openReceiveReceivableModal(id) {
-      const r = (state.receivables || []).find(item => item.id === id);
-      if (!r) return;
-      openModal(`
-        <div class="flex items-center justify-between mb-4">
-          <h3 class="text-base font-bold text-[#3b1d2e]">Terima Pengembalian dari ${escapeHtml(r.person)}</h3>
-          <button type="button" onclick="closeModal()" class="text-[#a3758d] hover:text-[#6e425a] text-sm font-bold">✕</button>
-        </div>
-        <form id="receiveRcvForm" class="space-y-3 text-xs">
-          <div>
-            <label class="block font-semibold text-[#592e46] mb-1">Masuk ke Wadah Dana</label>
-            <select id="receiveRcvAccount" class="w-full border border-pink-200 rounded-xl px-3 py-2">
-              <option value="rekeningUtama" selected>Rekening Utama (${formatRp(state.accounts.rekeningUtama)})</option>
-              <option value="dompetTunai">Dompet Tunai (${formatRp(state.accounts.dompetTunai)})</option>
-              <option value="rekeningTabungan">Rekening Tabungan (${formatRp(state.accounts.rekeningTabungan)})</option>
-            </select>
-          </div>
-          <div>
-            <label class="block font-semibold text-[#592e46] mb-1">Nominal Diterima (Sisa: ${formatRp(r.remaining)})</label>
-            <input id="receiveRcvAmt" type="number" min="1" max="${r.remaining}" value="${r.remaining}" required class="w-full border border-pink-200 rounded-xl px-3 py-2" />
-          </div>
-          <div class="flex justify-end gap-2 pt-2">
-            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-pink-100 text-[#6e425a] font-semibold">Batal</button>
-            <button type="submit" class="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-semibold">Terima Pembayaran</button>
-          </div>
-        </form>
-      `);
-      document.getElementById('receiveRcvForm').addEventListener('submit', (e) => {
-        e.preventDefault();
-        const targetAcc = document.getElementById('receiveRcvAccount').value;
-        const amt = Number(document.getElementById('receiveRcvAmt').value);
-        if (!amt || amt <= 0) return;
-        const today = new Date().toISOString().slice(0, 10);
-        state.accounts[targetAcc] += amt;
-        r.remaining = Math.max(0, r.remaining - amt);
-        state.transactions.push({
-          id: 'tx_' + Date.now(),
-          date: today,
-          type: 'income',
-          account: targetAcc,
-          category: 'Pengembalian Piutang',
-          amount: amt,
-          note: `Pengembalian pinjaman dari ${r.person}`
-        });
-        saveState();
-        closeModal();
-        render();
-        showToast(`Pengembalian ${formatRp(amt)} dari ${r.person} diterima!`);
       });
     }
 
@@ -2718,25 +1606,25 @@
     function openEditBudgetSettingsModal() {
       openModal(`
         <div class="flex items-center justify-between mb-4">
-          <h3 class="text-base font-bold text-[#3b1d2e]">Pengaturan Target Budget</h3>
-          <button type="button" onclick="closeModal()" class="text-[#a3758d] hover:text-[#6e425a] text-sm font-bold">✕</button>
+          <h3 class="text-base font-bold text-slate-900">Pengaturan Target Budget</h3>
+          <button type="button" onclick="closeModal()" class="text-slate-400 hover:text-slate-600 text-sm font-bold">✕</button>
         </div>
         <form id="budgetSetForm" class="space-y-3 text-xs">
           <div>
-            <label class="block font-semibold text-[#592e46] mb-1">Target Income Bulanan (Rp)</label>
-            <input id="setInc" type="number" value="${state.settings.monthlyIncomeTarget}" required class="w-full border border-pink-200 rounded-xl px-3 py-2" />
+            <label class="block font-semibold text-slate-700 mb-1">Target Income Bulanan (Rp)</label>
+            <input id="setInc" type="number" value="${state.settings.monthlyIncomeTarget}" required class="w-full border border-slate-300 rounded-xl px-3 py-2" />
           </div>
           <div>
-            <label class="block font-semibold text-[#592e46] mb-1">Batas Biaya Hidup Mingguan (Rp)</label>
-            <input id="setWeek" type="number" value="${state.settings.weeklyLivingCap}" required class="w-full border border-pink-200 rounded-xl px-3 py-2" />
+            <label class="block font-semibold text-slate-700 mb-1">Batas Biaya Hidup Mingguan (Rp)</label>
+            <input id="setWeek" type="number" value="${state.settings.weeklyLivingCap}" required class="w-full border border-slate-300 rounded-xl px-3 py-2" />
           </div>
           <div>
-            <label class="block font-semibold text-[#592e46] mb-1">Peringatan Batas Tunai Dompet PNBP (Rp)</label>
-            <input id="setWarn" type="number" value="${state.settings.walletAlertThreshold}" required class="w-full border border-pink-200 rounded-xl px-3 py-2" />
+            <label class="block font-semibold text-slate-700 mb-1">Peringatan Batas Tunai Dompet PNBP (Rp)</label>
+            <input id="setWarn" type="number" value="${state.settings.walletAlertThreshold}" required class="w-full border border-slate-300 rounded-xl px-3 py-2" />
           </div>
           <div class="flex justify-end gap-2 pt-2">
-            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-pink-100 text-[#6e425a] font-semibold">Batal</button>
-            <button type="submit" class="px-4 py-2 rounded-xl bg-pink-500 text-white font-semibold">Simpan</button>
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 font-semibold">Batal</button>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-blue-600 text-white font-semibold">Simpan</button>
           </div>
         </form>
       `);
@@ -2757,17 +1645,17 @@
       if (!item) return;
       openModal(`
         <div class="flex items-center justify-between mb-4">
-          <h3 class="text-base font-bold text-[#3b1d2e]">Edit Pos ${escapeHtml(item.name)}</h3>
-          <button type="button" onclick="closeModal()" class="text-[#a3758d] hover:text-[#6e425a] text-sm font-bold">✕</button>
+          <h3 class="text-base font-bold text-slate-900">Edit Pos ${escapeHtml(item.name)}</h3>
+          <button type="button" onclick="closeModal()" class="text-slate-400 hover:text-slate-600 text-sm font-bold">✕</button>
         </div>
         <form id="editBItemForm" class="space-y-3 text-xs">
           <div>
-            <label class="block font-semibold text-[#592e46] mb-1">Batas Bulanan (Rp)</label>
-            <input id="bItemLim" type="number" value="${item.limit}" required class="w-full border border-pink-200 rounded-xl px-3 py-2" />
+            <label class="block font-semibold text-slate-700 mb-1">Batas Bulanan (Rp)</label>
+            <input id="bItemLim" type="number" value="${item.limit}" required class="w-full border border-slate-300 rounded-xl px-3 py-2" />
           </div>
           <div class="flex justify-end gap-2 pt-2">
-            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-pink-100 text-[#6e425a] font-semibold">Batal</button>
-            <button type="submit" class="px-4 py-2 rounded-xl bg-pink-500 text-white font-semibold">Simpan</button>
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 font-semibold">Batal</button>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-blue-600 text-white font-semibold">Simpan</button>
           </div>
         </form>
       `);
@@ -2785,45 +1673,36 @@
       const today = new Date().toISOString().slice(0, 10);
       openModal(`
         <div class="flex items-center justify-between mb-4">
-          <h3 class="text-base font-bold text-[#3b1d2e]">Top-up Tabungan Emas</h3>
-          <button type="button" onclick="closeModal()" class="text-[#a3758d] hover:text-[#6e425a] text-sm font-bold">✕</button>
+          <h3 class="text-base font-bold text-slate-900">Top-up Tabungan Emas</h3>
+          <button type="button" onclick="closeModal()" class="text-slate-400 hover:text-slate-600 text-sm font-bold">✕</button>
         </div>
         <form id="goldForm" class="space-y-3 text-xs">
           <div>
-            <label class="block font-semibold text-[#592e46] mb-1">Sumber Dana</label>
-            <select id="goldAccount" class="w-full border border-pink-200 rounded-xl px-3 py-2">
-              <option value="rekeningUtama" selected>Rekening Utama (${formatRp(state.accounts.rekeningUtama)})</option>
-              <option value="rekeningTabungan">Rekening Tabungan (${formatRp(state.accounts.rekeningTabungan)})</option>
-              <option value="dompetTunai">Dompet Tunai (${formatRp(state.accounts.dompetTunai)})</option>
-            </select>
+            <label class="block font-semibold text-slate-700 mb-1">Nominal dari Rekening Utama (Rp)</label>
+            <input id="goldRp" type="number" min="1" value="350000" required class="w-full border border-slate-300 rounded-xl px-3 py-2" />
           </div>
           <div>
-            <label class="block font-semibold text-[#592e46] mb-1">Nominal (Rp)</label>
-            <input id="goldRp" type="number" min="1" value="350000" required class="w-full border border-pink-200 rounded-xl px-3 py-2" />
-          </div>
-          <div>
-            <label class="block font-semibold text-[#592e46] mb-1">Berat Emas Didapat (gram)</label>
-            <input id="goldGram" type="number" step="0.01" min="0.01" value="0.24" required class="w-full border border-pink-200 rounded-xl px-3 py-2" />
+            <label class="block font-semibold text-slate-700 mb-1">Berat Emas Didapat (gram)</label>
+            <input id="goldGram" type="number" step="0.01" min="0.01" value="0.24" required class="w-full border border-slate-300 rounded-xl px-3 py-2" />
           </div>
           <div class="flex justify-end gap-2 pt-2">
-            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-pink-100 text-[#6e425a] font-semibold">Batal</button>
-            <button type="submit" class="px-4 py-2 rounded-xl bg-amber-500 text-[#3b1d2e] font-bold">Simpan Emas</button>
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 font-semibold">Batal</button>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-amber-500 text-slate-950 font-bold">Simpan Emas</button>
           </div>
         </form>
       `);
       document.getElementById('goldForm').addEventListener('submit', (e) => {
         e.preventDefault();
-        const sourceAcc = document.getElementById('goldAccount').value;
         const rp = Number(document.getElementById('goldRp').value);
         const gr = Number(document.getElementById('goldGram').value);
-        state.accounts[sourceAcc] -= rp;
+        state.accounts.rekeningUtama -= rp;
         state.accounts.tabunganEmasRp += rp;
         state.accounts.tabunganEmasGram += gr;
         state.transactions.push({
           id: 'tx_' + Date.now(),
           date: today,
           type: 'transfer',
-          fromAccount: sourceAcc,
+          fromAccount: 'rekeningUtama',
           toAccount: 'tabunganEmas',
           category: 'Tabungan Emas',
           amount: rp,
@@ -2836,97 +1715,17 @@
       });
     }
 
-    function openResetTransactionsModal() {
-      openModal(`
-        <div class="space-y-4 text-xs">
-          <div class="flex items-center justify-between">
-            <h3 class="text-base font-bold text-[#3b1d2e]">Reset Riwayat Transaksi?</h3>
-            <button type="button" onclick="closeModal()" class="text-[#a3758d] hover:text-[#6e425a] text-sm font-bold">✕</button>
-          </div>
-          <p class="text-[#6e425a]">Seluruh catatan di halaman <strong>Riwayat Transaksi</strong> (${state.transactions.length} catatan) akan dihapus agar bersih kembali. Saldo 4 wadah aset Anda saat ini tetap aman tidak berubah.</p>
-          <label class="flex items-start gap-2 cursor-pointer select-none text-[11px] text-[#6e425a]">
-            <input id="resetTxZeroAccounts" type="checkbox" class="mt-0.5 rounded border-pink-300 text-pink-600 focus:ring-pink-500" />
-            <span>Sekalian nol-kan saldo 4 wadah aset ke Rp 0</span>
-          </label>
-          <div class="flex justify-end gap-2 pt-1">
-            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-pink-100 text-[#6e425a] font-semibold">Batal</button>
-            <button type="button" onclick="confirmResetTransactions()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-semibold">Ya, Bersihkan Riwayat</button>
-          </div>
-        </div>
-      `);
-    }
-
-    function confirmResetTransactions() {
-      const zeroAcc = document.getElementById('resetTxZeroAccounts')?.checked;
-      state.transactions = [];
-      if (zeroAcc) {
-        state.accounts = {
-          rekeningUtama: 0,
-          dompetTunai: 0,
-          rekeningTabungan: 0,
-          tabunganEmasRp: 0,
-          tabunganEmasGram: 0
-        };
-      }
-      saveState();
-      closeModal();
-      render();
-      showToast(zeroAcc ? 'Riwayat transaksi & saldo berhasil dibersihkan ke 0!' : 'Riwayat transaksi berhasil dibersihkan!');
-    }
-
     function openResetConfirmModal() {
       openModal(`
         <div class="space-y-4 text-xs">
-          <div class="flex items-center justify-between">
-            <h3 class="text-base font-bold text-[#3b1d2e]">Reset &amp; Mulai Bersih</h3>
-            <button type="button" onclick="closeModal()" class="text-[#a3758d] hover:text-[#6e425a] text-sm font-bold">✕</button>
-          </div>
-          <p class="text-[#6e425a]">Pilih jenis reset yang Anda inginkan:</p>
-          <div class="p-3.5 rounded-xl bg-rose-50 border border-rose-200 space-y-2">
-            <div class="font-bold text-rose-800">1. Mulai Bersih dari 0 (Disarankan)</div>
-            <p class="text-[11px] text-rose-700">Seluruh saldo (4 wadah aset), tagihan 3 Kartu Kredit, riwayat transaksi, log PNBP, cicilan, dan utang personal dikosongkan ke <strong>Rp 0</strong> agar Anda bisa mencatat dari nol.</p>
-            <button type="button" onclick="confirmCleanReset()" class="w-full py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-semibold transition">Ya, Bersihkan Semua ke 0</button>
-          </div>
-          <div class="p-3.5 rounded-xl bg-pink-50/70 border border-pink-200 space-y-2">
-            <div class="font-bold text-[#3b1d2e]">2. Kembalikan ke Data Contoh Awal</div>
-            <p class="text-[11px] text-[#6e425a]">Mengembalikan aplikasi ke profil contoh bawaan (Income Rp 14 jt &amp; rincian cicilan contoh).</p>
-            <button type="button" onclick="confirmReset()" class="w-full py-2 rounded-xl border border-pink-200 bg-white hover:bg-pink-100 text-[#592e46] font-semibold transition">Kembalikan Data Contoh</button>
-          </div>
-          <div class="flex justify-end">
-            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-pink-100 text-[#6e425a] font-semibold">Batal</button>
+          <h3 class="text-base font-bold text-slate-900">Reset ke Data Awal?</h3>
+          <p class="text-slate-600">Seluruh catatan transaksi Anda saat ini akan dikembalikan ke profil awal (Income Rp 14 jt &amp; rincian cicilan Anda).</p>
+          <div class="flex justify-end gap-2">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-200 font-semibold">Batal</button>
+            <button type="button" onclick="confirmReset()" class="px-4 py-2 rounded-xl bg-rose-600 text-white font-semibold">Ya, Reset</button>
           </div>
         </div>
       `);
-    }
-
-    function confirmCleanReset() {
-      const def = getDefaultState();
-      state = {
-        ...def,
-        settings: { ...state.settings },
-        accounts: {
-          rekeningUtama: 0,
-          dompetTunai: 0,
-          rekeningTabungan: 0,
-          tabunganEmasRp: 0,
-          tabunganEmasGram: 0
-        },
-        creditCards: (state.creditCards && state.creditCards.length ? state.creditCards : def.creditCards).map(cc => ({
-          ...cc,
-          balance: 0,
-          minPayment: 0
-        })),
-        installments: [],
-        debts: [],
-        receivables: [],
-        budgetItems: state.budgetItems && state.budgetItems.length ? state.budgetItems : def.budgetItems,
-        transactions: [],
-        pnbpLogs: []
-      };
-      saveState();
-      closeModal();
-      render();
-      showToast('Semua catatan dibersihkan! Aplikasi dimulai dari 0.');
     }
 
     function confirmReset() {
@@ -2976,14 +1775,7 @@
         try {
           const parsed = JSON.parse(reader.result);
           if (!parsed.accounts || !parsed.transactions) throw new Error('Format tidak cocok');
-          const def = getDefaultState();
-          state = {
-            ...def,
-            ...parsed,
-            settings: { ...def.settings, ...(parsed.settings || {}) },
-            accounts: { ...def.accounts, ...(parsed.accounts || {}) },
-            quickTemplates: Array.isArray(parsed.quickTemplates) ? parsed.quickTemplates : def.quickTemplates
-          };
+          state = parsed;
           saveState();
           render();
           showToast('Data JSON berhasil diimpor!');
@@ -2995,78 +1787,6 @@
       e.target.value = '';
     });
 
-    function zeroOutSaldoInputs() {
-      ['saldoRekUtama', 'saldoDompetTunai', 'saldoRekTabungan', 'saldoEmasRp', 'saldoEmasGram'].forEach(id => {
-        const el = document.getElementById(id);
-        if (el) el.value = 0;
-      });
-    }
-
-    function openAturSaldoModal() {
-      const acc = state.accounts;
-      openModal(`
-        <div class="flex items-center justify-between mb-3">
-          <div>
-            <h3 class="text-base font-bold text-[#3b1d2e]">Atur Ulang / Koreksi Saldo</h3>
-            <p class="text-[11px] text-[#875a72]">Sesuaikan saldo asli keempat wadah aset Anda saat ini.</p>
-          </div>
-          <button type="button" onclick="closeModal()" class="text-[#a3758d] hover:text-[#6e425a] text-sm font-bold">✕</button>
-        </div>
-        <form id="aturSaldoForm" class="space-y-3 text-xs">
-          <div class="p-3 rounded-xl bg-pink-50/70 border border-pink-100 flex items-center justify-between gap-2">
-            <span class="text-[#592e46]">Ingin mulai dari angka 0 semua?</span>
-            <button type="button" onclick="zeroOutSaldoInputs()" class="px-2.5 py-1 rounded-lg bg-white border border-pink-200 text-pink-700 font-semibold hover:bg-pink-100 transition">Nol-kan Semua</button>
-          </div>
-          <div>
-            <label class="block font-semibold text-[#592e46] mb-1">1. Rekening Utama (Rp)</label>
-            <input id="saldoRekUtama" type="number" min="0" step="1" value="${Number(acc.rekeningUtama) || 0}" required class="w-full border border-pink-200 rounded-xl px-3 py-2" />
-          </div>
-          <div>
-            <label class="block font-semibold text-[#592e46] mb-1">2. Dompet Tunai (Rp)</label>
-            <input id="saldoDompetTunai" type="number" min="0" step="1" value="${Number(acc.dompetTunai) || 0}" required class="w-full border border-pink-200 rounded-xl px-3 py-2" />
-          </div>
-          <div>
-            <label class="block font-semibold text-[#592e46] mb-1">3. Rekening Tabungan (Rp)</label>
-            <input id="saldoRekTabungan" type="number" min="0" step="1" value="${Number(acc.rekeningTabungan) || 0}" required class="w-full border border-pink-200 rounded-xl px-3 py-2" />
-          </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label class="block font-semibold text-[#592e46] mb-1">4. Tabungan Emas (Rp)</label>
-              <input id="saldoEmasRp" type="number" min="0" step="1" value="${Number(acc.tabunganEmasRp) || 0}" required class="w-full border border-pink-200 rounded-xl px-3 py-2" />
-            </div>
-            <div>
-              <label class="block font-semibold text-[#592e46] mb-1">Berat Emas (gram)</label>
-              <input id="saldoEmasGram" type="number" min="0" step="0.01" value="${Number(acc.tabunganEmasGram) || 0}" required class="w-full border border-pink-200 rounded-xl px-3 py-2" />
-            </div>
-          </div>
-          <label class="flex items-start gap-2 pt-1 cursor-pointer select-none text-[11px] text-[#6e425a]">
-            <input id="saldoClearLogs" type="checkbox" class="mt-0.5 rounded border-pink-300 text-pink-600 focus:ring-pink-500" />
-            <span>Kosongkan juga riwayat transaksi &amp; log PNBP contoh (mulai catatan bersih dari awal)</span>
-          </label>
-          <div class="flex justify-end gap-2 pt-2">
-            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-pink-100 text-[#6e425a] font-semibold">Batal</button>
-            <button type="submit" class="px-4 py-2 rounded-xl bg-pink-500 hover:bg-pink-600 text-white font-semibold">Simpan Saldo</button>
-          </div>
-        </form>
-      `);
-      document.getElementById('aturSaldoForm').addEventListener('submit', (e) => {
-        e.preventDefault();
-        state.accounts.rekeningUtama = Math.max(0, Number(document.getElementById('saldoRekUtama').value) || 0);
-        state.accounts.dompetTunai = Math.max(0, Number(document.getElementById('saldoDompetTunai').value) || 0);
-        state.accounts.rekeningTabungan = Math.max(0, Number(document.getElementById('saldoRekTabungan').value) || 0);
-        state.accounts.tabunganEmasRp = Math.max(0, Number(document.getElementById('saldoEmasRp').value) || 0);
-        state.accounts.tabunganEmasGram = Math.max(0, Number(document.getElementById('saldoEmasGram').value) || 0);
-        if (document.getElementById('saldoClearLogs').checked) {
-          state.transactions = [];
-          state.pnbpLogs = [];
-        }
-        saveState();
-        closeModal();
-        render();
-        showToast('Semua saldo berhasil diperbarui!');
-      });
-    }
-
     // Wire static controls
     document.querySelectorAll('.nav-item').forEach(btn => {
       btn.addEventListener('click', () => setTab(btn.dataset.tab));
@@ -3077,24 +1797,9 @@
     document.getElementById('btnOpenTxModal').addEventListener('click', openTxModal);
     document.getElementById('btnOpenPnbpModal').addEventListener('click', openPnbpModal);
     document.getElementById('btnOpenCekDompet').addEventListener('click', openCekDompetModal);
-    document.getElementById('btnOpenAturSaldo').addEventListener('click', openAturSaldoModal);
-    document.getElementById('btnPrivacyMode').addEventListener('click', togglePrivacyMode);
-    document.getElementById('btnSideAturSaldo').addEventListener('click', () => {
-      if (window.innerWidth < 1024) {
-        document.getElementById('sidebarNav').classList.add('hidden');
-      }
-      openAturSaldoModal();
-    });
-    document.getElementById('btnSideReset').addEventListener('click', () => {
-      if (window.innerWidth < 1024) {
-        document.getElementById('sidebarNav').classList.add('hidden');
-      }
-      openResetConfirmModal();
-    });
     document.getElementById('btnExportJsonSide').addEventListener('click', exportJson);
 
     window.addEventListener('DOMContentLoaded', () => {
-      updatePrivacyButtonUI();
       render();
       const hdrBtn = document.getElementById('btnHeaderCloudSync');
       if (hdrBtn) {
@@ -3153,7 +1858,7 @@
         if (hdrLabel) hdrLabel.textContent = 'Cloud Aktif';
       } else {
         badge.textContent = 'Lokal';
-        badge.className = 'text-[10px] px-2 py-0.5 rounded-full bg-pink-900/80 text-pink-200';
+        badge.className = 'text-[10px] px-2 py-0.5 rounded-full bg-slate-700 text-slate-300';
         emailEl.textContent = 'Belum login Google';
         loginBtn.classList.remove('hidden');
         logoutBtn.classList.add('hidden');
