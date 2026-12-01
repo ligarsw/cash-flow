@@ -1483,6 +1483,7 @@
                     <span class="text-xs font-bold text-[#1f2e12]">${escapeHtml(r.person)}</span>
                     ${r.date ? `<span class="text-[10px] text-[#5c7442] bg-white px-2 py-0.5 rounded-full border border-lime-200">Tgl: ${escapeHtml(r.date)}</span>` : ''}
                     ${r.dueDate ? `<span class="text-[10px] text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full border border-amber-200">Tempo: ${escapeHtml(r.dueDate)}</span>` : ''}
+                    ${r.account && r.account !== 'none' ? `<span class="text-[10px] text-teal-700 bg-teal-50 px-2 py-0.5 rounded-full border border-teal-200">Dari: ${getAccountLabel(r.account)}</span>` : ''}
                   </div>
                   <div class="text-[11px] text-[#5c7442] mt-0.5">${escapeHtml(r.note || 'Tanpa catatan')}${r.amount && r.amount !== r.remaining ? ` • Awal: ${formatRp(r.amount)}` : ''}</div>
                 </div>
@@ -2681,6 +2682,7 @@
     function openEditReceivableModal(id) {
       const r = (state.receivables || []).find(item => item.id === id);
       if (!r) return;
+      const curAcc = r.account || 'none';
       openModal(`
         <div class="flex items-center justify-between mb-4">
           <h3 class="text-base font-bold text-[#1f2e12]">Koreksi Catatan Piutang</h3>
@@ -2691,9 +2693,20 @@
             <label class="block font-semibold text-[#365314] mb-1">Nama Peminjam</label>
             <input id="editRcvPerson" type="text" value="${escapeHtml(r.person)}" required class="w-full border border-lime-300 rounded-xl px-3 py-2" />
           </div>
-          <div>
-            <label class="block font-semibold text-[#365314] mb-1">Sisa Piutang (Rp)</label>
-            <input id="editRcvAmt" type="number" min="0" value="${Number(r.remaining) || 0}" required class="w-full border border-lime-300 rounded-xl px-3 py-2" />
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block font-semibold text-[#365314] mb-1">Sisa Piutang (Rp)</label>
+              <input id="editRcvAmt" type="number" min="0" value="${Number(r.remaining) || 0}" required class="w-full border border-lime-300 rounded-xl px-3 py-2" />
+            </div>
+            <div>
+              <label class="block font-semibold text-[#365314] mb-1">Sumber Dana</label>
+              <select id="editRcvAccount" class="w-full border border-lime-300 rounded-xl px-3 py-2">
+                <option value="rekeningUtama" ${curAcc === 'rekeningUtama' ? 'selected' : ''}>Rekening Utama (${formatRp(state.accounts.rekeningUtama)})</option>
+                <option value="rekeningTabungan" ${curAcc === 'rekeningTabungan' ? 'selected' : ''}>Rekening Tabungan (${formatRp(state.accounts.rekeningTabungan)})</option>
+                <option value="dompetTunai" ${curAcc === 'dompetTunai' ? 'selected' : ''}>Dompet Tunai (${formatRp(state.accounts.dompetTunai)})</option>
+                <option value="none" ${curAcc === 'none' ? 'selected' : ''}>Catat saja (tanpa potong saldo)</option>
+              </select>
+            </div>
           </div>
           <div class="grid grid-cols-2 gap-3">
             <div>
@@ -2709,19 +2722,39 @@
             <label class="block font-semibold text-[#365314] mb-1">Catatan</label>
             <input id="editRcvNote" type="text" value="${escapeHtml(r.note || '')}" class="w-full border border-lime-300 rounded-xl px-3 py-2" />
           </div>
+          <label class="flex items-center gap-2 pt-1 cursor-pointer select-none text-[11px] text-[#4b6333]">
+            <input id="editRcvSyncAcc" type="checkbox" class="rounded border-lime-400 text-lime-700 focus:ring-lime-600" />
+            <span>Terapkan perubahan sumber dana ke saldo wadah (jika diubah)</span>
+          </label>
           <div class="flex items-center justify-between gap-2 pt-2 border-t border-lime-200">
             <button type="button" onclick="deleteReceivable('${r.id}')" class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold">Hapus</button>
             <div class="flex gap-2">
               <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-lime-200 text-[#4b6333] font-semibold">Batal</button>
-              <button type="submit" class="px-4 py-2 rounded-xl bg-lime-500 hover:bg-rose-700 text-white font-semibold">Simpan Koreksi</button>
+              <button type="submit" class="px-4 py-2 rounded-xl bg-lime-700 hover:bg-lime-800 text-white font-semibold">Simpan Koreksi</button>
             </div>
           </div>
         </form>
       `);
       document.getElementById('editRcvForm').addEventListener('submit', (e) => {
         e.preventDefault();
+        const oldAcc = r.account || 'none';
+        const newAcc = document.getElementById('editRcvAccount').value;
+        const newRemaining = Math.max(0, Number(document.getElementById('editRcvAmt').value) || 0);
+        const syncAcc = document.getElementById('editRcvSyncAcc').checked;
+
+        if (syncAcc && oldAcc !== newAcc) {
+          const baseAmt = Number(r.remaining || r.amount || newRemaining);
+          if (oldAcc !== 'none' && state.accounts[oldAcc] !== undefined) {
+            state.accounts[oldAcc] += baseAmt;
+          }
+          if (newAcc !== 'none' && state.accounts[newAcc] !== undefined) {
+            state.accounts[newAcc] -= newRemaining;
+          }
+        }
+
         r.person = document.getElementById('editRcvPerson').value.trim();
-        r.remaining = Math.max(0, Number(document.getElementById('editRcvAmt').value) || 0);
+        r.remaining = newRemaining;
+        r.account = newAcc;
         r.date = document.getElementById('editRcvDate').value;
         r.dueDate = document.getElementById('editRcvDueDate').value;
         r.note = document.getElementById('editRcvNote').value.trim();
