@@ -254,8 +254,25 @@
         ],
         pnbpLogs: [
           { id: 'pnbp_1', date: today, amount: 450000, billingCode: '820261128001234', note: 'Setoran PNBP layanan harian', status: 'settled' }
-        ]
+        ],
+        selfReward: {
+          balance: 0,
+          rewardPct: 20,
+          claimedWeeks: [],
+          logs: []
+        }
       };
+    }
+
+    function ensureSelfRewardState() {
+      if (!state.selfReward || typeof state.selfReward !== 'object') {
+        state.selfReward = { balance: 0, rewardPct: 20, claimedWeeks: [], logs: [] };
+      }
+      if (typeof state.selfReward.balance !== 'number') state.selfReward.balance = Number(state.selfReward.balance || 0);
+      if (typeof state.selfReward.rewardPct !== 'number') state.selfReward.rewardPct = Number(state.selfReward.rewardPct || 20);
+      if (!Array.isArray(state.selfReward.claimedWeeks)) state.selfReward.claimedWeeks = [];
+      if (!Array.isArray(state.selfReward.logs)) state.selfReward.logs = [];
+      return state.selfReward;
     }
 
     function loadState() {
@@ -269,7 +286,8 @@
           ...parsed,
           settings: { ...def.settings, ...(parsed.settings || {}) },
           accounts: { ...def.accounts, ...(parsed.accounts || {}) },
-          quickTemplates: Array.isArray(parsed.quickTemplates) ? parsed.quickTemplates : def.quickTemplates
+          quickTemplates: Array.isArray(parsed.quickTemplates) ? parsed.quickTemplates : def.quickTemplates,
+          selfReward: { ...def.selfReward, ...(parsed.selfReward || {}) }
         };
       } catch (e) {
         return getDefaultState();
@@ -441,6 +459,7 @@
         netWorth,
         monthIncome,
         monthExpense,
+        weekStr,
         weekLivingSpent,
         monthLivingSpent
       };
@@ -583,6 +602,12 @@
     function renderDashboard(container) {
       const sum = computeSummary();
       const advisor = computeSafeDailyAdvisor(sum);
+      const reward = ensureSelfRewardState();
+      const weekSaved = Math.max(0, Number(state.settings.weeklyLivingCap || 0) - Number(sum.weekLivingSpent || 0));
+      const isWeekClaimed = reward.claimedWeeks.includes(sum.weekStr);
+      const rewardPct = Number(reward.rewardPct || 20);
+      const estRewardAmt = Math.round((weekSaved * rewardPct) / 100);
+      const estSaveAmt = Math.max(0, weekSaved - estRewardAmt);
       const acc = state.accounts;
       const weekPct = state.settings.weeklyLivingCap > 0
         ? Math.min(100, Math.round((sum.weekLivingSpent / state.settings.weeklyLivingCap) * 100))
@@ -832,6 +857,41 @@
               <div class="text-[11px] ${advisor.budgetDeficit > 0 ? 'text-rose-600' : 'text-[#7a9160]'}">
                 ${advisor.budgetDeficit > 0 ? 'Total pos > Target Income — sesuaikan di Budget' : `Total pos ${formatRp(advisor.totalBudget)}`}
               </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Dompet Self-Reward Otomatis -->
+        <section class="rounded-2xl p-5 border border-pink-200 bg-gradient-to-r from-pink-50/80 via-white to-lime-50/70 shadow-xs space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <div class="w-11 h-11 rounded-xl bg-pink-100 border border-pink-200 flex items-center justify-center text-xl">🎁</div>
+              <div>
+                <div class="flex items-center gap-2">
+                  <h3 class="text-sm font-bold text-[#1f2e12]">Dompet Self-Reward (Bonus Hemat)</h3>
+                  <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-pink-100 text-pink-700 border border-pink-200">${rewardPct}% Reward / ${100 - rewardPct}% Tabungan</span>
+                </div>
+                <p class="text-xs text-[#5c7442]">
+                  ${isWeekClaimed
+                    ? 'Bonus hemat minggu ini sudah diklaim! Terus jaga ritme hemat sampai akhir minggu ✨'
+                    : weekSaved > 0
+                      ? `Sisa hemat minggu ini: <strong>${formatRp(weekSaved)}</strong> → potensi reward <strong>${formatRp(estRewardAmt)}</strong> &amp; tabungan/CC <strong>${formatRp(estSaveAmt)}</strong>`
+                      : 'Belanja minggu ini sudah mencapai batas — yuk rem jajan agar minggu depan bisa klaim bonus!'}
+                </p>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="px-3.5 py-2 rounded-xl bg-white border border-pink-200 text-right">
+                <div class="text-[10px] font-semibold uppercase tracking-wider text-pink-600">Saldo Self-Reward</div>
+                <div class="text-base font-extrabold text-[#1f2e12]">${formatRp(reward.balance)}</div>
+              </div>
+              <button type="button" onclick="openClaimSelfRewardModal()" ${isWeekClaimed || weekSaved <= 0 ? 'disabled' : ''} class="px-3 py-2 rounded-xl text-xs font-bold transition ${isWeekClaimed || weekSaved <= 0 ? 'bg-slate-100 text-slate-400 cursor-not-allowed border border-slate-200' : 'bg-pink-600 hover:bg-pink-700 text-white shadow-xs'}">
+                ${isWeekClaimed ? '✓ Sudah Diklaim' : '🎁 Klaim Bonus Hemat'}
+              </button>
+              <button type="button" onclick="openUseSelfRewardModal()" ${reward.balance <= 0 ? 'disabled' : ''} class="px-3 py-2 rounded-xl text-xs font-bold transition ${reward.balance <= 0 ? 'bg-slate-100 text-slate-400 cursor-not-allowed border border-slate-200' : 'bg-[#3f6212] hover:bg-[#4d7c0f] text-white shadow-xs'}">
+                🛍️ Pakai Reward
+              </button>
+              ${reward.logs.length > 0 ? `<button type="button" onclick="openSelfRewardHistoryModal()" class="px-2.5 py-2 rounded-xl border border-lime-300 bg-white hover:bg-lime-50 text-[#365314] text-xs font-semibold">Riwayat (${reward.logs.length})</button>` : ''}
             </div>
           </div>
         </section>
@@ -3291,6 +3351,219 @@
       reader.readAsText(file);
       e.target.value = '';
     });
+
+    function openClaimSelfRewardModal() {
+      const sum = computeSummary();
+      const reward = ensureSelfRewardState();
+      const weekSaved = Math.max(0, Number(state.settings.weeklyLivingCap || 0) - Number(sum.weekLivingSpent || 0));
+      if (reward.claimedWeeks.includes(sum.weekStr)) {
+        showToast('Bonus hemat minggu ini sudah pernah diklaim.', 'warning');
+        return;
+      }
+      if (weekSaved <= 0) {
+        showToast('Belum ada sisa hemat minggu ini untuk diklaim.', 'warning');
+        return;
+      }
+
+      openModal(`
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <h3 class="text-base font-bold text-[#1f2e12]">🎁 Klaim Bonus Hemat Mingguan</h3>
+            <p class="text-[11px] text-[#5c7442]">Minggu mulai ${escapeHtml(sum.weekStr)} • Sisa hemat terhitung: ${formatRp(weekSaved)}</p>
+          </div>
+          <button type="button" onclick="closeModal()" class="text-[#7a9160] hover:text-[#4b6333] text-sm font-bold">✕</button>
+        </div>
+        <form id="claimRewardForm" class="space-y-3 text-xs">
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block font-semibold text-[#365314] mb-1">Nominal Hemat Diklaim (Rp)</label>
+              <input id="claimBaseAmt" type="number" min="1000" max="${weekSaved}" value="${weekSaved}" required class="w-full border border-lime-300 rounded-xl px-3 py-2" />
+            </div>
+            <div>
+              <label class="block font-semibold text-[#365314] mb-1">Porsi Self-Reward</label>
+              <select id="claimRewardPct" class="w-full border border-lime-300 rounded-xl px-3 py-2">
+                <option value="10" ${reward.rewardPct === 10 ? 'selected' : ''}>10% Reward • 90% Simpan</option>
+                <option value="20" ${reward.rewardPct === 20 ? 'selected' : ''}>20% Reward • 80% Simpan</option>
+                <option value="30" ${reward.rewardPct === 30 ? 'selected' : ''}>30% Reward • 70% Simpan</option>
+              </select>
+            </div>
+          </div>
+          <div id="claimPreviewBox" class="p-3 rounded-xl bg-pink-50/70 border border-pink-200 space-y-1 text-xs"></div>
+          <div>
+            <label class="block font-semibold text-[#365314] mb-1">Aksi untuk Porsi Tabungan / Simpanan</label>
+            <select id="claimSaveAction" class="w-full border border-lime-300 rounded-xl px-3 py-2">
+              <option value="record_only">Catat alokasi saja (saldo tetap di Rekening Utama / untuk bayar CC)</option>
+              <option value="transfer_tabungan">Pindahkan langsung dari Rekening Utama → Rekening Tabungan</option>
+            </select>
+          </div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-lime-200 text-[#4b6333] font-semibold">Batal</button>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-pink-600 hover:bg-pink-700 text-white font-semibold">🎁 Klaim Sekarang</button>
+          </div>
+        </form>
+      `);
+
+      const updatePreview = () => {
+        const base = Math.max(0, Number(document.getElementById('claimBaseAmt').value || 0));
+        const pct = Number(document.getElementById('claimRewardPct').value || 20);
+        const rAmt = Math.round((base * pct) / 100);
+        const sAmt = Math.max(0, base - rAmt);
+        const box = document.getElementById('claimPreviewBox');
+        if (box) {
+          box.innerHTML = `
+            <div class="flex justify-between"><span>Masuk Dompet Self-Reward (${pct}%):</span><strong class="text-pink-700">${formatRp(rAmt)}</strong></div>
+            <div class="flex justify-between"><span>Porsi Tabungan / Ekstra CC (${100 - pct}%):</span><strong class="text-emerald-700">${formatRp(sAmt)}</strong></div>
+          `;
+        }
+      };
+      updatePreview();
+      document.getElementById('claimBaseAmt').addEventListener('input', updatePreview);
+      document.getElementById('claimRewardPct').addEventListener('change', updatePreview);
+
+      document.getElementById('claimRewardForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const base = Math.max(0, Number(document.getElementById('claimBaseAmt').value || 0));
+        const pct = Number(document.getElementById('claimRewardPct').value || 20);
+        const action = document.getElementById('claimSaveAction').value;
+        if (base <= 0) return;
+
+        const rAmt = Math.round((base * pct) / 100);
+        const sAmt = Math.max(0, base - rAmt);
+        const today = new Date().toISOString().slice(0, 10);
+
+        if (action === 'transfer_tabungan' && sAmt > 0) {
+          if (Number(state.accounts.rekeningUtama || 0) < sAmt) {
+            showToast('Saldo Rekening Utama tidak cukup untuk dipindahkan. Pilih opsi "Catat alokasi saja".', 'error');
+            return;
+          }
+          state.accounts.rekeningUtama = Number(state.accounts.rekeningUtama || 0) - sAmt;
+          state.accounts.rekeningTabungan = Number(state.accounts.rekeningTabungan || 0) + sAmt;
+          state.transactions.push({
+            id: 'tx_' + Date.now(),
+            date: today,
+            type: 'transfer',
+            fromAccount: 'rekeningUtama',
+            toAccount: 'rekeningTabungan',
+            category: 'Pindah Saldo',
+            amount: sAmt,
+            note: `Porsi simpanan ${100 - pct}% dari Bonus Hemat (${sum.weekStr})`
+          });
+        }
+
+        reward.rewardPct = pct;
+        reward.balance = Number(reward.balance || 0) + rAmt;
+        reward.claimedWeeks.push(sum.weekStr);
+        reward.logs.unshift({
+          id: 'rw_' + Date.now(),
+          date: today,
+          type: 'claim',
+          amount: rAmt,
+          note: `Klaim ${pct}% dari hemat ${formatRp(base)}`
+        });
+
+        saveState();
+        closeModal();
+        render();
+        showToast(`🎉 Selamat! ${formatRp(rAmt)} masuk ke Dompet Self-Reward!`);
+      });
+    }
+
+    function openUseSelfRewardModal() {
+      const reward = ensureSelfRewardState();
+      if (reward.balance <= 0) {
+        showToast('Saldo Self-Reward masih kosong.', 'warning');
+        return;
+      }
+      openModal(`
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <h3 class="text-base font-bold text-[#1f2e12]">🛍️ Pakai Saldo Self-Reward</h3>
+            <p class="text-[11px] text-[#5c7442]">Saldo tersedia: <strong class="text-pink-700">${formatRp(reward.balance)}</strong></p>
+          </div>
+          <button type="button" onclick="closeModal()" class="text-[#7a9160] hover:text-[#4b6333] text-sm font-bold">✕</button>
+        </div>
+        <form id="useRewardForm" class="space-y-3 text-xs">
+          <div>
+            <label class="block font-semibold text-[#365314] mb-1">Nominal Dipakai (Rp)</label>
+            <input id="useRewardAmt" type="number" min="1000" max="${reward.balance}" value="${reward.balance}" required class="w-full border border-lime-300 rounded-xl px-3 py-2" />
+          </div>
+          <div>
+            <label class="block font-semibold text-[#365314] mb-1">Untuk Self-Reward Apa?</label>
+            <input id="useRewardNote" type="text" placeholder="Contoh: Kopi / Makan Enak / Hobi" required class="w-full border border-lime-300 rounded-xl px-3 py-2" />
+          </div>
+          <div>
+            <label class="block font-semibold text-[#365314] mb-1">Sumber Uang Riil</label>
+            <select id="useRewardAcc" class="w-full border border-lime-300 rounded-xl px-3 py-2">
+              <option value="none">Potong saldo Self-Reward saja (transaksi sudah dicatat)</option>
+              <option value="dompetTunai">Catat pengeluaran dari Dompet Tunai</option>
+              <option value="rekeningUtama">Catat pengeluaran dari Rekening Utama</option>
+            </select>
+          </div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-lime-200 text-[#4b6333] font-semibold">Batal</button>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-[#3f6212] hover:bg-[#4d7c0f] text-white font-semibold">Nikmati Reward!</button>
+          </div>
+        </form>
+      `);
+
+      document.getElementById('useRewardForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const amt = Math.min(reward.balance, Math.max(1, Number(document.getElementById('useRewardAmt').value || 0)));
+        const note = document.getElementById('useRewardNote').value.trim();
+        const acc = document.getElementById('useRewardAcc').value;
+        const today = new Date().toISOString().slice(0, 10);
+
+        if (acc !== 'none') {
+          state.accounts[acc] = Number(state.accounts[acc] || 0) - amt;
+          state.transactions.push({
+            id: 'tx_' + Date.now(),
+            date: today,
+            type: 'expense',
+            account: acc,
+            category: 'Biaya Hidup (Makan, Bensin, Harian)',
+            amount: amt,
+            note: `[Self-Reward] ${note}`
+          });
+        }
+
+        reward.balance = Math.max(0, Number(reward.balance || 0) - amt);
+        reward.logs.unshift({
+          id: 'rw_' + Date.now(),
+          date: today,
+          type: 'use',
+          amount: amt,
+          note
+        });
+
+        saveState();
+        closeModal();
+        render();
+        showToast(`✨ Self-Reward "${note}" (${formatRp(amt)}) dicatat. Selamat menikmati!`);
+      });
+    }
+
+    function openSelfRewardHistoryModal() {
+      const reward = ensureSelfRewardState();
+      openModal(`
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-base font-bold text-[#1f2e12]">🎁 Riwayat Dompet Self-Reward</h3>
+          <button type="button" onclick="closeModal()" class="text-[#7a9160] hover:text-[#4b6333] text-sm font-bold">✕</button>
+        </div>
+        <div class="space-y-2 max-h-72 overflow-y-auto text-xs">
+          ${reward.logs.length === 0
+            ? '<p class="text-center text-[#7a9160] py-4">Belum ada riwayat Self-Reward.</p>'
+            : reward.logs.map(l => `
+              <div class="flex items-center justify-between p-2.5 rounded-xl border border-lime-200 bg-lime-50/40">
+                <div>
+                  <div class="font-semibold text-[#1f2e12]">${l.type === 'claim' ? '🎁 Klaim Bonus' : '🛍️ Pakai Reward'} • ${escapeHtml(l.note)}</div>
+                  <div class="text-[11px] text-[#5c7442]">${escapeHtml(l.date)}</div>
+                </div>
+                <div class="font-bold ${l.type === 'claim' ? 'text-pink-600' : 'text-[#3f6212]'}">${l.type === 'claim' ? '+' : '-'}${formatRp(l.amount)}</div>
+              </div>
+            `).join('')}
+        </div>
+      `);
+    }
 
     function zeroOutSaldoInputs() {
       ['saldoRekUtama', 'saldoDompetTunai', 'saldoRekTabungan', 'saldoEmasRp', 'saldoEmasGram'].forEach(id => {
