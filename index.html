@@ -845,23 +845,31 @@
     }
 
     function getMergedRecentRows(limit) {
-      const txRows = state.transactions.map(t => ({
+      const getTs = (id, idx) => {
+        const m = String(id || '').match(/(\d{10,})/);
+        return m ? Number(m[1]) : idx;
+      };
+      const txRows = state.transactions.map((t, idx) => ({
         date: t.date,
+        _ts: getTs(t.id, idx),
         title: `${t.category}${t.note ? ' — ' + t.note : ''}`,
         badge: t.type === 'transfer' ? `${getAccountLabel(t.fromAccount)} → ${getAccountLabel(t.toAccount)}` : getAccountLabel(t.account),
         badgeClass: t.type === 'income' ? 'bg-emerald-50 text-emerald-700' : t.type === 'transfer' ? 'bg-lime-50 text-lime-800' : 'bg-lime-50 text-[#365314]',
         amountClass: t.type === 'income' ? 'text-emerald-600' : t.type === 'transfer' ? 'text-rose-600' : 'text-rose-600',
         amountText: (t.type === 'income' ? '+' : t.type === 'expense' ? '-' : '') + formatRp(t.amount)
       }));
-      const pnbpRows = state.pnbpLogs.map(p => ({
+      const pnbpRows = state.pnbpLogs.map((p, idx) => ({
         date: p.date,
+        _ts: getTs(p.id, idx),
         title: `PNBP${p.note ? ': ' + p.note : ''}${p.billingCode ? ' (' + p.billingCode + ')' : ''}`,
         badge: p.status === 'settled' ? 'PNBP Lunas (Tunai↔Rek)' : 'PNBP Titipan Belum Disetor',
         badgeClass: p.status === 'settled' ? 'bg-purple-50 text-purple-700' : 'bg-amber-50 text-amber-700',
         amountClass: 'text-purple-700',
         amountText: formatRp(p.amount)
       }));
-      return [...txRows, ...pnbpRows].sort((a, b) => (b.date || '').localeCompare(a.date || '')).slice(0, limit);
+      return [...txRows, ...pnbpRows]
+        .sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b._ts - a._ts))
+        .slice(0, limit);
     }
 
     function renderCashflowChart(sum) {
@@ -1036,7 +1044,8 @@
       const filterType = window._txFilterType || 'all';
       const filterMonth = window._txMonth || 'all';
       const q = (window._txSearch || '').trim().toLowerCase();
-      return state.transactions
+      return [...state.transactions]
+        .reverse()
         .filter(t => filterType === 'all' || t.type === filterType)
         .filter(t => filterMonth === 'all' || (t.date || '').startsWith(filterMonth))
         .filter(t => !q || (t.category || '').toLowerCase().includes(q) || (t.note || '').toLowerCase().includes(q))
@@ -1234,6 +1243,7 @@
       const pnbpMonth = window._pnbpMonth || 'all';
       const months = getAvailableMonths();
       const sorted = [...state.pnbpLogs]
+        .reverse()
         .filter(p => pnbpMonth === 'all' || (p.date || '').startsWith(pnbpMonth))
         .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
       const filteredSettled = sorted.filter(p => p.status === 'settled').reduce((s, p) => s + Number(p.amount || 0), 0);
