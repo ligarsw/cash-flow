@@ -1082,9 +1082,71 @@
       `).join('');
     }
 
+    function renderTxSummaryHtml(rows) {
+      const filterType = window._txFilterType || 'all';
+      const totalIncome = rows.filter(t => t.type === 'income').reduce((s, t) => s + (Number(t.amount) || 0), 0);
+      const totalExpense = rows.filter(t => t.type === 'expense').reduce((s, t) => s + (Number(t.amount) || 0), 0);
+      const totalTransfer = rows.filter(t => t.type === 'transfer').reduce((s, t) => s + (Number(t.amount) || 0), 0);
+
+      if (filterType === 'income') {
+        return `
+          <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 rounded-xl bg-emerald-50/70 border border-emerald-200 text-xs">
+            <div class="flex items-center gap-2 text-emerald-800 font-semibold">
+              <span>Total Income</span>
+              <span class="px-2 py-0.5 rounded-full bg-white text-emerald-700 border border-emerald-200 text-[11px]">${rows.length} transaksi</span>
+            </div>
+            <div class="text-sm font-bold text-emerald-700">${formatRp(totalIncome)}</div>
+          </div>
+        `;
+      }
+
+      if (filterType === 'expense') {
+        return `
+          <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 rounded-xl bg-rose-50/70 border border-rose-200 text-xs">
+            <div class="flex items-center gap-2 text-rose-800 font-semibold">
+              <span>Total Pengeluaran</span>
+              <span class="px-2 py-0.5 rounded-full bg-white text-rose-700 border border-rose-200 text-[11px]">${rows.length} transaksi</span>
+            </div>
+            <div class="text-sm font-bold text-rose-700">${formatRp(totalExpense)}</div>
+          </div>
+        `;
+      }
+
+      if (filterType === 'transfer') {
+        return `
+          <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 rounded-xl bg-lime-50/80 border border-lime-300 text-xs">
+            <div class="flex items-center gap-2 text-[#365314] font-semibold">
+              <span>Total Pindah Saldo</span>
+              <span class="px-2 py-0.5 rounded-full bg-white text-[#4b6333] border border-lime-200 text-[11px]">${rows.length} transaksi</span>
+            </div>
+            <div class="text-sm font-bold text-[#3f6212]">${formatRp(totalTransfer)}</div>
+          </div>
+        `;
+      }
+
+      const net = totalIncome - totalExpense;
+      return `
+        <div class="flex flex-wrap items-center justify-between gap-3 px-4 py-2.5 rounded-xl bg-lime-50/60 border border-lime-200 text-xs">
+          <div class="flex items-center gap-2 text-[#365314] font-semibold">
+            <span>Ringkasan</span>
+            <span class="px-2 py-0.5 rounded-full bg-white text-[#5c7442] border border-lime-200 text-[11px]">${rows.length} transaksi</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
+            <span class="text-[#5c7442]">Income: <strong class="text-emerald-700">${formatRp(totalIncome)}</strong></span>
+            <span class="text-[#5c7442]">Pengeluaran: <strong class="text-rose-700">${formatRp(totalExpense)}</strong></span>
+            ${totalTransfer > 0 ? `<span class="text-[#5c7442]">Pindah Saldo: <strong class="text-[#3f6212]">${formatRp(totalTransfer)}</strong></span>` : ''}
+            <span class="text-[#5c7442]">Selisih: <strong class="${net >= 0 ? 'text-emerald-700' : 'text-rose-700'}">${formatRp(net)}</strong></span>
+          </div>
+        </div>
+      `;
+    }
+
     function updateTxTableOnly() {
+      const rows = getFilteredTransactions();
+      const summary = document.getElementById('txSummaryBar');
+      if (summary) summary.innerHTML = renderTxSummaryHtml(rows);
       const tbody = document.getElementById('txTableBody');
-      if (tbody) tbody.innerHTML = renderTxRowsHtml(getFilteredTransactions());
+      if (tbody) tbody.innerHTML = renderTxRowsHtml(rows);
     }
 
     function renderTransaksi(container) {
@@ -1116,6 +1178,10 @@
               <option value="all" ${filterMonth === 'all' ? 'selected' : ''}>Semua Bulan</option>
               ${months.map(m => `<option value="${m}" ${filterMonth === m ? 'selected' : ''}>${m}</option>`).join('')}
             </select>
+          </div>
+
+          <div id="txSummaryBar">
+            ${renderTxSummaryHtml(rows)}
           </div>
 
           <div class="overflow-x-auto">
