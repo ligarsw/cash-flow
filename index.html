@@ -520,8 +520,69 @@
       if (window.lucide) lucide.createIcons();
     }
 
+    function computeSafeDailyAdvisor(sum) {
+      const now = new Date();
+      const currentMonthStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+      const daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+      const remainingDays = Math.max(1, daysInMonth - now.getDate() + 1);
+      const monthExpenses = (state.transactions || []).filter(t => t.type === 'expense' && (t.date || '').startsWith(currentMonthStr));
+
+      const fixedNames = ['Cicilan Rumah', 'Cicilan Motor', 'Cicilan Emas', 'Bantu Orang Tua', 'Kost'];
+      const matchFixed = (itemName, catName) => {
+        const a = (itemName || '').toLowerCase();
+        const b = (catName || '').toLowerCase();
+        if (a === b) return true;
+        if (a.startsWith('cicilan ') && b === a.replace('cicilan ', '')) return true;
+        return false;
+      };
+
+      let unpaidFixed = 0;
+      (state.budgetItems || []).filter(b => fixedNames.includes(b.name)).forEach(item => {
+        const inst = (state.installments || []).find(i => matchFixed(item.name, i.name));
+        const target = inst && Number(inst.monthlyAmount) > 0 ? Number(inst.monthlyAmount) : Number(item.limit || 0);
+        const paid = monthExpenses.filter(t => matchFixed(item.name, t.category)).reduce((s, t) => s + Number(t.amount || 0), 0);
+        if (paid < target) unpaidFixed += (target - paid);
+      });
+
+      let unpaidCcMin = 0;
+      (state.creditCards || []).forEach(cc => {
+        const bal = Number(cc.balance || 0);
+        if (bal <= 0) return;
+        const ccName = (cc.name || '').toLowerCase();
+        const paidThisMonth = monthExpenses.some(t =>
+          ((t.category || '').toLowerCase().includes('kartu kredit')) &&
+          ((t.note || '').toLowerCase().includes(ccName))
+        );
+        if (!paidThisMonth) {
+          const minPay = Number(cc.minPayment || 0);
+          unpaidCcMin += minPay > 0 ? Math.min(bal, minPay) : bal;
+        }
+      });
+
+      const opCash = Math.max(0, Number(state.accounts.rekeningUtama || 0) + Number(state.accounts.dompetTunai || 0) - Number(sum.pendingPnbp || 0));
+      const reservedObligations = unpaidFixed + unpaidCcMin;
+      const freeCash = opCash - reservedObligations;
+      const safeDaily = freeCash > 0 ? Math.floor(freeCash / remainingDays) : 0;
+      const totalBudget = (state.budgetItems || []).reduce((s, b) => s + Number(b.limit || 0), 0);
+      const budgetDeficit = totalBudget - Number(state.settings.monthlyIncomeTarget || 0);
+
+      return {
+        remainingDays,
+        opCash,
+        unpaidFixed,
+        unpaidCcMin,
+        reservedObligations,
+        freeCash,
+        safeDaily,
+        safeWeekly: safeDaily * Math.min(7, remainingDays),
+        totalBudget,
+        budgetDeficit
+      };
+    }
+
     function renderDashboard(container) {
       const sum = computeSummary();
+      const advisor = computeSafeDailyAdvisor(sum);
       const acc = state.accounts;
       const weekPct = state.settings.weeklyLivingCap > 0
         ? Math.min(100, Math.round((sum.weekLivingSpent / state.settings.weeklyLivingCap) * 100))
@@ -705,7 +766,7 @@
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h3 class="text-sm font-bold text-[#1f2e12]">Batas Biaya Hidup Mingguan (Anti-Minus)</h3>
-                <p class="text-xs text-[#5c7442]">Jatah makan, bensin, &amp; harian minggu ini dari target Rp 4.500.000/bln</p>
+                <p class="text-xs text-[#5c7442]">Jatah makan, bensin, &amp; harian minggu ini dari target ${formatRp(state.settings.monthlyLivingCap || (state.settings.weeklyLivingCap * 4))}/bln</p>
               </div>
               <span class="text-xs font-semibold px-2.5 py-1 rounded-full border ${weekBadge}">
                 ${weekPct}% Terpakai (${weekPct >= 90 ? 'Merah: Rem!' : weekPct >= 70 ? 'Kuning: Waspada' : 'Hijau: Aman'})
@@ -732,6 +793,45 @@
             <div class="mt-4 pt-3 border-t border-lime-700/50 flex items-center justify-between text-xs">
               <span class="text-[#7a9160]">Prioritas Lunas #1:</span>
               <span class="font-semibold text-amber-300 truncate max-w-[170px]">${escapeHtml(priorityCard ? priorityCard.name : '-')}</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Advisor Batas Aman Harian (Anti-Minus Guard) -->
+        <section class="bg-white rounded-2xl p-5 border border-lime-200 shadow-xs space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-bold text-[#1f2e12]">🛡️ Advisor Batas Aman Harian (Sisa ${advisor.remainingDays} Hari Bulan Ini)</h3>
+              <p class="text-xs text-[#5c7442]">Menghitung dana operasional non-PNBP setelah dikurangi sisa kewajiban tetap &amp; minimum CC bulan ini</p>
+            </div>
+            <span class="text-xs font-bold px-3 py-1 rounded-full border ${advisor.freeCash <= 0 ? 'bg-rose-50 text-rose-700 border-rose-200' : advisor.safeDaily < 100000 ? 'bg-amber-50 text-amber-700 border-amber-200' : 'bg-emerald-50 text-emerald-700 border-emerald-200'}">
+              Maks. ${formatRp(advisor.safeDaily)} / hari
+            </span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+            <div class="p-3 rounded-xl bg-lime-50/60 border border-lime-200">
+              <div class="text-[#5c7442]">Kas Operasional (Non-PNBP)</div>
+              <div class="text-sm font-bold text-[#1f2e12] mt-0.5">${formatRp(advisor.opCash)}</div>
+              <div class="text-[11px] text-[#7a9160]">Rek. Utama + Dompet Tunai</div>
+            </div>
+            <div class="p-3 rounded-xl bg-amber-50/60 border border-amber-200">
+              <div class="text-amber-800">Cadangan Kewajiban Tersisa</div>
+              <div class="text-sm font-bold text-amber-900 mt-0.5">${formatRp(advisor.reservedObligations)}</div>
+              <div class="text-[11px] text-amber-700">Cicilan: ${formatRp(advisor.unpaidFixed)} • CC Min: ${formatRp(advisor.unpaidCcMin)}</div>
+            </div>
+            <div class="p-3 rounded-xl ${advisor.freeCash >= 0 ? 'bg-emerald-50/60 border-emerald-200' : 'bg-rose-50/70 border-rose-200'} border">
+              <div class="${advisor.freeCash >= 0 ? 'text-emerald-800' : 'text-rose-800'}">Dana Bebas Sisa Bulan Ini</div>
+              <div class="text-sm font-bold ${advisor.freeCash >= 0 ? 'text-emerald-700' : 'text-rose-700'} mt-0.5">${formatRp(advisor.freeCash)}</div>
+              <div class="text-[11px] ${advisor.freeCash >= 0 ? 'text-emerald-600' : 'text-rose-600'}">~${formatRp(advisor.safeWeekly)} / minggu ke depan</div>
+            </div>
+            <div class="p-3 rounded-xl ${advisor.budgetDeficit > 0 ? 'bg-rose-50/70 border-rose-200' : 'bg-lime-50/60 border-lime-200'} border">
+              <div class="${advisor.budgetDeficit > 0 ? 'text-rose-800' : 'text-[#5c7442]'}">Keseimbangan Budget</div>
+              <div class="text-sm font-bold ${advisor.budgetDeficit > 0 ? 'text-rose-700' : 'text-emerald-700'} mt-0.5">
+                ${advisor.budgetDeficit > 0 ? `Defisit ${formatRp(advisor.budgetDeficit)}` : 'Seimbang ✓'}
+              </div>
+              <div class="text-[11px] ${advisor.budgetDeficit > 0 ? 'text-rose-600' : 'text-[#7a9160]'}">
+                ${advisor.budgetDeficit > 0 ? 'Total pos > Target Income — sesuaikan di Budget' : `Total pos ${formatRp(advisor.totalBudget)}`}
+              </div>
             </div>
           </div>
         </section>
