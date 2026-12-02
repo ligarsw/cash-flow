@@ -1588,17 +1588,23 @@
             </div>
             <div class="space-y-2.5">
               ${state.installments.map(inst => {
-                const pct = inst.totalTenor > 0 ? Math.min(100, Math.round((inst.paidCount / inst.totalTenor) * 100)) : 0;
+                const paidCount = Number(inst.paidCount || 0);
+                const totalTenor = Number(inst.totalTenor || 0);
+                const monthlyAmt = Number(inst.monthlyAmount || 0);
+                const remainingCount = Math.max(0, totalTenor - paidCount);
+                const paidTotalAmt = paidCount * monthlyAmt;
+                const remainingTotalAmt = remainingCount * monthlyAmt;
+                const pct = totalTenor > 0 ? Math.min(100, Math.round((paidCount / totalTenor) * 100)) : 0;
                 const srcAcc = inst.sourceAccount || (inst.linksToGold || /emas/i.test(inst.name || '') ? 'rekeningTabungan' : 'rekeningUtama');
                 return `
                   <div class="p-3 rounded-xl border border-lime-200/70 bg-lime-50/40 space-y-2">
                     <div class="flex items-center justify-between">
                       <div>
                         <div class="text-xs font-bold text-[#1f2e12]">${escapeHtml(inst.name)} ${inst.linksToGold ? '<span class="text-[10px] text-amber-700 bg-amber-100 px-1.5 py-0.5 rounded-md ml-1">+Tabungan Emas</span>' : ''}</div>
-                        <div class="text-[11px] text-[#5c7442]">Angsuran ke-${inst.paidCount} dari ${inst.totalTenor} • Tgl ${inst.dueDay} • ${getAccountLabel(srcAcc)}</div>
+                        <div class="text-[11px] text-[#5c7442]">Angsuran ke-${paidCount} dari ${totalTenor} • Tgl ${inst.dueDay} • ${getAccountLabel(srcAcc)}</div>
                       </div>
                       <div class="text-right">
-                        <div class="text-xs font-bold text-[#1f2e12]">${formatRp(inst.monthlyAmount)}/bln</div>
+                        <div class="text-xs font-bold text-[#1f2e12]">${formatRp(monthlyAmt)}/bln</div>
                         <div class="mt-1 flex items-center justify-end gap-1.5">
                           <button type="button" onclick="openEditInstallmentModal('${inst.id}')" class="px-2.5 py-1 rounded-lg border border-lime-300 bg-white hover:bg-lime-50 text-[#365314] text-[11px] font-semibold">Koreksi</button>
                           <button type="button" onclick="payInstallment('${inst.id}')" class="px-2.5 py-1 rounded-lg bg-lime-500 hover:bg-rose-700 text-white text-[11px] font-semibold">Bayar Angsuran</button>
@@ -1608,10 +1614,24 @@
                     <div class="w-full h-1.5 bg-lime-100 rounded-full overflow-hidden">
                       <div class="h-full bg-lime-500" style="width: ${pct}%"></div>
                     </div>
+                    <div class="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                      <span class="text-emerald-700">Sudah dibayar: <strong>${formatRp(paidTotalAmt)}</strong> (${paidCount} bln)</span>
+                      <span class="${remainingCount > 0 ? 'text-rose-600' : 'text-emerald-700'}">Sisa cicilan: <strong>${formatRp(remainingTotalAmt)}</strong> (${remainingCount} bln)</span>
+                    </div>
                   </div>
                 `;
               }).join('')}
             </div>
+            ${(() => {
+              const totalPaidAll = (state.installments || []).reduce((s, i) => s + Number(i.paidCount || 0) * Number(i.monthlyAmount || 0), 0);
+              const totalRemAll = (state.installments || []).reduce((s, i) => s + Math.max(0, Number(i.totalTenor || 0) - Number(i.paidCount || 0)) * Number(i.monthlyAmount || 0), 0);
+              return `
+                <div class="pt-2 border-t border-lime-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+                  <span class="text-[#5c7442]">Total Sudah Dibayar: <strong class="text-emerald-700">${formatRp(totalPaidAll)}</strong></span>
+                  <span class="text-[#5c7442]">Total Sisa Cicilan: <strong class="text-rose-600">${formatRp(totalRemAll)}</strong></span>
+                </div>
+              `;
+            })()}
           </div>
 
           <div class="bg-white rounded-2xl p-5 border border-lime-200 shadow-xs space-y-3">
