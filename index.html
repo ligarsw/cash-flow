@@ -264,7 +264,21 @@
           rewardPct: 20,
           claimedWeeks: [],
           logs: []
-        }
+        },
+        savedJajan: {
+          totalSaved: 0,
+          logs: []
+        },
+        paydayItems: [
+          { id: 'pd_1', name: 'Gaji Bulanan', type: 'income', amount: 4561200, account: 'rekeningUtama', category: 'Gaji Bulanan', checked: false },
+          { id: 'pd_2', name: 'Gaji / Tunjangan', type: 'income', amount: 8670000, account: 'rekeningUtama', category: 'Gaji / Tunjangan', checked: false },
+          { id: 'pd_3', name: 'Bantu Orang Tua', type: 'expense', amount: 2300000, account: 'rekeningUtama', category: 'Bantu Orang Tua', checked: true },
+          { id: 'pd_4', name: 'Cicilan Rumah', type: 'expense', amount: 1600000, account: 'rekeningUtama', category: 'Cicilan Rumah', checked: true },
+          { id: 'pd_5', name: 'Kost Bulanan', type: 'expense', amount: 900000, account: 'rekeningUtama', category: 'Kost', checked: true },
+          { id: 'pd_6', name: 'BPJS', type: 'expense', amount: 150000, account: 'rekeningUtama', category: 'Tagihan (Listrik/Air/Internet)', checked: true },
+          { id: 'pd_7', name: 'IndiHome', type: 'expense', amount: 349675, account: 'rekeningUtama', category: 'Tagihan (Listrik/Air/Internet)', checked: true },
+          { id: 'pd_8', name: 'KartuHalo', type: 'expense', amount: 224800, account: 'rekeningUtama', category: 'Tagihan (Listrik/Air/Internet)', checked: true }
+        ]
       };
     }
 
@@ -279,6 +293,52 @@
       return state.selfReward;
     }
 
+    function ensureGamificationState() {
+      const def = getDefaultState();
+      if (!state.savedJajan || typeof state.savedJajan !== 'object') {
+        state.savedJajan = { totalSaved: 0, logs: [] };
+      }
+      if (typeof state.savedJajan.totalSaved !== 'number') state.savedJajan.totalSaved = Number(state.savedJajan.totalSaved || 0);
+      if (!Array.isArray(state.savedJajan.logs)) state.savedJajan.logs = [];
+      if (!Array.isArray(state.paydayItems)) state.paydayItems = def.paydayItems;
+      return { savedJajan: state.savedJajan, paydayItems: state.paydayItems };
+    }
+
+    function getEarnedTrophies() {
+      const trophies = [];
+      (state.creditCards || []).forEach(cc => {
+        if (Number(cc.balance || 0) <= 0) {
+          trophies.push({ icon: '💳', title: `CC ${cc.name} Lunas`, desc: 'Saldo Rp 0 — bebas bunga!', tone: 'emerald' });
+        }
+      });
+      (state.debts || []).forEach(d => {
+        if (Number(d.remaining || 0) <= 0) {
+          trophies.push({ icon: '🤝', title: `Utang ${d.person} Lunas`, desc: d.note ? d.note : 'Utang personal selesai', tone: 'lime' });
+        }
+      });
+      (state.installments || []).forEach(inst => {
+        if (Number(inst.totalTenor || 0) > 0 && Number(inst.paidCount || 0) >= Number(inst.totalTenor || 0)) {
+          trophies.push({ icon: '🏁', title: `${inst.name} Lunas`, desc: `Bebas beban ${formatRp(inst.monthlyAmount)}/bln!`, tone: 'amber' });
+        }
+      });
+      const efTarget = Math.max(1, Number(state.settings?.emergencyFundTarget || 15000000));
+      const efPct = Math.round((Number(state.accounts?.rekeningTabungan || 0) / efTarget) * 100);
+      if (efPct >= 100) trophies.push({ icon: '🛡️', title: 'Dana Darurat 100%', desc: 'Target dana darurat tercapai!', tone: 'violet' });
+      else if (efPct >= 50) trophies.push({ icon: '🛡️', title: 'Dana Darurat 50%+', desc: `Sudah ${efPct}% dari target`, tone: 'violet' });
+      else if (efPct >= 15) trophies.push({ icon: '🌱', title: 'Bibit Dana Darurat', desc: `Sudah ${efPct}% dari target`, tone: 'lime' });
+
+      const goldTarget = Math.max(0.1, Number(state.settings?.goldGramTarget || 10));
+      const goldGram = Number(state.accounts?.tabunganEmasGram || 0);
+      if (goldGram >= goldTarget) trophies.push({ icon: '🥇', title: `Target Emas ${goldTarget}g`, desc: 'Target tabungan emas tercapai!', tone: 'amber' });
+      else if (goldGram >= 1) trophies.push({ icon: '🪙', title: 'Kolektor Emas 1g+', desc: `Terkumpul ${goldGram.toFixed(2)} gram`, tone: 'amber' });
+
+      const savedTotal = Number(state.savedJajan?.totalSaved || 0);
+      if (savedTotal >= 500000) trophies.push({ icon: '🧘', title: 'Master Rem Jajan', desc: `Tahan jajan ${formatRp(savedTotal)}`, tone: 'pink' });
+      else if (savedTotal >= 100000) trophies.push({ icon: '🛡️', title: 'Pejuang Tahan Jajan', desc: `Tahan jajan ${formatRp(savedTotal)}`, tone: 'pink' });
+
+      return trophies;
+    }
+
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
@@ -291,7 +351,9 @@
           settings: { ...def.settings, ...(parsed.settings || {}) },
           accounts: { ...def.accounts, ...(parsed.accounts || {}) },
           quickTemplates: Array.isArray(parsed.quickTemplates) ? parsed.quickTemplates : def.quickTemplates,
-          selfReward: { ...def.selfReward, ...(parsed.selfReward || {}) }
+          selfReward: { ...def.selfReward, ...(parsed.selfReward || {}) },
+          savedJajan: { ...def.savedJajan, ...(parsed.savedJajan || {}) },
+          paydayItems: Array.isArray(parsed.paydayItems) ? parsed.paydayItems : def.paydayItems
         };
       } catch (e) {
         return getDefaultState();
@@ -607,6 +669,8 @@
       const sum = computeSummary();
       const advisor = computeSafeDailyAdvisor(sum);
       const reward = ensureSelfRewardState();
+      const gami = ensureGamificationState();
+      const trophies = getEarnedTrophies();
       const weekSaved = Math.max(0, Number(state.settings.weeklyLivingCap || 0) - Number(sum.weekLivingSpent || 0));
       const isWeekClaimed = reward.claimedWeeks.includes(sum.weekStr);
       const rewardPct = Number(reward.rewardPct || 20);
@@ -691,7 +755,10 @@
                 <p class="text-xs text-[#4b6333]">${kittyMood}</p>
               </div>
             </div>
-            <div class="flex items-center gap-2 self-end sm:self-center">
+            <div class="flex flex-wrap items-center gap-2 self-end sm:self-center">
+              <button type="button" onclick="openTahanJajanModal()" class="px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 text-xs font-bold shadow-xs transition">
+                🛡️ Tahan Jajan
+              </button>
               <button type="button" onclick="openTxModal()" class="px-3 py-2 rounded-xl bg-white/90 hover:bg-white border border-lime-300 text-lime-800 text-xs font-bold shadow-xs transition">
                 + Catat Cepat
               </button>
@@ -736,7 +803,10 @@
               </button>
             `).join('')}
           </div>
-          <button type="button" onclick="openManageTemplatesModal()" class="text-[11px] font-semibold text-rose-600 hover:underline">Kelola Template</button>
+          <div class="flex items-center gap-3">
+            <button type="button" onclick="openPaydayChecklistModal()" class="px-2.5 py-1.5 rounded-xl bg-[#3f6212] hover:bg-[#4d7c0f] text-white text-[11px] font-semibold transition">⚡ Payday Checklist</button>
+            <button type="button" onclick="openManageTemplatesModal()" class="text-[11px] font-semibold text-rose-600 hover:underline">Kelola Template</button>
+          </div>
         </section>
 
         <!-- 4 Wadah Aset -->
@@ -885,6 +955,10 @@
               </div>
             </div>
             <div class="flex flex-wrap items-center gap-2">
+              <div class="px-3 py-2 rounded-xl bg-white border border-emerald-200 text-right">
+                <div class="text-[10px] font-semibold uppercase tracking-wider text-emerald-700">🛡️ Tahan Jajan</div>
+                <div class="text-sm font-extrabold text-[#1f2e12]">${formatRp(gami.savedJajan.totalSaved)}</div>
+              </div>
               <div class="px-3.5 py-2 rounded-xl bg-white border border-pink-200 text-right">
                 <div class="text-[10px] font-semibold uppercase tracking-wider text-pink-600">Saldo Self-Reward</div>
                 <div class="text-base font-extrabold text-[#1f2e12]">${formatRp(reward.balance)}</div>
@@ -898,6 +972,31 @@
               ${reward.logs.length > 0 ? `<button type="button" onclick="openSelfRewardHistoryModal()" class="px-2.5 py-2 rounded-xl border border-lime-300 bg-white hover:bg-lime-50 text-[#365314] text-xs font-semibold">Riwayat (${reward.logs.length})</button>` : ''}
             </div>
           </div>
+        </section>
+
+        <!-- 🏆 Trophy Room (Piala Pelunasan & Milestone) -->
+        <section class="bg-white rounded-2xl p-5 border border-lime-200 shadow-xs space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-bold text-[#1f2e12]">🏆 Trophy Room (Pencapaian &amp; Pelunasan)</h3>
+              <p class="text-xs text-[#5c7442]">Piala otomatis terbuka setiap kali utang/cicilan lunas (Rp 0) atau target tabungan tercapai</p>
+            </div>
+            <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200">${trophies.length} Piala Terbuka</span>
+          </div>
+          ${trophies.length === 0
+            ? `<div class="p-3 rounded-xl bg-lime-50/50 border border-lime-200 text-xs text-[#5c7442]">Belum ada piala terbuka. Lunasi 1 kartu/utang atau tahan jajan Rp 100.000 untuk membuka piala pertamamu! 🎯</div>`
+            : `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+                ${trophies.map(t => `
+                  <div class="p-3 rounded-xl border border-lime-200 bg-lime-50/40 flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-lg bg-white border border-lime-200 flex items-center justify-center text-lg flex-shrink-0">${t.icon}</div>
+                    <div class="min-w-0">
+                      <div class="text-xs font-bold text-[#1f2e12] truncate">${escapeHtml(t.title)}</div>
+                      <div class="text-[11px] text-[#5c7442] truncate">${escapeHtml(t.desc)}</div>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>`
+          }
         </section>
 
         <!-- Chart + Kewajiban -->
@@ -1638,6 +1737,22 @@
             </div>
             <div id="ccSimResult" class="text-xs text-[#293d18] bg-white/80 rounded-xl p-3 border border-lime-200"></div>
           </div>
+
+          <!-- 📅 Timeline Kapan Saya Bebas Utang? -->
+          <div class="bg-white rounded-2xl p-4 border border-lime-200 shadow-xs space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h4 class="text-xs font-bold text-[#1f2e12]">📅 Timeline "Kapan Saya Bebas Utang?" (CC + Utang Personal)</h4>
+                <p class="text-[11px] text-[#5c7442]">Simulasi urutan pelunasan gabungan (metode Snowball/Prioritas) hingga semua saldo Rp 0</p>
+              </div>
+              <div class="flex items-center gap-2 text-xs">
+                <span class="text-[#365314] font-medium">Ekstra Tambahan/bln:</span>
+                <input id="debtFreeSlider" type="range" min="0" max="3000000" step="100000" value="${Number(window._debtFreeExtra ?? 0)}" oninput="window._debtFreeExtra=Number(this.value||0); updateDebtFreeTimeline();" class="w-28 accent-lime-600" />
+                <span id="debtFreeExtraLabel" class="font-bold text-lime-800 min-w-[85px] text-right">${formatRp(Number(window._debtFreeExtra ?? 0))}</span>
+              </div>
+            </div>
+            <div id="debtFreeTimelineResult" class="text-xs text-[#293d18] space-y-2"></div>
+          </div>
         </section>
 
         <!-- Cicilan Rutin (Rumah, Motor, Emas) & Utang Personal -->
@@ -1760,6 +1875,7 @@
         </section>
       `;
       updateCcSimulator();
+      updateDebtFreeTimeline();
     }
 
     function updateCcSimulator() {
@@ -1783,6 +1899,99 @@
         <div class="flex flex-wrap items-center justify-between gap-2">
           <span>Prioritas <strong>${escapeHtml(prio?.name || 'CC #1')}</strong> (${formatRp(prio?.balance || 0)}) estimasi lunas dalam <strong class="text-rose-600">${prioMonths} bulan</strong> (bayar ${formatRp(prioMonthly)}/bln).</span>
           <span>Total 3 CC (${formatRp(totalBal)}) lunas <strong class="text-purple-700">~${allMonths} bulan</strong>.</span>
+        </div>
+      `;
+    }
+
+    function updateDebtFreeTimeline() {
+      const box = document.getElementById('debtFreeTimelineResult');
+      const lbl = document.getElementById('debtFreeExtraLabel');
+      const extra = Math.max(0, Number(window._debtFreeExtra ?? 0));
+      if (lbl) lbl.textContent = formatRp(extra);
+      if (!box) return;
+
+      const items = [
+        ...(state.creditCards || []).filter(c => Number(c.balance || 0) > 0).map(c => ({
+          name: `CC ${c.name}`,
+          bal: Number(c.balance || 0),
+          min: Number(c.minPayment || 0),
+          prio: c.isPriority ? 0 : 1
+        })),
+        ...(state.debts || []).filter(d => Number(d.remaining || 0) > 0).map(d => ({
+          name: `Utang ${d.person}`,
+          bal: Number(d.remaining || 0),
+          min: 0,
+          prio: 1
+        }))
+      ];
+
+      if (items.length === 0) {
+        box.innerHTML = `<div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 font-bold">🎉 Selamat! Anda 100% Bebas Kartu Kredit &amp; Utang Personal!</div>`;
+        return;
+      }
+
+      // Sort: Priority CC first, then smallest balance (Snowball)
+      items.sort((a, b) => (a.prio - b.prio) || (a.bal - b.bal));
+
+      const ccBudgetItem = (state.budgetItems || []).find(b => (b.name || '').toLowerCase().includes('kartu kredit'));
+      const baseBudget = Number(ccBudgetItem?.limit || 2221000);
+      const totalMinRequired = items.reduce((s, x) => s + x.min, 0);
+      const monthlyPool = Math.max(totalMinRequired, baseBudget) + extra;
+
+      const now = new Date();
+      const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+      const formatMonthOffset = (m) => {
+        const d = new Date(now.getFullYear(), now.getMonth() + m, 1);
+        return `${monthNames[d.getMonth()]} ${d.getFullYear()}`;
+      };
+
+      const simItems = items.map(x => ({ ...x, paidMonth: null }));
+      let month = 0;
+      while (simItems.some(x => x.bal > 0) && month < 120) {
+        month++;
+        let pool = monthlyPool;
+        // First pay minimum on all active items
+        simItems.forEach(x => {
+          if (x.bal > 0 && x.min > 0) {
+            const pay = Math.min(x.bal, x.min, pool);
+            x.bal -= pay;
+            pool -= pay;
+            if (x.bal <= 0 && !x.paidMonth) x.paidMonth = month;
+          }
+        });
+        // Apply remaining pool in snowball order
+        for (const x of simItems) {
+          if (pool <= 0) break;
+          if (x.bal > 0) {
+            const pay = Math.min(x.bal, pool);
+            x.bal -= pay;
+            pool -= pay;
+            if (x.bal <= 0 && !x.paidMonth) x.paidMonth = month;
+          }
+        }
+      }
+
+      const totalDebtNow = items.reduce((s, x) => s + x.bal, 0);
+      const finishMonth = Math.max(...simItems.map(x => x.paidMonth || 120));
+
+      box.innerHTML = `
+        <div class="p-3 rounded-xl bg-lime-50/70 border border-lime-200 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span>Total Utang Aktif: <strong>${formatRp(totalDebtNow)}</strong></span>
+            <span class="text-[#5c7442] ml-2">(Anggaran bayar: ${formatRp(monthlyPool)}/bln)</span>
+          </div>
+          <div class="text-sm font-extrabold text-emerald-700">🎯 Bebas Utang: ${formatMonthOffset(finishMonth)} (${finishMonth} bln lagi)</div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+          ${simItems.map((x, idx) => `
+            <div class="px-3 py-2 rounded-xl bg-lime-50/30 border border-lime-200/80 flex items-center justify-between gap-2">
+              <div class="truncate">
+                <span class="text-[10px] font-bold text-[#5c7442]">#${idx + 1}</span>
+                <span class="font-semibold text-[#1f2e12]">${escapeHtml(x.name)}</span>
+              </div>
+              <span class="text-[11px] font-bold text-emerald-700 whitespace-nowrap">Lunas ${formatMonthOffset(x.paidMonth || finishMonth)}</span>
+            </div>
+          `).join('')}
         </div>
       `;
     }
@@ -1986,9 +2195,14 @@
             </div>
           </div>
 
-          <div class="flex flex-wrap gap-2 pt-2 border-t border-lime-200/70">
+          <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-lime-200/70">
             <button type="button" onclick="exportJson()" class="px-3.5 py-2 rounded-xl bg-[#3f6212] hover:bg-[#4d7c0f] text-white text-xs font-semibold">Ekspor Backup (JSON)</button>
-            <button type="button" onclick="exportCsv()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">Ekspor Laporan (CSV)</button>
+            <select id="exportCsvMonthSelect" class="border border-lime-300 rounded-xl px-2.5 py-2 text-xs font-semibold text-[#293d18] bg-lime-50/40">
+              <option value="all">Semua Bulan</option>
+              ${getAvailableMonths().map(m => `<option value="${m}">${m}</option>`).join('')}
+            </select>
+            <button type="button" onclick="exportPersonalCsv(document.getElementById('exportCsvMonthSelect').value)" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">📥 Ekspor Pribadi (Excel/CSV)</button>
+            <button type="button" onclick="printPnbpReport()" class="px-3.5 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-semibold">📥 Ekspor PNBP (CSV)</button>
             <button type="button" onclick="document.getElementById('importJsonInput').click()" class="px-3.5 py-2 rounded-xl border border-lime-200 hover:bg-lime-50/40 text-[#365314] text-xs font-semibold">Impor JSON</button>
             <button type="button" onclick="openResetConfirmModal()" class="px-3.5 py-2 rounded-xl border border-rose-200 text-rose-600 hover:bg-rose-50 text-xs font-semibold ml-auto">Reset Data Awal</button>
           </div>
@@ -3401,6 +3615,213 @@
       a.click();
       URL.revokeObjectURL(url);
       showToast('File backup JSON diunduh!');
+    }
+
+    function exportPersonalCsv(monthFilter = 'all') {
+      const headers = ['Tanggal', 'Jenis', 'Kategori', 'Wadah/Akun', 'Nominal', 'Catatan'];
+      const lines = [headers.join(',')];
+      const rows = (state.transactions || [])
+        .filter(t => monthFilter === 'all' || (t.date || '').startsWith(monthFilter))
+        .sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+      rows.forEach(t => {
+        const jenis = t.type === 'income' ? 'Income' : t.type === 'transfer' ? 'Pindah Saldo' : 'Pengeluaran';
+        const wadah = t.type === 'transfer' ? `${getAccountLabel(t.fromAccount)} -> ${getAccountLabel(t.toAccount)}` : getAccountLabel(t.account);
+        lines.push([t.date, jenis, `"${(t.category || '').replace(/"/g, '""')}"`, `"${wadah.replace(/"/g, '""')}"`, Number(t.amount || 0), `"${(t.note || '').replace(/"/g, '""')}"`].join(','));
+      });
+      const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `laporan-pribadi-${monthFilter}-${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast(`Laporan Pribadi (${rows.length} transaksi) berhasil diunduh!`);
+    }
+
+    function openTahanJajanModal() {
+      const gami = ensureGamificationState();
+      const reward = ensureSelfRewardState();
+      openModal(`
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <h3 class="text-base font-bold text-[#1f2e12]">🛡️ Tahan Jajan (Uang Terselamatkan)</h3>
+            <p class="text-[11px] text-[#5c7442]">Catat pengeluaran impulsif yang berhasil Anda batalkan! Total terselamatkan: <strong class="text-emerald-700">${formatRp(gami.savedJajan.totalSaved)}</strong></p>
+          </div>
+          <button type="button" onclick="closeModal()" class="text-[#7a9160] hover:text-[#4b6333] text-sm font-bold">✕</button>
+        </div>
+        <form id="tahanJajanForm" class="space-y-3 text-xs">
+          <div>
+            <label class="block font-semibold text-[#365314] mb-1">Apa yang Batal Dibeli?</label>
+            <input id="tjNote" type="text" placeholder="Contoh: Kopi kekinian / Checkout keranjang / Camilan" required class="w-full border border-lime-300 rounded-xl px-3 py-2" />
+          </div>
+          <div>
+            <label class="block font-semibold text-[#365314] mb-1">Nominal yang Berhasil Diselamatkan (Rp)</label>
+            <input id="tjAmt" type="number" min="1000" required placeholder="35000" class="w-full border border-lime-300 rounded-xl px-3 py-2" />
+          </div>
+          <label class="flex items-center gap-2 cursor-pointer select-none text-[11px] text-[#365314] p-2.5 rounded-xl bg-pink-50/70 border border-pink-200">
+            <input id="tjAddReward" type="checkbox" checked class="rounded border-pink-300 text-pink-600" />
+            <span>Masukkan 20% ke <strong>Dompet Self-Reward</strong> sebagai apresiasi</span>
+          </label>
+          ${gami.savedJajan.logs.length > 0 ? `
+            <div class="space-y-1 max-h-28 overflow-y-auto pt-1 border-t border-lime-200">
+              <div class="text-[11px] font-semibold text-[#5c7442]">Riwayat Terakhir:</div>
+              ${gami.savedJajan.logs.slice(0, 4).map(l => `
+                <div class="flex justify-between text-[11px] text-[#365314]">
+                  <span>• ${escapeHtml(l.note)} (${escapeHtml(l.date)})</span>
+                  <strong class="text-emerald-700">+${formatRp(l.amount)}</strong>
+                </div>
+              `).join('')}
+            </div>
+          ` : ''}
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-lime-200 text-[#4b6333] font-semibold">Batal</button>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold">🛡️ Catat Terselamatkan</button>
+          </div>
+        </form>
+      `);
+
+      document.getElementById('tahanJajanForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const note = document.getElementById('tjNote').value.trim();
+        const amt = Math.max(1, Number(document.getElementById('tjAmt').value || 0));
+        const addReward = document.getElementById('tjAddReward').checked;
+        const today = new Date().toISOString().slice(0, 10);
+
+        gami.savedJajan.totalSaved = Number(gami.savedJajan.totalSaved || 0) + amt;
+        gami.savedJajan.logs.unshift({ id: 'tj_' + Date.now(), date: today, amount: amt, note });
+
+        let extraMsg = '';
+        if (addReward) {
+          const rw = Math.round(amt * 0.2);
+          reward.balance = Number(reward.balance || 0) + rw;
+          reward.logs.unshift({ id: 'rw_' + Date.now(), date: today, type: 'claim', amount: rw, note: `20% Tahan Jajan: ${note}` });
+          extraMsg = ` (+${formatRp(rw)} ke Self-Reward!)`;
+        }
+
+        saveState();
+        closeModal();
+        render();
+        showToast(`🛡️ Hebat! ${formatRp(amt)} terselamatkan${extraMsg}`);
+      });
+    }
+
+    function openPaydayChecklistModal() {
+      const gami = ensureGamificationState();
+      const items = gami.paydayItems;
+
+      const renderListHtml = () => items.map((it, idx) => `
+        <div class="p-2.5 rounded-xl border border-lime-200 bg-lime-50/40 flex flex-wrap items-center gap-2 text-xs">
+          <input type="checkbox" data-pd-idx="${idx}" class="pd-check rounded border-lime-400 text-[#3f6212]" ${it.checked ? 'checked' : ''} />
+          <div class="flex-1 min-w-[130px]">
+            <div class="font-bold text-[#1f2e12]">${escapeHtml(it.name)}</div>
+            <div class="text-[10px] text-[#5c7442]">${it.type === 'income' ? 'Income (+)' : 'Pengeluaran (-)'} • ${escapeHtml(it.category)}</div>
+          </div>
+          <input type="number" min="0" data-pd-amt="${idx}" value="${Number(it.amount || 0)}" class="pd-amt w-28 border border-lime-300 rounded-lg px-2 py-1 text-right font-semibold bg-white" />
+          <select data-pd-acc="${idx}" class="pd-acc border border-lime-300 rounded-lg px-2 py-1 bg-white text-[11px]">
+            <option value="rekeningUtama" ${it.account === 'rekeningUtama' ? 'selected' : ''}>Rek. Utama</option>
+            <option value="dompetTunai" ${it.account === 'dompetTunai' ? 'selected' : ''}>Dompet Tunai</option>
+            <option value="rekeningTabungan" ${it.account === 'rekeningTabungan' ? 'selected' : ''}>Rek. Tabungan</option>
+          </select>
+          <button type="button" onclick="removePaydayItem(${idx})" class="text-rose-500 hover:text-rose-700 font-bold px-1" title="Hapus item">✕</button>
+        </div>
+      `).join('');
+
+      openModal(`
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <h3 class="text-base font-bold text-[#1f2e12]">⚡ Checklist Awal Bulan / Payday (1-Klik)</h3>
+            <p class="text-[11px] text-[#5c7442]">Centang pos gaji &amp; pengeluaran rutin bulan ini, lalu catat sekaligus.</p>
+          </div>
+          <button type="button" onclick="closeModal()" class="text-[#7a9160] hover:text-[#4b6333] text-sm font-bold">✕</button>
+        </div>
+        <div id="paydayListBox" class="space-y-2 max-h-64 overflow-y-auto pr-1">${renderListHtml()}</div>
+        <form id="addPaydayItemForm" class="mt-3 pt-3 border-t border-lime-200 grid grid-cols-1 sm:grid-cols-4 gap-2 text-xs">
+          <input id="newPdName" type="text" placeholder="Nama pos baru..." required class="border border-lime-300 rounded-lg px-2.5 py-1.5" />
+          <select id="newPdType" class="border border-lime-300 rounded-lg px-2 py-1.5">
+            <option value="expense">Pengeluaran (-)</option>
+            <option value="income">Income (+)</option>
+          </select>
+          <input id="newPdAmt" type="number" min="1000" placeholder="Nominal (Rp)" required class="border border-lime-300 rounded-lg px-2.5 py-1.5" />
+          <button type="submit" class="px-3 py-1.5 rounded-lg bg-lime-100 hover:bg-lime-200 text-[#365314] font-semibold">+ Tambah Pos</button>
+        </form>
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-3 mt-3 border-t border-lime-200 text-xs">
+          <div class="text-[#5c7442]">Tanggal Catat: <input id="pdDateInput" type="date" value="${new Date().toISOString().slice(0, 10)}" class="border border-lime-300 rounded-lg px-2 py-1 text-[#1f2e12]" /></div>
+          <div class="flex gap-2">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-lime-200 text-[#4b6333] font-semibold">Batal</button>
+            <button type="button" id="btnProcessPayday" class="px-4 py-2 rounded-xl bg-[#3f6212] hover:bg-[#4d7c0f] text-white font-semibold">⚡ Proses Tercentang</button>
+          </div>
+        </div>
+      `);
+
+      document.getElementById('addPaydayItemForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('newPdName').value.trim();
+        const type = document.getElementById('newPdType').value;
+        const amount = Number(document.getElementById('newPdAmt').value || 0);
+        if (!name || amount <= 0) return;
+        items.push({
+          id: 'pd_' + Date.now(),
+          name,
+          type,
+          amount,
+          account: 'rekeningUtama',
+          category: type === 'income' ? 'Gaji / Tunjangan' : name,
+          checked: true
+        });
+        saveState();
+        openPaydayChecklistModal();
+      });
+
+      document.getElementById('btnProcessPayday').addEventListener('click', () => {
+        const dateVal = document.getElementById('pdDateInput').value || new Date().toISOString().slice(0, 10);
+        const checks = document.querySelectorAll('.pd-check');
+        const amts = document.querySelectorAll('.pd-amt');
+        const accs = document.querySelectorAll('.pd-acc');
+        let count = 0;
+
+        checks.forEach((chk, i) => {
+          const idx = Number(chk.dataset.pdIdx);
+          const item = items[idx];
+          if (!item) return;
+          item.checked = chk.checked;
+          item.amount = Number(amts[i]?.value || item.amount || 0);
+          item.account = accs[i]?.value || item.account || 'rekeningUtama';
+
+          if (item.checked && item.amount > 0) {
+            if (item.type === 'income') {
+              state.accounts[item.account] = Number(state.accounts[item.account] || 0) + item.amount;
+            } else {
+              state.accounts[item.account] = Number(state.accounts[item.account] || 0) - item.amount;
+            }
+            state.transactions.push({
+              id: 'tx_' + Date.now() + '_' + idx,
+              date: dateVal,
+              type: item.type,
+              account: item.account,
+              category: item.category,
+              amount: item.amount,
+              note: `Payday Checklist: ${item.name}`
+            });
+            count++;
+          }
+        });
+
+        if (count === 0) {
+          showToast('Centang minimal 1 pos untuk diproses.', 'warning');
+          return;
+        }
+        saveState();
+        closeModal();
+        render();
+        showToast(`⚡ ${count} pos Payday berhasil dicatat sekaligus!`);
+      });
+    }
+
+    function removePaydayItem(idx) {
+      const gami = ensureGamificationState();
+      gami.paydayItems.splice(idx, 1);
+      saveState();
+      openPaydayChecklistModal();
     }
 
     function exportCsv() {
