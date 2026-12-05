@@ -473,6 +473,52 @@
       overlay.classList.remove('flex');
     }
 
+    function openConfirmModal(title, message, confirmLabel, onConfirm) {
+      openModal(`
+        <div class="space-y-4 text-xs">
+          <div class="flex items-center justify-between">
+            <h3 class="text-base font-bold text-[#1f2e12]">${escapeHtml(title)}</h3>
+            <button type="button" id="cfCloseX" class="text-[#7a9160] hover:text-[#4b6333] text-sm font-bold">✕</button>
+          </div>
+          <p class="text-[#4b6333] leading-relaxed">${escapeHtml(message)}</p>
+          <div class="flex justify-end gap-2 pt-1">
+            <button type="button" id="cfCancel" class="px-4 py-2 rounded-xl border border-lime-200 text-[#4b6333] font-semibold">Batal</button>
+            <button type="button" id="cfOk" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-semibold">${escapeHtml(confirmLabel || 'Ya, Lanjutkan')}</button>
+          </div>
+        </div>
+      `);
+      document.getElementById('cfCloseX').addEventListener('click', closeModal);
+      document.getElementById('cfCancel').addEventListener('click', closeModal);
+      document.getElementById('cfOk').addEventListener('click', () => {
+        closeModal();
+        if (typeof onConfirm === 'function') onConfirm();
+      });
+    }
+
+    function sanitizeId(id, prefix = 'id') {
+      const cleaned = String(id || '').replace(/[^a-zA-Z0-9_-]/g, '');
+      return cleaned || (prefix + '_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6));
+    }
+
+    function normalizeState(parsed) {
+      const def = getDefaultState();
+      if (!parsed || typeof parsed !== 'object') return def;
+      return {
+        ...def,
+        ...parsed,
+        settings: { ...def.settings, ...(parsed.settings && typeof parsed.settings === 'object' ? parsed.settings : {}) },
+        accounts: { ...def.accounts, ...(parsed.accounts && typeof parsed.accounts === 'object' ? parsed.accounts : {}) },
+        creditCards: Array.isArray(parsed.creditCards) && parsed.creditCards.length ? parsed.creditCards.map((c, i) => ({ ...c, id: sanitizeId(c.id, 'cc' + (i + 1)) })) : def.creditCards,
+        installments: Array.isArray(parsed.installments) ? parsed.installments.map((inst, i) => ({ ...inst, id: sanitizeId(inst.id, 'inst' + (i + 1)) })) : def.installments,
+        debts: Array.isArray(parsed.debts) ? parsed.debts.map((d, i) => ({ ...d, id: sanitizeId(d.id, 'debt' + (i + 1)) })) : def.debts,
+        receivables: Array.isArray(parsed.receivables) ? parsed.receivables.map((r, i) => ({ ...r, id: sanitizeId(r.id, 'rec' + (i + 1)) })) : (def.receivables || []),
+        budgetItems: Array.isArray(parsed.budgetItems) && parsed.budgetItems.length ? parsed.budgetItems.map((b, i) => ({ ...b, id: sanitizeId(b.id, 'b' + (i + 1)) })) : def.budgetItems,
+        transactions: Array.isArray(parsed.transactions) ? parsed.transactions.map((t, i) => ({ ...t, id: sanitizeId(t.id, 'tx' + (i + 1)) })) : def.transactions,
+        pnbpLogs: Array.isArray(parsed.pnbpLogs) ? parsed.pnbpLogs.map((p, i) => ({ ...p, id: sanitizeId(p.id, 'pnbp' + (i + 1)) })) : def.pnbpLogs,
+        quickTemplates: Array.isArray(parsed.quickTemplates) ? parsed.quickTemplates : def.quickTemplates
+      };
+    }
+
     document.getElementById('modalOverlay').addEventListener('click', (e) => {
       if (e.target.id === 'modalOverlay') closeModal();
     });
@@ -706,11 +752,12 @@
       const estRewardAmt = Math.round((weekSaved * rewardPct) / 100);
       const estSaveAmt = Math.max(0, weekSaved - estRewardAmt);
       const acc = state.accounts;
-      const weekPct = state.settings.weeklyLivingCap > 0
-        ? Math.min(100, Math.round((sum.weekLivingSpent / state.settings.weeklyLivingCap) * 100))
+      const weekPctRaw = state.settings.weeklyLivingCap > 0
+        ? Math.round((sum.weekLivingSpent / state.settings.weeklyLivingCap) * 100)
         : 0;
-      const weekColor = weekPct >= 90 ? 'bg-rose-500' : weekPct >= 70 ? 'bg-amber-500' : 'bg-emerald-500';
-      const weekBadge = weekPct >= 90 ? 'text-rose-700 bg-rose-50 border-rose-200' : weekPct >= 70 ? 'text-amber-700 bg-amber-50 border-amber-200' : 'text-emerald-700 bg-emerald-50 border-emerald-200';
+      const weekPct = Math.min(100, Math.max(0, weekPctRaw));
+      const weekColor = weekPctRaw > 90 ? 'bg-rose-500' : weekPctRaw >= 70 ? 'bg-amber-500' : 'bg-emerald-500';
+      const weekBadge = weekPctRaw > 90 ? 'text-rose-700 bg-rose-50 border-rose-200' : weekPctRaw >= 70 ? 'text-amber-700 bg-amber-50 border-amber-200' : 'text-emerald-700 bg-emerald-50 border-emerald-200';
       const priorityCard = state.creditCards.find(c => c.isPriority) || state.creditCards[0];
       const needCashDeposit = acc.dompetTunai >= state.settings.walletAlertThreshold;
 
@@ -878,7 +925,7 @@
                 <p class="text-xs text-[#5c7442]">Jatah makan, bensin, &amp; harian minggu ini dari target ${formatRp(state.settings.monthlyLivingCap || (state.settings.weeklyLivingCap * 4))}/bln</p>
               </div>
               <span class="text-xs font-semibold px-2.5 py-1 rounded-full border ${weekBadge}">
-                ${weekPct}% Terpakai (${weekPct >= 90 ? 'Merah: Rem!' : weekPct >= 70 ? 'Kuning: Waspada' : 'Hijau: Aman'})
+                ${weekPctRaw}% Terpakai (${weekPctRaw > 90 ? 'Merah: Rem!' : weekPctRaw >= 70 ? 'Kuning: Waspada' : 'Hijau: Aman'})
               </span>
             </div>
             <div class="w-full h-3 bg-lime-50 rounded-full overflow-hidden">
@@ -1486,8 +1533,8 @@
     function openEditTxModal(id) {
       const tx = state.transactions.find(t => t.id === id);
       if (!tx) return;
-      if (tx.type === 'transfer') {
-        showToast('Transaksi pindah saldo dapat dihapus lalu dibuat ulang.', 'warning');
+      if (tx.type === 'transfer' || tx.refType) {
+        showToast('Transaksi sistem/pindah saldo dapat dihapus lalu dicatat ulang agar saldo tetap sinkron.', 'warning');
         return;
       }
       openModal(`
@@ -1673,9 +1720,9 @@
       const headers = ['Tanggal', 'Keterangan', 'Kode Billing / NTPN', 'Status', 'Nominal'];
       const lines = [headers.join(',')];
       rows.forEach(p => {
-        lines.push([p.date, `"${(p.note || '').replace(/"/g, '""')}"`, `"${(p.billingCode || '').replace(/"/g, '""')}"`, p.status === 'settled' ? 'Sudah Disetor' : 'Titipan', p.amount].join(','));
+        lines.push([csvCell(p.date), csvCell(p.note || ''), csvCell(p.billingCode || ''), csvCell(p.status === 'settled' ? 'Sudah Disetor' : 'Titipan'), Number(p.amount || 0)].join(','));
       });
-      const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
@@ -2074,14 +2121,15 @@
           <div class="space-y-3">
             ${flexibleItems.map(item => {
               const spent = monthTx.filter(t => t.category === item.name).reduce((s, t) => s + Number(t.amount), 0);
-              const pct = item.limit > 0 ? Math.min(100, Math.round((spent / item.limit) * 100)) : 0;
-              const barColor = pct >= 90 ? 'bg-rose-500' : pct >= 70 ? 'bg-amber-500' : 'bg-emerald-500';
+              const rawPct = item.limit > 0 ? Math.round((spent / item.limit) * 100) : 0;
+              const pct = Math.min(100, Math.max(0, rawPct));
+              const barColor = rawPct > 90 ? 'bg-rose-500' : rawPct >= 70 ? 'bg-amber-500' : 'bg-emerald-500';
               return `
                 <div class="p-3 rounded-xl border border-lime-200/70 bg-lime-50/60 space-y-1.5">
                   <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
                     <span class="font-bold text-[#293d18]">${escapeHtml(item.name)}</span>
                     <div class="flex items-center gap-3">
-                      <span class="text-[#4b6333]">${formatRp(spent)} / <strong>${formatRp(item.limit)}</strong> (${pct}%)</span>
+                      <span class="text-[#4b6333]">${formatRp(spent)} / <strong>${formatRp(item.limit)}</strong> (${rawPct}%)</span>
                       <button type="button" onclick="openEditBudgetItemModal('${item.id}')" class="text-rose-600 font-semibold hover:underline">Edit</button>
                     </div>
                   </div>
@@ -2458,20 +2506,27 @@
     }
 
     function deletePnbp(id) {
-      const idx = state.pnbpLogs.findIndex(item => item.id === id);
-      if (idx === -1) return;
-      const p = state.pnbpLogs[idx];
-      state.accounts.dompetTunai -= Number(p.amount);
-      if (p.status === 'settled') {
-        state.accounts.rekeningUtama += Number(p.amount);
-      }
-      state.pnbpLogs.splice(idx, 1);
-      saveState();
-      render();
-      showToast('Catatan PNBP dihapus & saldo dikembalikan.');
+      const p = state.pnbpLogs.find(item => item.id === id);
+      if (!p) return;
+      openConfirmModal('Hapus Catatan PNBP?', `Catatan PNBP ${formatRp(p.amount)} akan dihapus dan saldo dikembalikan.`, 'Ya, Hapus', () => {
+        const idx = state.pnbpLogs.findIndex(item => item.id === id);
+        if (idx === -1) return;
+        const item = state.pnbpLogs[idx];
+        state.accounts.dompetTunai -= Number(item.amount);
+        if (item.status === 'settled') {
+          state.accounts.rekeningUtama += Number(item.amount);
+        }
+        state.pnbpLogs.splice(idx, 1);
+        saveState();
+        render();
+        showToast('Catatan PNBP dihapus & saldo dikembalikan.');
+      });
     }
 
     function deleteTransaction(id) {
+      const target = state.transactions.find(t => t.id === id);
+      if (!target) return;
+      openConfirmModal('Hapus Transaksi?', `Transaksi "${target.category}" (${formatRp(target.amount)}) akan dihapus dan dampak saldonya dikembalikan.`, 'Ya, Hapus', () => {
       const idx = state.transactions.findIndex(t => t.id === id);
       if (idx === -1) return;
       const t = state.transactions[idx];
@@ -2517,7 +2572,8 @@
       state.transactions.splice(idx, 1);
       saveState();
       render();
-      showToast('Transaksi dihapus.');
+      showToast('Transaksi dihapus & saldo dikembalikan.');
+      });
     }
 
     function openTransferModal(defaultFrom, defaultTo) {
@@ -2825,17 +2881,17 @@
           <div class="grid grid-cols-2 gap-3">
             <div>
               <label class="block font-semibold text-[#365314] mb-1">Limit (Rp)</label>
-              <input id="ccLimit" type="number" value="${cc.limit}" required class="w-full border border-lime-300 rounded-xl px-3 py-2" />
+              <input id="ccLimit" type="number" min="0" value="${cc.limit}" required class="w-full border border-lime-300 rounded-xl px-3 py-2" />
             </div>
             <div>
               <label class="block font-semibold text-[#365314] mb-1">Tagihan Berjalan (Rp)</label>
-              <input id="ccBal" type="number" value="${cc.balance}" required class="w-full border border-lime-300 rounded-xl px-3 py-2" />
+              <input id="ccBal" type="number" min="0" value="${cc.balance}" required class="w-full border border-lime-300 rounded-xl px-3 py-2" />
             </div>
           </div>
           <div class="grid grid-cols-2 gap-3">
             <div>
               <label class="block font-semibold text-[#365314] mb-1">Min. Payment (Rp)</label>
-              <input id="ccMin" type="number" value="${cc.minPayment}" required class="w-full border border-lime-300 rounded-xl px-3 py-2" />
+              <input id="ccMin" type="number" min="0" value="${cc.minPayment}" required class="w-full border border-lime-300 rounded-xl px-3 py-2" />
             </div>
             <div>
               <label class="block font-semibold text-[#365314] mb-1">Tgl Jatuh Tempo</label>
@@ -2969,11 +3025,14 @@
     }
 
     function deleteInstallment(id) {
-      state.installments = state.installments.filter(i => i.id !== id);
-      saveState();
-      closeModal();
-      render();
-      showToast('Cicilan dihapus.');
+      const inst = state.installments.find(i => i.id === id);
+      if (!inst) return;
+      openConfirmModal(`Hapus ${inst.name}?`, 'Daftar cicilan ini akan dihapus. Riwayat transaksi sebelumnya tetap tersimpan.', 'Ya, Hapus', () => {
+        state.installments = state.installments.filter(i => i.id !== id);
+        saveState();
+        render();
+        showToast('Cicilan dihapus.');
+      });
     }
 
     function openEditInstallmentModal(id) {
@@ -3048,11 +3107,14 @@
     }
 
     function deleteDebt(id) {
-      state.debts = state.debts.filter(d => d.id !== id);
-      saveState();
-      closeModal();
-      render();
-      showToast('Catatan utang dihapus.');
+      const debt = state.debts.find(d => d.id === id);
+      if (!debt) return;
+      openConfirmModal(`Hapus Utang ${debt.person}?`, 'Catatan utang ini akan dihapus dari daftar.', 'Ya, Hapus', () => {
+        state.debts = state.debts.filter(d => d.id !== id);
+        saveState();
+        render();
+        showToast('Catatan utang dihapus.');
+      });
     }
 
     function openEditDebtModal(id) {
@@ -3191,11 +3253,14 @@
     }
 
     function deleteReceivable(id) {
-      state.receivables = (state.receivables || []).filter(r => r.id !== id);
-      saveState();
-      closeModal();
-      render();
-      showToast('Catatan piutang dihapus.');
+      const rec = (state.receivables || []).find(r => r.id === id);
+      if (!rec) return;
+      openConfirmModal(`Hapus Piutang ${rec.person}?`, 'Catatan piutang ini akan dihapus dari daftar.', 'Ya, Hapus', () => {
+        state.receivables = (state.receivables || []).filter(r => r.id !== id);
+        saveState();
+        render();
+        showToast('Catatan piutang dihapus.');
+      });
     }
 
     function openAddReceivableModal() {
@@ -3870,12 +3935,12 @@
       const lines = [headers.join(',')];
       state.transactions.forEach(t => {
         const wadah = t.type === 'transfer' ? `${t.fromAccount}->${t.toAccount}` : t.account;
-        lines.push([t.date, t.type, `"${(t.category || '').replace(/"/g, '""')}"`, wadah, t.amount, `"${(t.note || '').replace(/"/g, '""')}"`].join(','));
+        lines.push([csvCell(t.date), csvCell(t.type), csvCell(t.category || ''), csvCell(wadah), Number(t.amount || 0), csvCell(t.note || '')].join(','));
       });
       state.pnbpLogs.forEach(p => {
-        lines.push([p.date, 'PNBP-' + p.status, '"Setoran PNBP"', 'dompetTunai<->rekeningUtama', p.amount, `"${(p.note || '').replace(/"/g, '""')}"`].join(','));
+        lines.push([csvCell(p.date), csvCell('PNBP-' + p.status), csvCell('Setoran PNBP'), csvCell('dompetTunai<->rekeningUtama'), Number(p.amount || 0), csvCell(p.note || '')].join(','));
       });
-      const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
@@ -3893,14 +3958,7 @@
         try {
           const parsed = JSON.parse(reader.result);
           if (!parsed.accounts || !parsed.transactions) throw new Error('Format tidak cocok');
-          const def = getDefaultState();
-          state = {
-            ...def,
-            ...parsed,
-            settings: { ...def.settings, ...(parsed.settings || {}) },
-            accounts: { ...def.accounts, ...(parsed.accounts || {}) },
-            quickTemplates: Array.isArray(parsed.quickTemplates) ? parsed.quickTemplates : def.quickTemplates
-          };
+          state = normalizeState(parsed);
           saveState();
           render();
           showToast('Data JSON berhasil diimpor!');
@@ -4313,13 +4371,7 @@
                 isApplyingCloud = true;
                 try {
                   const parsed = JSON.parse(cloudData.payload);
-                  const def = getDefaultState();
-                  state = {
-                    ...def,
-                    ...parsed,
-                    settings: { ...def.settings, ...(parsed.settings || {}) },
-                    accounts: { ...def.accounts, ...(parsed.accounts || {}) }
-                  };
+                  state = normalizeState(parsed);
                   saveLocalOnly();
                   render();
                 } finally {
