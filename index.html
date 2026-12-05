@@ -191,8 +191,6 @@
     <div id="modalContent" class="bg-white rounded-2xl shadow-xl w-full max-w-lg max-h-[90vh] overflow-y-auto custom-scroll p-5 sm:p-6"></div>
   </div>
 
-  <!-- Hidden File Input for JSON Import -->
-  <input type="file" id="importJsonInput" accept="application/json" class="hidden" />
 
   <script>
     const STORAGE_KEY = 'kaspribadi_cashflow_v1';
@@ -2261,7 +2259,6 @@
             </select>
             <button type="button" onclick="exportPersonalCsv(document.getElementById('exportCsvMonthSelect').value)" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">📥 Ekspor Pribadi (Excel/CSV)</button>
             <button type="button" onclick="printPnbpReport()" class="px-3.5 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-semibold">📥 Ekspor PNBP (CSV)</button>
-            <button type="button" onclick="document.getElementById('importJsonInput').click()" class="px-3.5 py-2 rounded-xl border border-lime-200 hover:bg-lime-50/40 text-[#365314] text-xs font-semibold">Impor JSON</button>
             <button type="button" onclick="openResetConfirmModal()" class="px-3.5 py-2 rounded-xl border border-rose-200 text-rose-600 hover:bg-rose-50 text-xs font-semibold ml-auto">Reset Data Awal</button>
           </div>
         </div>
@@ -3949,26 +3946,6 @@
       URL.revokeObjectURL(url);
       showToast('Laporan CSV diunduh!');
     }
-
-    document.getElementById('importJsonInput').addEventListener('change', (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        try {
-          const parsed = JSON.parse(reader.result);
-          if (!parsed.accounts || !parsed.transactions) throw new Error('Format tidak cocok');
-          state = normalizeState(parsed);
-          saveState();
-          render();
-          showToast('Data JSON berhasil diimpor!');
-        } catch (err) {
-          showToast('Gagal mengimpor JSON: format file tidak valid.', 'error');
-        }
-      };
-      reader.readAsText(file);
-      e.target.value = '';
-    });
 
     function openClaimSelfRewardModal() {
       const sum = computeSummary();
