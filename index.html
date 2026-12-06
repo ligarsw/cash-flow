@@ -286,6 +286,8 @@
         ],
         selfReward: {
           balance: 0,
+          savingsBalance: 0,
+          savingsBackfilled: false,
           rewardPct: 20,
           claimedWeeks: [],
           logs: []
@@ -309,12 +311,35 @@
 
     function ensureSelfRewardState() {
       if (!state.selfReward || typeof state.selfReward !== 'object') {
-        state.selfReward = { balance: 0, rewardPct: 20, claimedWeeks: [], logs: [] };
+        state.selfReward = { balance: 0, savingsBalance: 0, savingsBackfilled: true, rewardPct: 20, claimedWeeks: [], logs: [] };
       }
       if (typeof state.selfReward.balance !== 'number') state.selfReward.balance = Number(state.selfReward.balance || 0);
+      if (typeof state.selfReward.savingsBalance !== 'number') state.selfReward.savingsBalance = Number(state.selfReward.savingsBalance || 0);
       if (typeof state.selfReward.rewardPct !== 'number') state.selfReward.rewardPct = Number(state.selfReward.rewardPct || 20);
       if (!Array.isArray(state.selfReward.claimedWeeks)) state.selfReward.claimedWeeks = [];
       if (!Array.isArray(state.selfReward.logs)) state.selfReward.logs = [];
+      if (state.selfReward.savingsBackfilled !== true) {
+        let backfilled = 0;
+        state.selfReward.logs.forEach(l => {
+          if (l && l.type === 'claim') {
+            if (typeof l.savingsAmount === 'number') {
+              backfilled += Math.max(0, l.savingsAmount);
+            } else if (typeof l.note === 'string') {
+              const m = l.note.match(/Klaim\s+\d+%\s+dari\s+hemat\s+Rp\s*([\d.]+)/i);
+              if (m) {
+                const base = Number(m[1].replace(/\./g, '')) || 0;
+                const sAmt = Math.max(0, base - Number(l.amount || 0));
+                l.savingsAmount = sAmt;
+                backfilled += sAmt;
+              }
+            }
+          }
+        });
+        if (state.selfReward.savingsBalance === 0 && backfilled > 0) {
+          state.selfReward.savingsBalance = backfilled;
+        }
+        state.selfReward.savingsBackfilled = true;
+      }
       return state.selfReward;
     }
 
@@ -1013,6 +1038,10 @@
               <div class="px-3 py-2 rounded-xl bg-white border border-emerald-200 text-right">
                 <div class="text-[10px] font-semibold uppercase tracking-wider text-emerald-700">🛡️ Tahan Jajan</div>
                 <div class="text-sm font-extrabold text-[#1f2e12]">${formatRp(gami.savedJajan.totalSaved)}</div>
+              </div>
+              <div class="px-3.5 py-2 rounded-xl bg-white border border-violet-200 text-right">
+                <div class="text-[10px] font-semibold uppercase tracking-wider text-violet-700">🏦 Tabungan (${100 - rewardPct}%)</div>
+                <div class="text-base font-extrabold text-[#1f2e12]">${formatRp(reward.savingsBalance || 0)}</div>
               </div>
               <div class="px-3.5 py-2 rounded-xl bg-white border border-pink-200 text-right">
                 <div class="text-[10px] font-semibold uppercase tracking-wider text-pink-600">Saldo Self-Reward</div>
@@ -4047,19 +4076,23 @@
 
         reward.rewardPct = pct;
         reward.balance = Number(reward.balance || 0) + rAmt;
+        reward.savingsBalance = Number(reward.savingsBalance || 0) + sAmt;
+        reward.savingsBackfilled = true;
         reward.claimedWeeks.push(sum.weekStr);
         reward.logs.unshift({
           id: 'rw_' + Date.now(),
           date: today,
           type: 'claim',
           amount: rAmt,
+          savingsAmount: sAmt,
+          saveAction: action,
           note: `Klaim ${pct}% dari hemat ${formatRp(base)}`
         });
 
         saveState();
         closeModal();
         render();
-        showToast(`🎉 Selamat! ${formatRp(rAmt)} masuk ke Dompet Self-Reward!`);
+        showToast(`🎉 Selamat! ${formatRp(rAmt)} masuk Self-Reward & ${formatRp(sAmt)} tercatat di Tabungan Bonus!`);
       });
     }
 
@@ -4144,6 +4177,16 @@
           <h3 class="text-base font-bold text-[#1f2e12]">🎁 Riwayat Dompet Self-Reward</h3>
           <button type="button" onclick="closeModal()" class="text-[#7a9160] hover:text-[#4b6333] text-sm font-bold">✕</button>
         </div>
+        <div class="grid grid-cols-2 gap-2 mb-3 text-xs">
+          <div class="p-2.5 rounded-xl bg-pink-50 border border-pink-200">
+            <div class="text-[10px] font-semibold uppercase text-pink-600">Saldo Self-Reward</div>
+            <div class="font-extrabold text-[#1f2e12] text-sm">${formatRp(reward.balance)}</div>
+          </div>
+          <div class="p-2.5 rounded-xl bg-violet-50 border border-violet-200">
+            <div class="text-[10px] font-semibold uppercase text-violet-700">🏦 Tabungan Bonus (${100 - (reward.rewardPct || 20)}%)</div>
+            <div class="font-extrabold text-[#1f2e12] text-sm">${formatRp(reward.savingsBalance || 0)}</div>
+          </div>
+        </div>
         <div class="space-y-2 max-h-72 overflow-y-auto text-xs">
           ${reward.logs.length === 0
             ? '<p class="text-center text-[#7a9160] py-4">Belum ada riwayat Self-Reward.</p>'
@@ -4153,7 +4196,10 @@
                   <div class="font-semibold text-[#1f2e12]">${l.type === 'claim' ? '🎁 Klaim Bonus' : '🛍️ Pakai Reward'} • ${escapeHtml(l.note)}</div>
                   <div class="text-[11px] text-[#5c7442]">${escapeHtml(l.date)}</div>
                 </div>
-                <div class="font-bold ${l.type === 'claim' ? 'text-pink-600' : 'text-[#3f6212]'}">${l.type === 'claim' ? '+' : '-'}${formatRp(l.amount)}</div>
+                <div class="text-right">
+                  <div class="font-bold ${l.type === 'claim' ? 'text-pink-600' : 'text-[#3f6212]'}">${l.type === 'claim' ? '+' : '-'}${formatRp(l.amount)}</div>
+                  ${l.savingsAmount > 0 ? `<div class="text-[11px] font-semibold text-violet-700">+${formatRp(l.savingsAmount)} Tabungan</div>` : ''}
+                </div>
               </div>
             `).join('')}
         </div>
