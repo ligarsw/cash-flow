@@ -29,14 +29,45 @@
     }
     @keyframes catFloat {
       0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-4px); }
+      50% { transform: translateY(-2.5px); }
+    }
+    @keyframes catTailWag {
+      0%, 100% { transform: rotate(-6deg); }
+      50% { transform: rotate(9deg); }
+    }
+    @keyframes catBlink {
+      0%, 44%, 48%, 100% { transform: scaleY(1); }
+      46% { transform: scaleY(0.08); }
+    }
+    @keyframes catPencilWrite {
+      0%, 100% { transform: translate(0px, 0px) rotate(0deg); }
+      25% { transform: translate(-1.5px, 1px) rotate(-6deg); }
+      50% { transform: translate(0.5px, -1px) rotate(4deg); }
+      75% { transform: translate(-1px, 0.5px) rotate(-3deg); }
+    }
+    @keyframes catEarTwitch {
+      0%, 86%, 92%, 100% { transform: rotate(0deg); }
+      89% { transform: rotate(8deg); }
+    }
+    @keyframes catHappyBounce {
+      0%, 100% { transform: translateY(0) scale(1); }
+      30% { transform: translateY(-5px) scale(1.08); }
+      60% { transform: translateY(0) scale(0.97); }
+      80% { transform: translateY(-2px) scale(1.03); }
     }
     @keyframes sparklePulse {
       0%, 100% { opacity: 0.45; transform: scale(0.92); }
       50% { opacity: 1; transform: scale(1.08); }
     }
     .cat-float { animation: catFloat 3.2s ease-in-out infinite; }
+    .cat-tail { transform-origin: 48px 54px; animation: catTailWag 2.4s ease-in-out infinite; }
+    .cat-eye { transform-box: fill-box; transform-origin: center; animation: catBlink 4.2s ease-in-out infinite; }
+    .cat-pencil-hand { transform-origin: 43px 45px; animation: catPencilWrite 1.8s ease-in-out infinite; }
+    .cat-ear-r { transform-origin: 42px 20px; animation: catEarTwitch 5.5s ease-in-out infinite; }
     .cat-sparkle { animation: sparklePulse 2.2s ease-in-out infinite; }
+    #meowMascot:hover .cat-float { animation: catHappyBounce 0.65s ease-in-out; }
+    #meowMascot.cat-happy .cat-float { animation: catHappyBounce 0.7s ease-in-out 2; }
+    #meowMascot.cat-busy .cat-pencil-hand { animation-duration: 0.45s; }
   </style>
 </head>
 <body class="min-h-screen flex flex-col lg:flex-row">
@@ -46,24 +77,67 @@
     <div>
       <div class="px-5 py-4 flex items-center justify-between border-b border-white/15">
         <div class="flex items-center gap-2.5">
-          <div class="w-10 h-10 rounded-xl bg-[#abd2fa]/20 border border-[#abd2fa]/35 flex items-center justify-center overflow-hidden">
-            <svg viewBox="0 0 64 64" class="w-8 h-8 cat-float" aria-hidden="true">
-              <path d="M14 26 L18 10 L29 20 Z" fill="#f4f8ff" stroke="#7692ff" stroke-width="2.5" stroke-linejoin="round"/>
-              <path d="M50 26 L46 10 L35 20 Z" fill="#f4f8ff" stroke="#7692ff" stroke-width="2.5" stroke-linejoin="round"/>
-              <path d="M17 23 L20 14 L26 20 Z" fill="#abd2fa"/>
-              <path d="M47 23 L44 14 L38 20 Z" fill="#abd2fa"/>
-              <ellipse cx="32" cy="36" rx="20" ry="17" fill="#f4f8ff" stroke="#7692ff" stroke-width="2.5"/>
-              <circle cx="24" cy="35" r="2.6" fill="#091540"/>
-              <circle cx="40" cy="35" r="2.6" fill="#091540"/>
-              <circle cx="24.8" cy="34" r="0.9" fill="#ffffff"/>
-              <circle cx="40.8" cy="34" r="0.9" fill="#ffffff"/>
-              <ellipse cx="20" cy="39" rx="3" ry="1.8" fill="#7692ff" opacity="0.5"/>
-              <ellipse cx="44" cy="39" rx="3" ry="1.8" fill="#7692ff" opacity="0.5"/>
-              <path d="M30 38 Q32 40 34 38" fill="none" stroke="#1b2cc1" stroke-width="2" stroke-linecap="round"/>
-              <polygon points="32,37 30,35 34,35" fill="#7692ff"/>
-              <path d="M27 40 Q30 43 32 40 Q34 43 37 40" fill="none" stroke="#091540" stroke-width="1.8" stroke-linecap="round"/>
-              <circle cx="47" cy="48" r="7" fill="#abd2fa" stroke="#7692ff" stroke-width="1.8"/>
-              <text x="47" y="51" text-anchor="middle" font-size="8" font-weight="bold" fill="#091540">Rp</text>
+          <div id="meowMascot" onclick="triggerCatReaction('happy')" title="MeowFlow ✨ Klik untuk sapa!" class="w-12 h-12 rounded-xl bg-[#f4f8ff]/95 border-2 border-[#abd2fa] shadow-sm flex items-center justify-center overflow-visible cursor-pointer transition-transform hover:scale-105">
+            <svg viewBox="0 0 64 64" class="w-11 h-11 cat-float" aria-hidden="true">
+              <!-- Ground shadow -->
+              <ellipse cx="32" cy="59" rx="14" ry="2.6" fill="#091540" opacity="0.14"/>
+              <!-- Wagging tail -->
+              <path class="cat-tail" d="M44 52 Q56 50 56 36 Q56 32 53 33 Q51 34 52 38 Q52 46 43 48 Z" fill="#ffffff" stroke="#4a3228" stroke-width="2" stroke-linejoin="round"/>
+              <!-- Legs & Feet -->
+              <path d="M22 50 L22 56 Q22 58 25 58 Q28 58 28 55 L28 51" fill="#ffffff" stroke="#4a3228" stroke-width="2" stroke-linejoin="round"/>
+              <path d="M36 51 L36 55 Q36 58 39 58 Q42 58 42 56 L42 50" fill="#ffffff" stroke="#4a3228" stroke-width="2" stroke-linejoin="round"/>
+              <!-- Body + Green V-neck Vest & White Collar -->
+              <path d="M20 38 Q19 51 22 52 L42 52 Q45 51 44 38 Z" fill="#1f8a5b" stroke="#4a3228" stroke-width="2" stroke-linejoin="round"/>
+              <path d="M21 49.5 L43 49.5" stroke="#146642" stroke-width="2"/>
+              <polygon points="26,37 32,44 38,37" fill="#ffffff" stroke="#4a3228" stroke-width="1.6" stroke-linejoin="round"/>
+              <path d="M26 37 L30 41 L32 39 L34 41 L38 37" fill="none" stroke="#4a3228" stroke-width="1.4" stroke-linejoin="round"/>
+              <!-- Open Cashbook / Ledger (Left side / Right paw) -->
+              <g transform="rotate(-14 14 42)">
+                <rect x="6" y="34" width="15" height="16" rx="2" fill="#6d564b" stroke="#4a3228" stroke-width="1.6"/>
+                <rect x="7.5" y="35" width="6" height="13" rx="1" fill="#ffffff" stroke="#4a3228" stroke-width="1.2"/>
+                <rect x="13.5" y="35" width="6" height="13" rx="1" fill="#f0fdf4" stroke="#4a3228" stroke-width="1.2"/>
+                <line x1="9" y1="38.5" x2="12" y2="38.5" stroke="#8fc9b4" stroke-width="1.1"/>
+                <line x1="9" y1="41.5" x2="12" y2="41.5" stroke="#8fc9b4" stroke-width="1.1"/>
+                <line x1="15" y1="38.5" x2="18" y2="38.5" stroke="#8fc9b4" stroke-width="1.1"/>
+                <line x1="15" y1="41.5" x2="18" y2="41.5" stroke="#8fc9b4" stroke-width="1.1"/>
+                <line x1="15" y1="44.5" x2="18" y2="44.5" stroke="#8fc9b4" stroke-width="1.1"/>
+              </g>
+              <!-- Right Paw holding book -->
+              <ellipse cx="14" cy="46" rx="3.2" ry="2.6" fill="#ffffff" stroke="#4a3228" stroke-width="1.8"/>
+              <!-- Left Paw + Pencil (animated) -->
+              <g class="cat-pencil-hand">
+                <g transform="rotate(28 43 44)">
+                  <rect x="41.5" y="35" width="3.5" height="13" rx="1" fill="#64748b" stroke="#4a3228" stroke-width="1.4"/>
+                  <polygon points="41.5,48 45,48 43.25,52" fill="#f59e0b" stroke="#4a3228" stroke-width="1.2" stroke-linejoin="round"/>
+                  <circle cx="43.25" cy="51.4" r="0.7" fill="#4a3228"/>
+                </g>
+                <ellipse cx="42.5" cy="45" rx="3.8" ry="2.8" fill="#ffffff" stroke="#4a3228" stroke-width="1.8"/>
+              </g>
+              <!-- Head & Fluffy Cheeks -->
+              <path d="M16 20 L18 9 L27 16 Z" fill="#ffffff" stroke="#4a3228" stroke-width="2" stroke-linejoin="round"/>
+              <path d="M18 18 L19.5 11.5 L25 16 Z" fill="#f7a3a3"/>
+              <g class="cat-ear-r">
+                <path d="M48 20 L46 9 L37 16 Z" fill="#ffffff" stroke="#4a3228" stroke-width="2" stroke-linejoin="round"/>
+                <path d="M46 18 L44.5 11.5 L39 16 Z" fill="#f7a3a3"/>
+              </g>
+              <path d="M16 24 Q16 15 28 15 Q30 12 33 14 Q35 12 36 15 Q48 15 48 24 Q51 27 48 30 Q49 34 44 36 Q38 39 32 39 Q26 39 20 36 Q15 34 16 30 Q13 27 16 24 Z" fill="#ffffff" stroke="#4a3228" stroke-width="2" stroke-linejoin="round"/>
+              <!-- Blinking Eyes -->
+              <g class="cat-eye">
+                <circle cx="25" cy="27" r="2.7" fill="#3b251c"/>
+                <circle cx="25.9" cy="26" r="0.95" fill="#ffffff"/>
+              </g>
+              <g class="cat-eye">
+                <circle cx="39" cy="27" r="2.7" fill="#3b251c"/>
+                <circle cx="39.9" cy="26" r="0.95" fill="#ffffff"/>
+              </g>
+              <!-- Rosy Cheeks -->
+              <ellipse cx="20.5" cy="30.5" rx="2.7" ry="1.5" fill="#f7a3a3" opacity="0.85"/>
+              <ellipse cx="43.5" cy="30.5" rx="2.7" ry="1.5" fill="#f7a3a3" opacity="0.85"/>
+              <!-- Cute Nose & Mouth -->
+              <polygon points="32,29.5 30.2,27.6 33.8,27.6" fill="#4a3228"/>
+              <path d="M28.5 31 Q30.2 33 32 30.5 Q33.8 33 35.5 31" fill="none" stroke="#4a3228" stroke-width="1.6" stroke-linecap="round"/>
+              <!-- Sparkle -->
+              <path class="cat-sparkle" d="M55 12 L56 15 L59 16 L56 17 L55 20 L54 17 L51 16 L54 15 Z" fill="#fbbf24"/>
             </svg>
           </div>
           <div>
@@ -465,7 +539,22 @@
         .replace(/"/g, '&quot;');
     }
 
+    let catReactionTimer = null;
+    function triggerCatReaction(type = 'happy') {
+      const el = document.getElementById('meowMascot');
+      if (!el) return;
+      el.classList.remove('cat-happy', 'cat-busy');
+      void el.offsetWidth;
+      const cls = type === 'busy' ? 'cat-busy' : 'cat-happy';
+      el.classList.add(cls);
+      clearTimeout(catReactionTimer);
+      catReactionTimer = setTimeout(() => {
+        el.classList.remove('cat-happy', 'cat-busy');
+      }, 1500);
+    }
+
     function showToast(message, type = 'success') {
+      triggerCatReaction(type === 'success' ? 'happy' : 'busy');
       const container = document.getElementById('toastContainer');
       const colors = type === 'error'
         ? 'bg-rose-600 text-white'
