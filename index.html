@@ -887,51 +887,70 @@
 
       container.innerHTML = `
         <!-- Festive Kitty Banner -->
-        <section class="relative overflow-hidden rounded-2xl border border-[#7692ff]/60 bg-gradient-to-r from-pink-100/90 via-rose-50 to-purple-100/90 p-4 sm:p-5 shadow-sm">
+        <section class="relative overflow-hidden rounded-2xl border border-[#7692ff]/60 bg-gradient-to-r from-[#abd2fa]/35 via-white to-[#7692ff]/20 p-4 sm:p-5 shadow-sm">
           <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
             <div class="flex items-center gap-4">
-              <div class="w-20 h-20 sm:w-24 sm:h-24 flex-shrink-0 rounded-2xl bg-white/85 border border-[#7692ff]/60 shadow-sm flex items-center justify-center p-1.5">
-                <svg viewBox="0 0 120 120" class="w-full h-full cat-float" aria-hidden="true">
-                  <!-- Sparkles -->
-                  <path d="M16 24 L19 16 L22 24 L30 27 L22 30 L19 38 L16 30 L8 27 Z" fill="#f472b6" class="cat-sparkle"/>
-                  <path d="M100 20 L102 14 L104 20 L110 22 L104 24 L102 30 L100 24 L94 22 Z" fill="#fbbf24" class="cat-sparkle"/>
-                  <circle cx="98" cy="46" r="3" fill="#c084fc" class="cat-sparkle"/>
-                  <!-- Cat Ears -->
-                  <path d="M30 48 L34 20 L52 36 Z" fill="#fff5f7" stroke="#db2777" stroke-width="3" stroke-linejoin="round"/>
-                  <path d="M90 48 L86 20 L68 36 Z" fill="#fff5f7" stroke="#db2777" stroke-width="3" stroke-linejoin="round"/>
-                  <path d="M35 44 L37 27 L48 37 Z" fill="#fbcfe8"/>
-                  <path d="M85 44 L83 27 L72 37 Z" fill="#fbcfe8"/>
-                  <!-- Cat Body -->
-                  <path d="M34 84 Q34 106 60 106 Q86 106 86 84 L82 68 L38 68 Z" fill="#fff5f7" stroke="#db2777" stroke-width="3"/>
-                  <!-- Pink Bow -->
-                  <polygon points="60,73 48,66 48,80" fill="#ec4899" stroke="#be185d" stroke-width="1.8" stroke-linejoin="round"/>
-                  <polygon points="60,73 72,66 72,80" fill="#ec4899" stroke="#be185d" stroke-width="1.8" stroke-linejoin="round"/>
-                  <circle cx="60" cy="73" r="4" fill="#fbcfe8" stroke="#be185d" stroke-width="1.8"/>
-                  <!-- Cat Head -->
-                  <ellipse cx="60" cy="54" rx="31" ry="25" fill="#fff5f7" stroke="#db2777" stroke-width="3"/>
-                  <!-- Eyes -->
-                  <circle cx="47" cy="52" r="4.2" fill="#1b2cc1"/>
-                  <circle cx="73" cy="52" r="4.2" fill="#1b2cc1"/>
-                  <circle cx="48.5" cy="50.3" r="1.5" fill="#ffffff"/>
-                  <circle cx="74.5" cy="50.3" r="1.5" fill="#ffffff"/>
-                  <!-- Blush -->
-                  <ellipse cx="38" cy="59" rx="5.5" ry="3" fill="#f9a8d4" opacity="0.85"/>
-                  <ellipse cx="82" cy="59" rx="5.5" ry="3" fill="#f9a8d4" opacity="0.85"/>
-                  <!-- Nose & Mouth -->
-                  <polygon points="60,57 57,54 63,54" fill="#fb7185"/>
-                  <path d="M52 60 Q56 64 60 60 Q64 64 68 60" fill="none" stroke="#1b2cc1" stroke-width="2.2" stroke-linecap="round"/>
-                  <!-- Whiskers -->
-                  <line x1="23" y1="53" x2="34" y2="55" stroke="#f472b6" stroke-width="2" stroke-linecap="round"/>
-                  <line x1="22" y1="60" x2="34" y2="59" stroke="#f472b6" stroke-width="2" stroke-linecap="round"/>
-                  <line x1="97" y1="53" x2="86" y2="55" stroke="#f472b6" stroke-width="2" stroke-linecap="round"/>
-                  <line x1="98" y1="60" x2="86" y2="59" stroke="#f472b6" stroke-width="2" stroke-linecap="round"/>
-                  <!-- Gold Coin in Paws -->
-                  <circle cx="88" cy="90" r="13" fill="#fbbf24" stroke="#b45309" stroke-width="2.5"/>
-                  <circle cx="88" cy="90" r="9" fill="none" stroke="#fef3c7" stroke-width="1.5"/>
-                  <text x="88" y="94" text-anchor="middle" font-size="10" font-weight="bold" fill="#78350f">Rp</text>
-                  <!-- Paws -->
-                  <ellipse cx="45" cy="88" rx="6" ry="5" fill="#fff5f7" stroke="#db2777" stroke-width="2.2"/>
-                  <ellipse cx="75" cy="91" rx="6" ry="5" fill="#fff5f7" stroke="#db2777" stroke-width="2.2"/>
+              <div onclick="triggerCatReaction('happy')" title="Klik untuk sapa!" class="w-20 h-20 sm:w-24 sm:h-24 flex-shrink-0 rounded-2xl bg-white/95 border border-[#7692ff]/60 shadow-sm flex items-center justify-center p-1.5 cursor-pointer transition-transform hover:scale-105">
+                <svg viewBox="0 0 64 64" class="w-full h-full cat-float" aria-hidden="true">
+                  <!-- Ground shadow -->
+                  <ellipse cx="32" cy="59" rx="14" ry="2.6" fill="#091540" opacity="0.14"/>
+                  <!-- Wagging tail -->
+                  <path class="cat-tail" d="M44 52 Q56 50 56 36 Q56 32 53 33 Q51 34 52 38 Q52 46 43 48 Z" fill="#ffffff" stroke="#4a3228" stroke-width="2" stroke-linejoin="round"/>
+                  <!-- Legs & Feet -->
+                  <path d="M22 50 L22 56 Q22 58 25 58 Q28 58 28 55 L28 51" fill="#ffffff" stroke="#4a3228" stroke-width="2" stroke-linejoin="round"/>
+                  <path d="M36 51 L36 55 Q36 58 39 58 Q42 58 42 56 L42 50" fill="#ffffff" stroke="#4a3228" stroke-width="2" stroke-linejoin="round"/>
+                  <!-- Body + Green V-neck Vest & White Collar -->
+                  <path d="M20 38 Q19 51 22 52 L42 52 Q45 51 44 38 Z" fill="#1f8a5b" stroke="#4a3228" stroke-width="2" stroke-linejoin="round"/>
+                  <path d="M21 49.5 L43 49.5" stroke="#146642" stroke-width="2"/>
+                  <polygon points="26,37 32,44 38,37" fill="#ffffff" stroke="#4a3228" stroke-width="1.6" stroke-linejoin="round"/>
+                  <path d="M26 37 L30 41 L32 39 L34 41 L38 37" fill="none" stroke="#4a3228" stroke-width="1.4" stroke-linejoin="round"/>
+                  <!-- Open Cashbook / Ledger -->
+                  <g transform="rotate(-14 14 42)">
+                    <rect x="6" y="34" width="15" height="16" rx="2" fill="#6d564b" stroke="#4a3228" stroke-width="1.6"/>
+                    <rect x="7.5" y="35" width="6" height="13" rx="1" fill="#ffffff" stroke="#4a3228" stroke-width="1.2"/>
+                    <rect x="13.5" y="35" width="6" height="13" rx="1" fill="#f0fdf4" stroke="#4a3228" stroke-width="1.2"/>
+                    <line x1="9" y1="38.5" x2="12" y2="38.5" stroke="#8fc9b4" stroke-width="1.1"/>
+                    <line x1="9" y1="41.5" x2="12" y2="41.5" stroke="#8fc9b4" stroke-width="1.1"/>
+                    <line x1="15" y1="38.5" x2="18" y2="38.5" stroke="#8fc9b4" stroke-width="1.1"/>
+                    <line x1="15" y1="41.5" x2="18" y2="41.5" stroke="#8fc9b4" stroke-width="1.1"/>
+                    <line x1="15" y1="44.5" x2="18" y2="44.5" stroke="#8fc9b4" stroke-width="1.1"/>
+                  </g>
+                  <!-- Right Paw holding book -->
+                  <ellipse cx="14" cy="46" rx="3.2" ry="2.6" fill="#ffffff" stroke="#4a3228" stroke-width="1.8"/>
+                  <!-- Left Paw + Pencil -->
+                  <g class="cat-pencil-hand">
+                    <g transform="rotate(28 43 44)">
+                      <rect x="41.5" y="35" width="3.5" height="13" rx="1" fill="#64748b" stroke="#4a3228" stroke-width="1.4"/>
+                      <polygon points="41.5,48 45,48 43.25,52" fill="#f59e0b" stroke="#4a3228" stroke-width="1.2" stroke-linejoin="round"/>
+                      <circle cx="43.25" cy="51.4" r="0.7" fill="#4a3228"/>
+                    </g>
+                    <ellipse cx="42.5" cy="45" rx="3.8" ry="2.8" fill="#ffffff" stroke="#4a3228" stroke-width="1.8"/>
+                  </g>
+                  <!-- Head & Fluffy Cheeks -->
+                  <path d="M16 20 L18 9 L27 16 Z" fill="#ffffff" stroke="#4a3228" stroke-width="2" stroke-linejoin="round"/>
+                  <path d="M18 18 L19.5 11.5 L25 16 Z" fill="#f7a3a3"/>
+                  <g class="cat-ear-r">
+                    <path d="M48 20 L46 9 L37 16 Z" fill="#ffffff" stroke="#4a3228" stroke-width="2" stroke-linejoin="round"/>
+                    <path d="M46 18 L44.5 11.5 L39 16 Z" fill="#f7a3a3"/>
+                  </g>
+                  <path d="M16 24 Q16 15 28 15 Q30 12 33 14 Q35 12 36 15 Q48 15 48 24 Q51 27 48 30 Q49 34 44 36 Q38 39 32 39 Q26 39 20 36 Q15 34 16 30 Q13 27 16 24 Z" fill="#ffffff" stroke="#4a3228" stroke-width="2" stroke-linejoin="round"/>
+                  <!-- Blinking Eyes -->
+                  <g class="cat-eye">
+                    <circle cx="25" cy="27" r="2.7" fill="#3b251c"/>
+                    <circle cx="25.9" cy="26" r="0.95" fill="#ffffff"/>
+                  </g>
+                  <g class="cat-eye">
+                    <circle cx="39" cy="27" r="2.7" fill="#3b251c"/>
+                    <circle cx="39.9" cy="26" r="0.95" fill="#ffffff"/>
+                  </g>
+                  <!-- Rosy Cheeks -->
+                  <ellipse cx="20.5" cy="30.5" rx="2.7" ry="1.5" fill="#f7a3a3" opacity="0.85"/>
+                  <ellipse cx="43.5" cy="30.5" rx="2.7" ry="1.5" fill="#f7a3a3" opacity="0.85"/>
+                  <!-- Cute Nose & Mouth -->
+                  <polygon points="32,29.5 30.2,27.6 33.8,27.6" fill="#4a3228"/>
+                  <path d="M28.5 31 Q30.2 33 32 30.5 Q33.8 33 35.5 31" fill="none" stroke="#4a3228" stroke-width="1.6" stroke-linecap="round"/>
+                  <!-- Sparkle -->
+                  <path class="cat-sparkle" d="M55 12 L56 15 L59 16 L56 17 L55 20 L54 17 L51 16 L54 15 Z" fill="#fbbf24"/>
                 </svg>
               </div>
               <div class="space-y-1">
@@ -2196,22 +2215,47 @@
       container.innerHTML = `
         <div class="bg-gradient-to-r from-[#1b2cc1] to-[#15239e] text-white rounded-2xl p-5 shadow-sm flex flex-wrap items-center justify-between gap-4">
           <div class="flex items-center gap-4 max-w-xl">
-            <div class="hidden sm:flex w-16 h-16 flex-shrink-0 rounded-2xl bg-[#091540]/60 border border-[#7692ff]/60/30 items-center justify-center p-1">
-              <svg viewBox="0 0 80 80" class="w-full h-full cat-float" aria-hidden="true">
-                <path d="M18 34 L22 14 L34 25 Z" fill="#fff1f5" stroke="#f472b6" stroke-width="2.5" stroke-linejoin="round"/>
-                <path d="M62 34 L58 14 L46 25 Z" fill="#fff1f5" stroke="#f472b6" stroke-width="2.5" stroke-linejoin="round"/>
-                <path d="M21 31 L24 19 L31 26 Z" fill="#fbcfe8"/>
-                <path d="M59 31 L56 19 L49 26 Z" fill="#fbcfe8"/>
-                <ellipse cx="40" cy="45" rx="24" ry="20" fill="#fff1f5" stroke="#f472b6" stroke-width="2.5"/>
-                <circle cx="31" cy="43" r="6" fill="none" stroke="#fbbf24" stroke-width="2"/>
-                <circle cx="49" cy="43" r="6" fill="none" stroke="#fbbf24" stroke-width="2"/>
-                <line x1="37" y1="43" x2="43" y2="43" stroke="#fbbf24" stroke-width="2"/>
-                <circle cx="31" cy="43" r="2.3" fill="#1b2cc1"/>
-                <circle cx="49" cy="43" r="2.3" fill="#1b2cc1"/>
-                <polygon points="40,48 38,46 42,46" fill="#fb7185"/>
-                <path d="M35 51 Q38 54 40 51 Q42 54 45 51" fill="none" stroke="#1b2cc1" stroke-width="1.8" stroke-linecap="round"/>
-                <ellipse cx="24" cy="49" rx="3.2" ry="1.8" fill="#f9a8d4"/>
-                <ellipse cx="56" cy="49" rx="3.2" ry="1.8" fill="#f9a8d4"/>
+            <div class="hidden sm:flex w-16 h-16 flex-shrink-0 rounded-2xl bg-white/95 border border-[#7692ff]/60 items-center justify-center p-1 shadow-sm">
+              <svg viewBox="0 0 64 64" class="w-full h-full cat-float" aria-hidden="true">
+                <ellipse cx="32" cy="59" rx="14" ry="2.6" fill="#091540" opacity="0.14"/>
+                <path class="cat-tail" d="M44 52 Q56 50 56 36 Q56 32 53 33 Q51 34 52 38 Q52 46 43 48 Z" fill="#ffffff" stroke="#4a3228" stroke-width="2" stroke-linejoin="round"/>
+                <path d="M22 50 L22 56 Q22 58 25 58 Q28 58 28 55 L28 51" fill="#ffffff" stroke="#4a3228" stroke-width="2" stroke-linejoin="round"/>
+                <path d="M36 51 L36 55 Q36 58 39 58 Q42 58 42 56 L42 50" fill="#ffffff" stroke="#4a3228" stroke-width="2" stroke-linejoin="round"/>
+                <path d="M20 38 Q19 51 22 52 L42 52 Q45 51 44 38 Z" fill="#1f8a5b" stroke="#4a3228" stroke-width="2" stroke-linejoin="round"/>
+                <path d="M21 49.5 L43 49.5" stroke="#146642" stroke-width="2"/>
+                <polygon points="26,37 32,44 38,37" fill="#ffffff" stroke="#4a3228" stroke-width="1.6" stroke-linejoin="round"/>
+                <g transform="rotate(-14 14 42)">
+                  <rect x="6" y="34" width="15" height="16" rx="2" fill="#6d564b" stroke="#4a3228" stroke-width="1.6"/>
+                  <rect x="7.5" y="35" width="6" height="13" rx="1" fill="#ffffff" stroke="#4a3228" stroke-width="1.2"/>
+                  <rect x="13.5" y="35" width="6" height="13" rx="1" fill="#f0fdf4" stroke="#4a3228" stroke-width="1.2"/>
+                </g>
+                <ellipse cx="14" cy="46" rx="3.2" ry="2.6" fill="#ffffff" stroke="#4a3228" stroke-width="1.8"/>
+                <g class="cat-pencil-hand">
+                  <g transform="rotate(28 43 44)">
+                    <rect x="41.5" y="35" width="3.5" height="13" rx="1" fill="#64748b" stroke="#4a3228" stroke-width="1.4"/>
+                    <polygon points="41.5,48 45,48 43.25,52" fill="#f59e0b" stroke="#4a3228" stroke-width="1.2" stroke-linejoin="round"/>
+                  </g>
+                  <ellipse cx="42.5" cy="45" rx="3.8" ry="2.8" fill="#ffffff" stroke="#4a3228" stroke-width="1.8"/>
+                </g>
+                <path d="M16 20 L18 9 L27 16 Z" fill="#ffffff" stroke="#4a3228" stroke-width="2" stroke-linejoin="round"/>
+                <path d="M18 18 L19.5 11.5 L25 16 Z" fill="#f7a3a3"/>
+                <g class="cat-ear-r">
+                  <path d="M48 20 L46 9 L37 16 Z" fill="#ffffff" stroke="#4a3228" stroke-width="2" stroke-linejoin="round"/>
+                  <path d="M46 18 L44.5 11.5 L39 16 Z" fill="#f7a3a3"/>
+                </g>
+                <path d="M16 24 Q16 15 28 15 Q30 12 33 14 Q35 12 36 15 Q48 15 48 24 Q51 27 48 30 Q49 34 44 36 Q38 39 32 39 Q26 39 20 36 Q15 34 16 30 Q13 27 16 24 Z" fill="#ffffff" stroke="#4a3228" stroke-width="2" stroke-linejoin="round"/>
+                <g class="cat-eye">
+                  <circle cx="25" cy="27" r="2.7" fill="#3b251c"/>
+                  <circle cx="25.9" cy="26" r="0.95" fill="#ffffff"/>
+                </g>
+                <g class="cat-eye">
+                  <circle cx="39" cy="27" r="2.7" fill="#3b251c"/>
+                  <circle cx="39.9" cy="26" r="0.95" fill="#ffffff"/>
+                </g>
+                <ellipse cx="20.5" cy="30.5" rx="2.7" ry="1.5" fill="#f7a3a3" opacity="0.85"/>
+                <ellipse cx="43.5" cy="30.5" rx="2.7" ry="1.5" fill="#f7a3a3" opacity="0.85"/>
+                <polygon points="32,29.5 30.2,27.6 33.8,27.6" fill="#4a3228"/>
+                <path d="M28.5 31 Q30.2 33 32 30.5 Q33.8 33 35.5 31" fill="none" stroke="#4a3228" stroke-width="1.6" stroke-linecap="round"/>
               </svg>
             </div>
             <div class="space-y-1">
