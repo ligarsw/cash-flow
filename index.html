@@ -13,6 +13,7 @@
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
       background-color: #f9f5ff;
       color: #2e1647;
+      font-variant-numeric: tabular-nums;
     }
     .nav-item.active {
       background-color: rgba(199, 166, 235, 0.28);
@@ -68,6 +69,11 @@
     #meowMascot:hover .cat-float { animation: catHappyBounce 0.65s ease-in-out; }
     #meowMascot.cat-happy .cat-float { animation: catHappyBounce 0.7s ease-in-out 2; }
     #meowMascot.cat-busy .cat-pencil-hand { animation-duration: 0.45s; }
+    @media (prefers-reduced-motion: reduce) {
+      .cat-float, .cat-tail, .cat-eye, .cat-pencil-hand, .cat-ear-r, .cat-sparkle {
+        animation: none !important;
+      }
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col lg:flex-row">
@@ -216,39 +222,52 @@
   <!-- Main Content -->
   <main class="flex-1 min-w-0 flex flex-col">
     <!-- Top Action Bar -->
-    <header class="bg-white border-b border-[#c7a6eb]/70 px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3 sticky top-0 z-20">
-      <div>
-        <h2 id="pageTitle" class="text-lg sm:text-xl font-bold text-[#2e1647]">Dashboard Keuangan</h2>
-        <p id="pageSubtitle" class="text-xs text-[#6b4c91]">Pantau 4 wadah aset, arus kas bersih, kewajiban, dan setoran PNBP harian</p>
+    <header class="bg-white/95 backdrop-blur border-b border-[#c7a6eb]/70 px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-2.5 sticky top-0 z-20">
+      <div class="min-w-0">
+        <h2 id="pageTitle" class="text-base sm:text-xl font-bold text-[#2e1647] truncate">Dashboard Keuangan</h2>
+        <p id="pageSubtitle" class="text-xs text-[#6b4c91] hidden sm:block">Pantau 4 wadah aset, arus kas bersih, kewajiban, dan setoran PNBP harian</p>
       </div>
-      <div class="flex flex-wrap items-center gap-2">
-        <button type="button" id="btnHeaderCloudSync" class="px-3 py-2 rounded-xl border border-purple-200 bg-purple-50 hover:bg-purple-100 text-purple-800 text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition">
-          <i data-lucide="cloud" class="w-4 h-4"></i>
-          <span id="headerCloudLabel">Sinkron Cloud</span>
-        </button>
+      <div class="flex items-center gap-2">
         <button type="button" id="btnPrivacyMode" class="px-2.5 py-2 rounded-xl border border-[#c7a6eb]/70 bg-white hover:bg-[#c7a6eb]/15 text-[#3c1e5e] text-xs sm:text-sm font-medium flex items-center gap-1.5 transition" title="Sembunyikan / Tampilkan Saldo">
-          <i data-lucide="eye" class="w-4 h-4 text-rose-600"></i>
-          <span class="hidden sm:inline" id="privacyBtnLabel">Privasi</span>
+          <i data-lucide="eye" class="w-4 h-4 text-[#6d3b9e]"></i>
+          <span class="hidden md:inline" id="privacyBtnLabel">Privasi</span>
         </button>
-        <button type="button" id="btnOpenAturSaldo" class="px-3 py-2 rounded-xl border border-[#9c6ade]/60 bg-[#c7a6eb]/25 hover:bg-[#c7a6eb]/40 text-pink-800 text-xs sm:text-sm font-medium flex items-center gap-1.5 transition">
-          <i data-lucide="sliders-horizontal" class="w-4 h-4 text-rose-600"></i>
-          <span>Atur Saldo</span>
-        </button>
-        <button type="button" id="btnOpenCekDompet" class="px-3 py-2 rounded-xl border border-[#c7a6eb]/70 bg-white hover:bg-[#c7a6eb]/15 text-[#3c1e5e] text-xs sm:text-sm font-medium flex items-center gap-1.5 transition">
-          <i data-lucide="scan-line" class="w-4 h-4 text-violet-600"></i>
-          <span>Cek Dompet</span>
-        </button>
-        <button type="button" id="btnOpenCekBank" class="px-3 py-2 rounded-xl border border-[#c7a6eb]/70 bg-white hover:bg-[#c7a6eb]/15 text-[#3c1e5e] text-xs sm:text-sm font-medium flex items-center gap-1.5 transition" title="Cocokkan &amp; Seimbangkan Saldo Bank (Admin/Bunga)">
-          <i data-lucide="scale" class="w-4 h-4 text-emerald-600"></i>
-          <span>Cek Bank</span>
-        </button>
-        <button type="button" id="btnOpenTxModal" class="px-3.5 py-2 rounded-xl bg-[#c7a6eb]/200 hover:bg-rose-700 text-white text-xs sm:text-sm font-semibold flex items-center gap-1.5 shadow-sm transition">
+
+        <!-- Dropdown Alat / Utilitas -->
+        <div class="relative" id="headerToolsWrap">
+          <button type="button" id="btnHeaderTools" class="px-3 py-2 rounded-xl border border-[#c7a6eb]/70 bg-white hover:bg-[#c7a6eb]/15 text-[#3c1e5e] text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition" aria-expanded="false" aria-haspopup="true">
+            <i data-lucide="sliders-horizontal" class="w-4 h-4 text-[#6d3b9e]"></i>
+            <span>Alat</span>
+            <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-[#6b4c91]"></i>
+          </button>
+          <div id="headerToolsMenu" class="hidden absolute right-0 mt-2 w-56 rounded-2xl bg-white border border-[#c7a6eb] shadow-xl p-1.5 space-y-1 z-30">
+            <button type="button" id="btnHeaderCloudSync" class="w-full px-3 py-2 rounded-xl hover:bg-[#f9f5ff] text-[#3c1e5e] text-xs font-semibold flex items-center gap-2 text-left transition">
+              <i data-lucide="cloud" class="w-4 h-4 text-[#6d3b9e]"></i>
+              <span id="headerCloudLabel">Sinkron Cloud</span>
+            </button>
+            <button type="button" id="btnOpenAturSaldo" class="w-full px-3 py-2 rounded-xl hover:bg-[#f9f5ff] text-[#3c1e5e] text-xs font-semibold flex items-center gap-2 text-left transition">
+              <i data-lucide="sliders-horizontal" class="w-4 h-4 text-[#9c6ade]"></i>
+              <span>Atur Saldo</span>
+            </button>
+            <button type="button" id="btnOpenCekDompet" class="w-full px-3 py-2 rounded-xl hover:bg-[#f9f5ff] text-[#3c1e5e] text-xs font-semibold flex items-center gap-2 text-left transition">
+              <i data-lucide="scan-line" class="w-4 h-4 text-violet-600"></i>
+              <span>Cek Dompet Tunai</span>
+            </button>
+            <button type="button" id="btnOpenCekBank" class="w-full px-3 py-2 rounded-xl hover:bg-[#f9f5ff] text-[#3c1e5e] text-xs font-semibold flex items-center gap-2 text-left transition" title="Cocokkan &amp; Seimbangkan Saldo Bank (Admin/Bunga)">
+              <i data-lucide="scale" class="w-4 h-4 text-emerald-600"></i>
+              <span>Cek Selisih Bank</span>
+            </button>
+          </div>
+        </div>
+
+        <button type="button" id="btnOpenTxModal" class="px-3.5 py-2 rounded-xl bg-[#6d3b9e] hover:bg-[#582c85] text-white text-xs sm:text-sm font-semibold flex items-center gap-1.5 shadow-sm transition">
           <i data-lucide="plus" class="w-4 h-4"></i>
           <span>Transaksi</span>
         </button>
-        <button type="button" id="btnOpenPnbpModal" class="px-3.5 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs sm:text-sm font-semibold flex items-center gap-1.5 shadow-sm transition">
+        <button type="button" id="btnOpenPnbpModal" class="px-3.5 py-2 rounded-xl bg-[#9c6ade] hover:bg-[#8552cc] text-white text-xs sm:text-sm font-semibold flex items-center gap-1.5 shadow-sm transition">
           <i data-lucide="landmark" class="w-4 h-4"></i>
-          <span>Setor PNBP</span>
+          <span class="hidden sm:inline">Setor PNBP</span>
+          <span class="sm:hidden">PNBP</span>
         </button>
       </div>
     </header>
@@ -590,7 +609,7 @@
         <div class="space-y-4 text-xs">
           <div class="flex items-center justify-between">
             <h3 class="text-base font-bold text-[#2e1647]">${escapeHtml(title)}</h3>
-            <button type="button" id="cfCloseX" class="text-[#8a6fb0] hover:text-[#523278] text-sm font-bold">✕</button>
+            <button type="button" id="cfCloseX" class="text-[#6b4c91] hover:text-[#523278] text-sm font-bold">✕</button>
           </div>
           <p class="text-[#523278] leading-relaxed">${escapeHtml(message)}</p>
           <div class="flex justify-end gap-2 pt-1">
@@ -1013,7 +1032,7 @@
               <span class="px-2 py-0.5 rounded-full bg-[#c7a6eb]/20 text-[#2e1647] font-medium">Operasional</span>
             </div>
             <div class="text-xl font-bold text-[#2e1647]">${formatRp(acc.rekeningUtama)}</div>
-            <p class="text-[11px] text-[#8a6fb0] mt-1">Gaji, cicilan, &amp; jalur setor PNBP</p>
+            <p class="text-[11px] text-[#6b4c91] mt-1">Gaji, cicilan, &amp; jalur setor PNBP</p>
           </div>
 
           <div class="bg-white rounded-2xl p-4 border border-[#c7a6eb]/70 border-l-4 border-l-rose-400 shadow-sm">
@@ -1022,7 +1041,7 @@
               <span class="px-2 py-0.5 rounded-full bg-purple-50 text-purple-700 font-medium">Uang Fisik</span>
             </div>
             <div class="text-xl font-bold text-[#2e1647]">${formatRp(acc.dompetTunai)}</div>
-            <p class="text-[11px] ${needCashDeposit ? 'text-amber-600 font-semibold' : 'text-[#8a6fb0]'} mt-1">
+            <p class="text-[11px] ${needCashDeposit ? 'text-amber-600 font-semibold' : 'text-[#6b4c91]'} mt-1">
               ${needCashDeposit ? 'Melebihi batas aman — waktunya setor tunai ke bank' : 'Termasuk uang pengganti PNBP'}
             </p>
           </div>
@@ -1033,7 +1052,7 @@
               <span class="px-2 py-0.5 rounded-full bg-violet-50 text-violet-700 font-medium">Fleksibel</span>
             </div>
             <div class="text-xl font-bold text-[#2e1647]">${formatRp(acc.rekeningTabungan)}</div>
-            <p class="text-[11px] text-[#8a6fb0] mt-1">Simpanan &amp; dapat dipakai transaksi</p>
+            <p class="text-[11px] text-[#6b4c91] mt-1">Simpanan &amp; dapat dipakai transaksi</p>
           </div>
 
           <div class="bg-white rounded-2xl p-4 border border-[#c7a6eb]/70 border-l-4 border-l-amber-500 shadow-sm">
@@ -1042,7 +1061,7 @@
               <span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 font-medium">${Number(acc.tabunganEmasGram).toFixed(2)} gr</span>
             </div>
             <div class="text-xl font-bold text-[#2e1647]">${formatRp(acc.tabunganEmasRp)}</div>
-            <p class="text-[11px] text-[#8a6fb0] mt-1">Aset emas &amp; progres cicilan emas</p>
+            <p class="text-[11px] text-[#6b4c91] mt-1">Aset emas &amp; progres cicilan emas</p>
           </div>
           </div>
         </section>
@@ -1070,15 +1089,15 @@
 
           <div class="bg-gradient-to-br from-[#6d3b9e] to-[#582c85] text-white rounded-2xl p-5 shadow-sm flex flex-col justify-between">
             <div>
-              <div class="flex items-center justify-between text-xs text-[#8a6fb0] mb-1">
+              <div class="flex items-center justify-between text-xs text-[#6b4c91] mb-1">
                 <span>Kas Pribadi Bersih (Likuid)</span>
                 <span class="text-pink-300 font-medium">Non-PNBP</span>
               </div>
               <div class="text-2xl font-extrabold text-white">${formatRp(sum.netPersonalCash)}</div>
-              <p class="text-[11px] text-[#8a6fb0] mt-1">Titipan PNBP belum disetor: <strong class="text-amber-300">${formatRp(sum.pendingPnbp)}</strong></p>
+              <p class="text-[11px] text-[#6b4c91] mt-1">Titipan PNBP belum disetor: <strong class="text-amber-300">${formatRp(sum.pendingPnbp)}</strong></p>
             </div>
             <div class="mt-4 pt-3 border-t border-[#6d3b9e]/50 flex items-center justify-between text-xs">
-              <span class="text-[#8a6fb0]">Prioritas Lunas #1:</span>
+              <span class="text-[#6b4c91]">Prioritas Lunas #1:</span>
               <span class="font-semibold text-amber-300 truncate max-w-[170px]">${escapeHtml(priorityCard ? priorityCard.name : '-')}</span>
             </div>
           </div>
@@ -1099,7 +1118,7 @@
             <div class="p-3 rounded-xl bg-[#c7a6eb]/20 border border-[#c7a6eb]/70">
               <div class="text-[#6b4c91]">Kas Operasional (Non-PNBP)</div>
               <div class="text-sm font-bold text-[#2e1647] mt-0.5">${formatRp(advisor.opCash)}</div>
-              <div class="text-[11px] text-[#8a6fb0]">Rek. Utama + Dompet Tunai</div>
+              <div class="text-[11px] text-[#6b4c91]">Rek. Utama + Dompet Tunai</div>
             </div>
             <div class="p-3 rounded-xl bg-amber-50/60 border border-amber-200">
               <div class="text-amber-800">Cadangan Kewajiban Tersisa</div>
@@ -1116,7 +1135,7 @@
               <div class="text-sm font-bold ${advisor.budgetDeficit > 0 ? 'text-rose-700' : 'text-emerald-700'} mt-0.5">
                 ${advisor.budgetDeficit > 0 ? `Defisit ${formatRp(advisor.budgetDeficit)}` : 'Seimbang ✓'}
               </div>
-              <div class="text-[11px] ${advisor.budgetDeficit > 0 ? 'text-rose-600' : 'text-[#8a6fb0]'}">
+              <div class="text-[11px] ${advisor.budgetDeficit > 0 ? 'text-rose-600' : 'text-[#6b4c91]'}">
                 ${advisor.budgetDeficit > 0 ? 'Total pos > Target Income — sesuaikan di Budget' : `Total pos ${formatRp(advisor.totalBudget)}`}
               </div>
             </div>
@@ -1176,7 +1195,7 @@
             <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200">${trophies.length} Piala Terbuka</span>
           </div>
           ${trophies.length === 0
-            ? `<div class="p-3 rounded-xl bg-[#c7a6eb]/20/50 border border-[#c7a6eb]/70 text-xs text-[#6b4c91]">Belum ada piala terbuka. Lunasi 1 kartu/utang atau tahan jajan Rp 100.000 untuk membuka piala pertamamu! 🎯</div>`
+            ? `<div class="p-3 rounded-xl bg-[#c7a6eb]/20 border border-[#c7a6eb]/70 text-xs text-[#6b4c91]">Belum ada piala terbuka. Lunasi 1 kartu/utang atau tahan jajan Rp 100.000 untuk membuka piala pertamamu! 🎯</div>`
             : `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
                 ${trophies.map(t => `
                   <div class="p-3 rounded-xl border border-[#c7a6eb]/70 bg-[#c7a6eb]/15 flex items-center gap-2.5">
@@ -1200,7 +1219,7 @@
                 <p class="text-xs text-[#6b4c91]">Mutasi PNBP otomatis dikecualikan agar grafik tetap akurat</p>
               </div>
               <div class="flex items-center gap-3 text-xs">
-                <select onchange="window._selectedMonth=this.value; render();" class="border border-[#9c6ade]/60 rounded-lg px-2 py-1 text-xs font-semibold text-[#293d18] bg-[#c7a6eb]/20/50">
+                <select onchange="window._selectedMonth=this.value; render();" class="border border-[#9c6ade]/60 rounded-lg px-2 py-1 text-xs font-semibold text-[#3c1e5e] bg-[#c7a6eb]/20">
                   ${availMonths.map(m => `<option value="${m}" ${m === selMonth ? 'selected' : ''}>${m}</option>`).join('')}
                 </select>
                 <div>
@@ -1227,9 +1246,9 @@
               </div>
               <div class="space-y-2.5">
                 ${state.installments.map(inst => `
-                  <div class="flex items-center justify-between p-2.5 rounded-xl bg-[#c7a6eb]/15 border border-[#c7a6eb]/70/70">
+                  <div class="flex items-center justify-between p-2.5 rounded-xl bg-[#c7a6eb]/15 border border-[#c7a6eb]/70">
                     <div>
-                      <div class="text-xs font-semibold text-[#293d18]">${escapeHtml(inst.name)}</div>
+                      <div class="text-xs font-semibold text-[#3c1e5e]">${escapeHtml(inst.name)}</div>
                       <div class="text-[11px] text-[#6b4c91]">Angsuran ke-${inst.paidCount}/${inst.totalTenor} • Tgl ${inst.dueDay}</div>
                     </div>
                     <div class="text-xs font-bold text-[#2e1647]">${formatRp(inst.monthlyAmount)}</div>
@@ -1237,21 +1256,21 @@
                 `).join('')}
                 <div class="flex items-center justify-between p-2.5 rounded-xl bg-amber-50/70 border border-amber-200/60">
                   <div>
-                    <div class="text-xs font-semibold text-[#293d18]">Total Tagihan 3 Kartu Kredit</div>
+                    <div class="text-xs font-semibold text-[#3c1e5e]">Total Tagihan 3 Kartu Kredit</div>
                     <div class="text-[11px] text-[#523278]">Min. payment gabungan: ${formatRp(sum.totalCcMin)}</div>
                   </div>
                   <div class="text-xs font-bold text-amber-800">${formatRp(sum.totalCcBalance)}</div>
                 </div>
-                <div class="flex items-center justify-between p-2.5 rounded-xl bg-[#c7a6eb]/15 border border-[#c7a6eb]/70/70">
+                <div class="flex items-center justify-between p-2.5 rounded-xl bg-[#c7a6eb]/15 border border-[#c7a6eb]/70">
                   <div>
-                    <div class="text-xs font-semibold text-[#293d18]">Utang Personal</div>
+                    <div class="text-xs font-semibold text-[#3c1e5e]">Utang Personal</div>
                     <div class="text-[11px] text-[#6b4c91]">${state.debts.filter(d => d.remaining > 0).length} pos aktif</div>
                   </div>
                   <div class="text-xs font-bold text-[#2e1647]">${formatRp(sum.totalPersonalDebt)}</div>
                 </div>
                 <div class="flex items-center justify-between p-2.5 rounded-xl bg-teal-50/60 border border-teal-200/60">
                   <div>
-                    <div class="text-xs font-semibold text-[#293d18]">Piutang (Uang Dipinjamkan)</div>
+                    <div class="text-xs font-semibold text-[#3c1e5e]">Piutang (Uang Dipinjamkan)</div>
                     <div class="text-[11px] text-[#523278]">${(state.receivables || []).filter(r => r.remaining > 0).length} orang belum lunas</div>
                   </div>
                   <div class="text-xs font-bold text-teal-700">${formatRp(sum.totalReceivables)}</div>
@@ -1284,7 +1303,7 @@
                 ${getMergedRecentRows(7).map(r => `
                   <tr class="hover:bg-[#c7a6eb]/15">
                     <td class="py-2.5 pr-3 text-[#6b4c91] whitespace-nowrap">${escapeHtml(r.date)}</td>
-                    <td class="py-2.5 pr-3 font-medium text-[#293d18]">${escapeHtml(r.title)}</td>
+                    <td class="py-2.5 pr-3 font-medium text-[#3c1e5e]">${escapeHtml(r.title)}</td>
                     <td class="py-2.5 pr-3"><span class="px-2 py-0.5 rounded-full text-[11px] font-medium ${r.badgeClass}">${escapeHtml(r.badge)}</span></td>
                     <td class="py-2.5 text-right font-bold whitespace-nowrap ${r.amountClass}">${r.amountText}</td>
                   </tr>
@@ -1439,11 +1458,11 @@
       openModal(`
         <div class="flex items-center justify-between mb-3">
           <h3 class="text-base font-bold text-[#2e1647]">Kelola Template Catat Cepat</h3>
-          <button type="button" onclick="closeModal()" class="text-[#8a6fb0] hover:text-[#523278] text-sm font-bold">✕</button>
+          <button type="button" onclick="closeModal()" class="text-[#6b4c91] hover:text-[#523278] text-sm font-bold">✕</button>
         </div>
         <div class="space-y-3 text-xs">
           <div class="space-y-1.5 max-h-40 overflow-y-auto custom-scroll">
-            ${tpls.length === 0 ? '<p class="text-[#8a6fb0] text-center py-2">Belum ada template.</p>' : tpls.map(t => `
+            ${tpls.length === 0 ? '<p class="text-[#6b4c91] text-center py-2">Belum ada template.</p>' : tpls.map(t => `
               <div class="flex items-center justify-between p-2 rounded-xl bg-[#c7a6eb]/20 border border-[#c7a6eb]/70">
                 <div>
                   <span class="font-bold text-[#2e1647]">${escapeHtml(t.label)}</span>
@@ -1472,7 +1491,7 @@
             <input id="tplCat" type="text" required value="Biaya Hidup (Makan, Bensin, Harian)" placeholder="Kategori" class="w-full border border-[#9c6ade]/60 rounded-xl px-3 py-2" />
             <div class="flex justify-end gap-2">
               <button type="button" onclick="closeModal(); render();" class="px-4 py-2 rounded-xl border border-[#c7a6eb]/70 font-semibold">Tutup</button>
-              <button type="submit" class="px-4 py-2 rounded-xl bg-[#c7a6eb]/200 text-white font-semibold">Simpan Template</button>
+              <button type="submit" class="px-4 py-2 rounded-xl bg-[#6d3b9e] text-white font-semibold">Simpan Template</button>
             </div>
           </form>
         </div>
@@ -1509,7 +1528,7 @@
 
     function renderTxRowsHtml(rows) {
       if (rows.length === 0) {
-        return `<tr><td colspan="6" class="py-6 text-center text-[#8a6fb0]">Belum ada transaksi pada filter ini.</td></tr>`;
+        return `<tr><td colspan="6" class="py-6 text-center text-[#6b4c91]">Belum ada transaksi pada filter ini.</td></tr>`;
       }
       return rows.map(t => `
         <tr class="hover:bg-[#c7a6eb]/15">
@@ -1520,7 +1539,7 @@
             </span>
           </td>
           <td class="py-2.5 pr-3">
-            <div class="font-semibold text-[#293d18]">${escapeHtml(t.category)}</div>
+            <div class="font-semibold text-[#3c1e5e]">${escapeHtml(t.category)}</div>
             ${t.note ? `<div class="text-[11px] text-[#6b4c91]">${escapeHtml(t.note)}</div>` : ''}
           </td>
           <td class="py-2.5 pr-3 text-[#523278]">
@@ -1569,7 +1588,7 @@
 
       if (filterType === 'transfer') {
         return `
-          <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 rounded-xl bg-[#c7a6eb]/20/80 border border-[#9c6ade]/60 text-xs">
+          <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 rounded-xl bg-[#c7a6eb]/25 border border-[#9c6ade]/60 text-xs">
             <div class="flex items-center gap-2 text-[#3c1e5e] font-semibold">
               <span>Total Pindah Saldo</span>
               <span class="px-2 py-0.5 rounded-full bg-white text-[#523278] border border-[#c7a6eb]/70 text-[11px]">${rows.length} transaksi</span>
@@ -1618,18 +1637,18 @@
               <button type="button" onclick="setTxFilter('all')" class="px-3 py-1.5 rounded-lg text-xs font-semibold ${filterType === 'all' ? 'bg-[#6d3b9e] text-white' : 'bg-[#c7a6eb]/20 text-[#3c1e5e]'}">Semua</button>
               <button type="button" onclick="setTxFilter('income')" class="px-3 py-1.5 rounded-lg text-xs font-semibold ${filterType === 'income' ? 'bg-emerald-600 text-white' : 'bg-[#c7a6eb]/20 text-[#3c1e5e]'}">Income</button>
               <button type="button" onclick="setTxFilter('expense')" class="px-3 py-1.5 rounded-lg text-xs font-semibold ${filterType === 'expense' ? 'bg-rose-600 text-white' : 'bg-[#c7a6eb]/20 text-[#3c1e5e]'}">Pengeluaran</button>
-              <button type="button" onclick="setTxFilter('transfer')" class="px-3 py-1.5 rounded-lg text-xs font-semibold ${filterType === 'transfer' ? 'bg-[#c7a6eb]/200 text-white' : 'bg-[#c7a6eb]/20 text-[#3c1e5e]'}">Pindah Saldo</button>
+              <button type="button" onclick="setTxFilter('transfer')" class="px-3 py-1.5 rounded-lg text-xs font-semibold ${filterType === 'transfer' ? 'bg-[#6d3b9e] text-white' : 'bg-[#c7a6eb]/20 text-[#3c1e5e]'}">Pindah Saldo</button>
             </div>
             <div class="flex flex-wrap gap-2">
               <button type="button" onclick="openResetTransactionsModal()" class="px-3 py-2 rounded-xl border border-rose-200 bg-rose-50/70 text-rose-700 text-xs font-semibold hover:bg-rose-100 transition">Reset Riwayat</button>
               <button type="button" onclick="openTransferModal('dompetTunai', 'rekeningUtama')" class="px-3 py-2 rounded-xl bg-purple-50 text-purple-700 border border-purple-200 text-xs font-semibold hover:bg-purple-100">Setor Tunai → Rekening</button>
-              <button type="button" onclick="openTxModal()" class="px-3 py-2 rounded-xl bg-[#c7a6eb]/200 text-white text-xs font-semibold hover:bg-rose-700">+ Tambah Transaksi</button>
+              <button type="button" onclick="openTxModal()" class="px-3 py-2 rounded-xl bg-[#6d3b9e] text-white text-xs font-semibold hover:bg-[#582c85]">+ Tambah Transaksi</button>
             </div>
           </div>
 
           <div class="flex flex-wrap items-center gap-2 pt-1">
             <input type="text" value="${escapeHtml(searchVal)}" oninput="window._txSearch=this.value; updateTxTableOnly();" placeholder="🔍 Cari kategori atau catatan..." class="flex-1 min-w-[180px] border border-[#9c6ade]/60 rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-pink-300" />
-            <select onchange="window._txMonth=this.value; render();" class="border border-[#9c6ade]/60 rounded-xl px-3 py-2 text-xs font-semibold text-[#293d18] bg-[#c7a6eb]/15">
+            <select onchange="window._txMonth=this.value; render();" class="border border-[#9c6ade]/60 rounded-xl px-3 py-2 text-xs font-semibold text-[#3c1e5e] bg-[#c7a6eb]/15">
               <option value="all" ${filterMonth === 'all' ? 'selected' : ''}>Semua Bulan</option>
               ${months.map(m => `<option value="${m}" ${filterMonth === m ? 'selected' : ''}>${m}</option>`).join('')}
             </select>
@@ -1675,7 +1694,7 @@
       openModal(`
         <div class="flex items-center justify-between mb-4">
           <h3 class="text-base font-bold text-[#2e1647]">Edit Transaksi</h3>
-          <button type="button" onclick="closeModal()" class="text-[#8a6fb0] hover:text-[#523278] text-sm font-bold">✕</button>
+          <button type="button" onclick="closeModal()" class="text-[#6b4c91] hover:text-[#523278] text-sm font-bold">✕</button>
         </div>
         <form id="editTxForm" class="space-y-3 text-xs">
           <div class="grid grid-cols-2 gap-3">
@@ -1716,7 +1735,7 @@
           </div>
           <div class="flex justify-end gap-2 pt-2">
             <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-[#c7a6eb]/70 text-[#523278] font-semibold">Batal</button>
-            <button type="submit" class="px-4 py-2 rounded-xl bg-[#c7a6eb]/200 hover:bg-rose-700 text-white font-semibold">Simpan Perubahan</button>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-[#6d3b9e] hover:bg-[#582c85] text-white font-semibold">Simpan Perubahan</button>
           </div>
         </form>
       `);
@@ -1815,12 +1834,12 @@
           <div class="bg-white rounded-2xl p-4 border border-[#c7a6eb]/70 shadow-sm">
             <div class="text-xs text-[#6b4c91] mb-1">Total PNBP Tersalurkan ${pnbpMonth === 'all' ? '' : '(' + pnbpMonth + ')'}</div>
             <div class="text-xl font-bold text-purple-700">${formatRp(filteredSettled)}</div>
-            <p class="text-[11px] text-[#8a6fb0] mt-1">Tidak dihitung sebagai Income/Pengeluaran</p>
+            <p class="text-[11px] text-[#6b4c91] mt-1">Tidak dihitung sebagai Income/Pengeluaran</p>
           </div>
           <div class="bg-white rounded-2xl p-4 border border-[#c7a6eb]/70 shadow-sm">
             <div class="text-xs text-[#6b4c91] mb-1">Titipan PNBP Belum Disetor</div>
             <div class="text-xl font-bold ${filteredPending > 0 ? 'text-amber-600' : 'text-[#2e1647]'}">${formatRp(filteredPending)}</div>
-            <p class="text-[11px] text-[#8a6fb0] mt-1">Mengendap di Dompet Tunai</p>
+            <p class="text-[11px] text-[#6b4c91] mt-1">Mengendap di Dompet Tunai</p>
           </div>
           <div class="bg-gradient-to-br from-purple-900 to-fuchsia-900 text-white rounded-2xl p-4 shadow-sm flex flex-col justify-between">
             <div class="text-xs text-purple-200">Saldo Dompet Tunai Saat Ini</div>
@@ -1863,10 +1882,10 @@
                 </tr>
               </thead>
               <tbody class="divide-y divide-slate-100">
-                ${sorted.length === 0 ? `<tr><td colspan="6" class="py-6 text-center text-[#8a6fb0]">Belum ada catatan setoran PNBP.</td></tr>` : sorted.map(p => `
+                ${sorted.length === 0 ? `<tr><td colspan="6" class="py-6 text-center text-[#6b4c91]">Belum ada catatan setoran PNBP.</td></tr>` : sorted.map(p => `
                   <tr class="hover:bg-[#c7a6eb]/15">
                     <td class="py-2.5 pr-3 whitespace-nowrap text-[#6b4c91]">${escapeHtml(p.date)}</td>
-                    <td class="py-2.5 pr-3 font-medium text-[#293d18]">${escapeHtml(p.note || 'Transaksi PNBP')}</td>
+                    <td class="py-2.5 pr-3 font-medium text-[#3c1e5e]">${escapeHtml(p.note || 'Transaksi PNBP')}</td>
                     <td class="py-2.5 pr-3 font-mono text-[11px] text-[#523278]">${escapeHtml(p.billingCode || '-')}</td>
                     <td class="py-2.5 pr-3">
                       <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${p.status === 'settled' ? 'bg-purple-50 text-purple-700' : 'bg-amber-50 text-amber-700'}">
@@ -1984,7 +2003,7 @@
                       </div>
                     </div>
                   </div>
-                  <div class="flex gap-2 pt-2 border-t border-[#c7a6eb]/70/70">
+                  <div class="flex gap-2 pt-2 border-t border-[#c7a6eb]/70">
                     <button type="button" onclick="openPayCcModal('${cc.id}')" class="flex-1 py-2 rounded-xl bg-[#6d3b9e] hover:bg-[#582c85] text-white text-xs font-semibold">Bayar Tagihan</button>
                     <button type="button" onclick="openEditCcModal('${cc.id}')" class="px-3 py-2 rounded-xl border border-[#c7a6eb]/70 hover:bg-[#c7a6eb]/15 text-[#3c1e5e] text-xs font-medium">Edit</button>
                   </div>
@@ -2005,7 +2024,7 @@
                 <input id="ccExtraInput" type="number" min="0" step="50000" value="${Number(window._ccSimExtra ?? 521000)}" oninput="window._ccSimExtra=Number(this.value||0); updateCcSimulator();" class="w-32 border border-[#9c6ade]/60 rounded-xl px-2.5 py-1.5 bg-white font-bold text-[#2e1647]" />
               </div>
             </div>
-            <div id="ccSimResult" class="text-xs text-[#293d18] bg-white/80 rounded-xl p-3 border border-[#c7a6eb]/70"></div>
+            <div id="ccSimResult" class="text-xs text-[#3c1e5e] bg-white/80 rounded-xl p-3 border border-[#c7a6eb]/70"></div>
           </div>
 
           <!-- 📅 Timeline Kapan Saya Bebas Utang? -->
@@ -2021,7 +2040,7 @@
                 <span id="debtFreeExtraLabel" class="font-bold text-[#2e1647] min-w-[85px] text-right">${formatRp(Number(window._debtFreeExtra ?? 0))}</span>
               </div>
             </div>
-            <div id="debtFreeTimelineResult" class="text-xs text-[#293d18] space-y-2"></div>
+            <div id="debtFreeTimelineResult" class="text-xs text-[#3c1e5e] space-y-2"></div>
           </div>
         </section>
 
@@ -2046,7 +2065,7 @@
                 const pct = totalTenor > 0 ? Math.min(100, Math.round((paidCount / totalTenor) * 100)) : 0;
                 const srcAcc = inst.sourceAccount || (inst.linksToGold || /emas/i.test(inst.name || '') ? 'rekeningTabungan' : 'rekeningUtama');
                 return `
-                  <div class="p-3 rounded-xl border border-[#c7a6eb]/70/70 bg-[#c7a6eb]/15 space-y-2">
+                  <div class="p-3 rounded-xl border border-[#c7a6eb]/70 bg-[#c7a6eb]/15 space-y-2">
                     <div class="flex items-center justify-between">
                       <div>
                         <div class="text-xs font-bold text-[#2e1647]">${escapeHtml(inst.name)} ${inst.linksToGold ? '<span class="text-[10px] text-amber-700 bg-amber-100 px-1.5 py-0.5 rounded-md ml-1">+Tabungan Emas</span>' : ''}</div>
@@ -2056,12 +2075,12 @@
                         <div class="text-xs font-bold text-[#2e1647]">${formatRp(monthlyAmt)}/bln</div>
                         <div class="mt-1 flex items-center justify-end gap-1.5">
                           <button type="button" onclick="openEditInstallmentModal('${inst.id}')" class="px-2.5 py-1 rounded-lg border border-[#9c6ade]/60 bg-white hover:bg-[#c7a6eb]/20 text-[#3c1e5e] text-[11px] font-semibold">Koreksi</button>
-                          <button type="button" onclick="payInstallment('${inst.id}')" class="px-2.5 py-1 rounded-lg bg-[#c7a6eb]/200 hover:bg-rose-700 text-white text-[11px] font-semibold">Bayar Angsuran</button>
+                          <button type="button" onclick="payInstallment('${inst.id}')" class="px-2.5 py-1 rounded-lg bg-[#6d3b9e] hover:bg-[#582c85] text-white text-[11px] font-semibold">Bayar Angsuran</button>
                         </div>
                       </div>
                     </div>
                     <div class="w-full h-1.5 bg-[#c7a6eb]/40 rounded-full overflow-hidden">
-                      <div class="h-full bg-[#c7a6eb]/200" style="width: ${pct}%"></div>
+                      <div class="h-full bg-[#6d3b9e]" style="width: ${pct}%"></div>
                     </div>
                     <div class="flex flex-wrap items-center justify-between gap-2 text-[11px]">
                       <span class="text-emerald-700">Sudah dibayar: <strong>${formatRp(paidTotalAmt)}</strong> (${paidCount} bln)</span>
@@ -2092,8 +2111,8 @@
               <button type="button" onclick="openAddDebtModal()" class="px-3 py-1.5 rounded-lg bg-rose-50 text-rose-700 text-xs font-semibold hover:bg-rose-100">+ Utang</button>
             </div>
             <div class="space-y-2.5">
-              ${state.debts.length === 0 ? `<p class="text-xs text-[#8a6fb0] py-4 text-center">Tidak ada catatan utang personal.</p>` : state.debts.map(d => `
-                <div class="p-3 rounded-xl border border-[#c7a6eb]/70/70 bg-[#c7a6eb]/15 flex items-center justify-between gap-2">
+              ${state.debts.length === 0 ? `<p class="text-xs text-[#6b4c91] py-4 text-center">Tidak ada catatan utang personal.</p>` : state.debts.map(d => `
+                <div class="p-3 rounded-xl border border-[#c7a6eb]/70 bg-[#c7a6eb]/15 flex items-center justify-between gap-2">
                   <div>
                     <div class="text-xs font-bold text-[#2e1647]">${escapeHtml(d.person)}</div>
                     <div class="text-[11px] text-[#6b4c91]">${escapeHtml(d.note || 'Tanpa catatan')}</div>
@@ -2121,7 +2140,7 @@
             <button type="button" onclick="openAddReceivableModal()" class="px-3 py-1.5 rounded-lg bg-teal-600 text-white text-xs font-semibold hover:bg-teal-700">+ Pinjamkan Uang</button>
           </div>
           <div class="space-y-2.5">
-            ${(state.receivables || []).length === 0 ? `<p class="text-xs text-[#8a6fb0] py-4 text-center">Belum ada catatan uang yang dipinjamkan ke orang lain.</p>` : (state.receivables || []).map(r => `
+            ${(state.receivables || []).length === 0 ? `<p class="text-xs text-[#6b4c91] py-4 text-center">Belum ada catatan uang yang dipinjamkan ke orang lain.</p>` : (state.receivables || []).map(r => `
               <div class="p-3 rounded-xl border border-teal-100 bg-teal-50/30 flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <div class="flex items-center gap-2">
@@ -2254,7 +2273,7 @@
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
           ${simItems.map((x, idx) => `
-            <div class="px-3 py-2 rounded-xl bg-[#c7a6eb]/20/30 border border-[#c7a6eb]/70/80 flex items-center justify-between gap-2">
+            <div class="px-3 py-2 rounded-xl bg-[#c7a6eb]/15 border border-[#c7a6eb]/70 flex items-center justify-between gap-2">
               <div class="truncate">
                 <span class="text-[10px] font-bold text-[#6b4c91]">#${idx + 1}</span>
                 <span class="font-semibold text-[#2e1647]">${escapeHtml(x.name)}</span>
@@ -2342,7 +2361,7 @@
               <p class="text-xs text-[#c7a6eb]">Catat sendiri gaji dan pengeluaran rutin Anda di awal bulan, lalu pantau pos anggaran fleksibel agar tetap aman (Anti-Minus).</p>
             </div>
           </div>
-          <button type="button" onclick="openTxModal()" class="px-4 py-2.5 rounded-xl bg-[#c7a6eb]/200 hover:bg-rose-500 text-white text-xs font-bold shadow-sm transition">
+          <button type="button" onclick="openTxModal()" class="px-4 py-2.5 rounded-xl bg-[#6d3b9e] hover:bg-[#582c85] text-white text-xs font-bold shadow-sm transition">
             + Catat Gaji / Pengeluaran
           </button>
         </div>
@@ -2363,9 +2382,9 @@
               const pct = Math.min(100, Math.max(0, rawPct));
               const barColor = rawPct > 90 ? 'bg-rose-500' : rawPct >= 70 ? 'bg-amber-500' : 'bg-emerald-500';
               return `
-                <div class="p-3 rounded-xl border border-[#c7a6eb]/70/70 bg-[#c7a6eb]/20 space-y-1.5">
+                <div class="p-3 rounded-xl border border-[#c7a6eb]/70 bg-[#c7a6eb]/20 space-y-1.5">
                   <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
-                    <span class="font-bold text-[#293d18]">${escapeHtml(item.name)}</span>
+                    <span class="font-bold text-[#3c1e5e]">${escapeHtml(item.name)}</span>
                     <div class="flex items-center gap-3">
                       <span class="text-[#523278]">${formatRp(spent)} / <strong>${formatRp(item.limit)}</strong> (${rawPct}%)</span>
                       <button type="button" onclick="openEditBudgetItemModal('${item.id}')" class="text-rose-600 font-semibold hover:underline">Edit</button>
@@ -2393,7 +2412,7 @@
               const spent = monthTx.filter(t => matchFixedTx(item.name, t.category)).reduce((s, t) => s + Number(t.amount), 0);
               const isPaid = spent >= targetAmt && targetAmt > 0;
               return `
-                <div class="p-3 rounded-xl border ${isPaid ? 'border-emerald-200 bg-emerald-50/50' : 'border-[#c7a6eb]/70 bg-[#c7a6eb]/20/30'} flex items-center justify-between gap-2">
+                <div class="p-3 rounded-xl border ${isPaid ? 'border-emerald-200 bg-emerald-50/50' : 'border-[#c7a6eb]/70 bg-[#c7a6eb]/15'} flex items-center justify-between gap-2">
                   <div>
                     <div class="text-xs font-bold text-[#2e1647]">${escapeHtml(item.name)}</div>
                     <div class="text-[11px] text-[#6b4c91]">${formatRp(spent)} / ${formatRp(targetAmt)}</div>
@@ -2514,11 +2533,11 @@
         <div class="bg-white rounded-2xl p-5 border border-[#c7a6eb]/70 shadow-sm space-y-4">
           <h3 class="text-sm font-bold text-[#2e1647]">Ringkasan Kekayaan Bersih (Net Worth) &amp; Backup Data</h3>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
-            <div class="p-3 rounded-xl bg-[#c7a6eb]/15 border border-[#c7a6eb]/70/70">
+            <div class="p-3 rounded-xl bg-[#c7a6eb]/15 border border-[#c7a6eb]/70">
               <div class="text-[#6b4c91]">Total Aset (4 Wadah)</div>
               <div class="text-base font-bold text-[#2e1647] mt-0.5">${formatRp(sum.totalLiquid + sum.totalSavings)}</div>
             </div>
-            <div class="p-3 rounded-xl bg-[#c7a6eb]/15 border border-[#c7a6eb]/70/70">
+            <div class="p-3 rounded-xl bg-[#c7a6eb]/15 border border-[#c7a6eb]/70">
               <div class="text-[#6b4c91]">Tagihan CC + Utang Personal</div>
               <div class="text-base font-bold text-rose-600 mt-0.5">${formatRp(sum.totalCcBalance + sum.totalPersonalDebt)}</div>
             </div>
@@ -2528,9 +2547,9 @@
             </div>
           </div>
 
-          <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-[#c7a6eb]/70/70">
+          <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-[#c7a6eb]/70">
             <button type="button" onclick="exportJson()" class="px-3.5 py-2 rounded-xl bg-[#6d3b9e] hover:bg-[#582c85] text-white text-xs font-semibold">Ekspor Backup (JSON)</button>
-            <select id="exportCsvMonthSelect" class="border border-[#9c6ade]/60 rounded-xl px-2.5 py-2 text-xs font-semibold text-[#293d18] bg-[#c7a6eb]/15">
+            <select id="exportCsvMonthSelect" class="border border-[#9c6ade]/60 rounded-xl px-2.5 py-2 text-xs font-semibold text-[#3c1e5e] bg-[#c7a6eb]/15">
               <option value="all">Semua Bulan</option>
               ${getAvailableMonths().map(m => `<option value="${m}">${m}</option>`).join('')}
             </select>
@@ -2584,7 +2603,7 @@
       openModal(`
         <div class="flex items-center justify-between mb-4">
           <h3 class="text-base font-bold text-[#2e1647]">Atur Target Tabungan &amp; Emas</h3>
-          <button type="button" onclick="closeModal()" class="text-[#8a6fb0] hover:text-[#523278] text-sm font-bold">✕</button>
+          <button type="button" onclick="closeModal()" class="text-[#6b4c91] hover:text-[#523278] text-sm font-bold">✕</button>
         </div>
         <form id="savingsTargetForm" class="space-y-3 text-xs">
           <div>
@@ -2597,7 +2616,7 @@
           </div>
           <div class="flex justify-end gap-2 pt-2">
             <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-[#c7a6eb]/70 text-[#523278] font-semibold">Batal</button>
-            <button type="submit" class="px-4 py-2 rounded-xl bg-[#c7a6eb]/200 text-white font-semibold">Simpan Target</button>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-[#6d3b9e] text-white font-semibold">Simpan Target</button>
           </div>
         </form>
       `);
@@ -2621,7 +2640,7 @@
       openModal(`
         <div class="flex items-center justify-between mb-4">
           <h3 class="text-base font-bold text-[#2e1647]">Tambah Transaksi Pribadi</h3>
-          <button type="button" onclick="closeModal()" class="text-[#8a6fb0] hover:text-[#523278] text-sm font-bold">✕</button>
+          <button type="button" onclick="closeModal()" class="text-[#6b4c91] hover:text-[#523278] text-sm font-bold">✕</button>
         </div>
         <form id="txForm" class="space-y-3 text-xs">
           <div class="grid grid-cols-2 gap-3">
@@ -2664,7 +2683,7 @@
           </div>
           <div class="flex justify-end gap-2 pt-2">
             <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-[#c7a6eb]/70 text-[#523278] font-semibold">Batal</button>
-            <button type="submit" class="px-4 py-2 rounded-xl bg-[#c7a6eb]/200 hover:bg-rose-700 text-white font-semibold">Simpan Transaksi</button>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-[#6d3b9e] hover:bg-[#582c85] text-white font-semibold">Simpan Transaksi</button>
           </div>
         </form>
       `);
@@ -2709,7 +2728,7 @@
       openModal(`
         <div class="flex items-center justify-between mb-4">
           <h3 class="text-base font-bold text-[#2e1647]">Catat Transaksi PNBP (Senin–Jumat)</h3>
-          <button type="button" onclick="closeModal()" class="text-[#8a6fb0] hover:text-[#523278] text-sm font-bold">✕</button>
+          <button type="button" onclick="closeModal()" class="text-[#6b4c91] hover:text-[#523278] text-sm font-bold">✕</button>
         </div>
         <form id="pnbpForm" class="space-y-3 text-xs">
           <div class="p-3 rounded-xl bg-purple-50 border border-purple-200 text-purple-800">
@@ -2735,7 +2754,7 @@
           </div>
           <label class="flex items-center gap-2 p-3 rounded-xl bg-[#c7a6eb]/15 border border-[#c7a6eb]/70 cursor-pointer">
             <input id="pnbpInstant" type="checkbox" checked class="w-4 h-4 text-purple-600 rounded" />
-            <span class="font-semibold text-[#293d18]">Sudah langsung disetor ke rekening negara via Rekening Utama</span>
+            <span class="font-semibold text-[#3c1e5e]">Sudah langsung disetor ke rekening negara via Rekening Utama</span>
           </label>
           <div class="flex justify-end gap-2 pt-2">
             <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-[#c7a6eb]/70 text-[#523278] font-semibold">Batal</button>
@@ -2855,7 +2874,7 @@
       openModal(`
         <div class="flex items-center justify-between mb-4">
           <h3 class="text-base font-bold text-[#2e1647]">Pindah Saldo / Setor Tunai</h3>
-          <button type="button" onclick="closeModal()" class="text-[#8a6fb0] hover:text-[#523278] text-sm font-bold">✕</button>
+          <button type="button" onclick="closeModal()" class="text-[#6b4c91] hover:text-[#523278] text-sm font-bold">✕</button>
         </div>
         <form id="transferForm" class="space-y-3 text-xs">
           <div class="grid grid-cols-2 gap-3">
@@ -2892,7 +2911,7 @@
           </div>
           <div class="flex justify-end gap-2 pt-2">
             <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-[#c7a6eb]/70 text-[#523278] font-semibold">Batal</button>
-            <button type="submit" class="px-4 py-2 rounded-xl bg-[#c7a6eb]/200 hover:bg-rose-700 text-white font-semibold">Pindahkan Saldo</button>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-[#6d3b9e] hover:bg-[#582c85] text-white font-semibold">Pindahkan Saldo</button>
           </div>
         </form>
       `);
@@ -2925,7 +2944,7 @@
       openModal(`
         <div class="flex items-center justify-between mb-4">
           <h3 class="text-base font-bold text-[#2e1647]">Ritual Malam: Cek Selisih Dompet Tunai</h3>
-          <button type="button" onclick="closeModal()" class="text-[#8a6fb0] hover:text-[#523278] text-sm font-bold">✕</button>
+          <button type="button" onclick="closeModal()" class="text-[#6b4c91] hover:text-[#523278] text-sm font-bold">✕</button>
         </div>
         <form id="cekDompetForm" class="space-y-3 text-xs">
           <div class="p-3 rounded-xl bg-violet-50 border border-violet-200 text-violet-900">
@@ -2984,7 +3003,7 @@
             <h3 class="text-base font-bold text-[#2e1647]">🏦 Seimbangkan Saldo Bank</h3>
             <p class="text-[11px] text-[#6b4c91]">Cocokkan saldo aplikasi dengan M-Banking (biaya admin, pajak, atau bunga bank).</p>
           </div>
-          <button type="button" onclick="closeModal()" class="text-[#8a6fb0] hover:text-[#523278] text-sm font-bold">✕</button>
+          <button type="button" onclick="closeModal()" class="text-[#6b4c91] hover:text-[#523278] text-sm font-bold">✕</button>
         </div>
         <form id="cekBankForm" class="space-y-3 text-xs">
           <div>
@@ -3084,7 +3103,7 @@
       openModal(`
         <div class="flex items-center justify-between mb-4">
           <h3 class="text-base font-bold text-[#2e1647]">Bayar ${escapeHtml(cc.name)}</h3>
-          <button type="button" onclick="closeModal()" class="text-[#8a6fb0] hover:text-[#523278] text-sm font-bold">✕</button>
+          <button type="button" onclick="closeModal()" class="text-[#6b4c91] hover:text-[#523278] text-sm font-bold">✕</button>
         </div>
         <form id="payCcForm" class="space-y-3 text-xs">
           <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 flex justify-between">
@@ -3145,7 +3164,7 @@
       openModal(`
         <div class="flex items-center justify-between mb-4">
           <h3 class="text-base font-bold text-[#2e1647]">Edit ${escapeHtml(cc.name)}</h3>
-          <button type="button" onclick="closeModal()" class="text-[#8a6fb0] hover:text-[#523278] text-sm font-bold">✕</button>
+          <button type="button" onclick="closeModal()" class="text-[#6b4c91] hover:text-[#523278] text-sm font-bold">✕</button>
         </div>
         <form id="editCcForm" class="space-y-3 text-xs">
           <div>
@@ -3174,7 +3193,7 @@
           </div>
           <div class="flex justify-end gap-2 pt-2">
             <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-[#c7a6eb]/70 text-[#523278] font-semibold">Batal</button>
-            <button type="submit" class="px-4 py-2 rounded-xl bg-[#c7a6eb]/200 text-white font-semibold">Simpan</button>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-[#6d3b9e] text-white font-semibold">Simpan</button>
           </div>
         </form>
       `);
@@ -3231,7 +3250,7 @@
       openModal(`
         <div class="flex items-center justify-between mb-4">
           <h3 class="text-base font-bold text-[#2e1647]">Tambah Cicilan Rutin</h3>
-          <button type="button" onclick="closeModal()" class="text-[#8a6fb0] hover:text-[#523278] text-sm font-bold">✕</button>
+          <button type="button" onclick="closeModal()" class="text-[#6b4c91] hover:text-[#523278] text-sm font-bold">✕</button>
         </div>
         <form id="addInstForm" class="space-y-3 text-xs">
           <div>
@@ -3266,7 +3285,7 @@
           </label>
           <div class="flex justify-end gap-2 pt-2">
             <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-[#c7a6eb]/70 text-[#523278] font-semibold">Batal</button>
-            <button type="submit" class="px-4 py-2 rounded-xl bg-[#c7a6eb]/200 text-white font-semibold">Simpan Cicilan</button>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-[#6d3b9e] text-white font-semibold">Simpan Cicilan</button>
           </div>
         </form>
       `);
@@ -3316,7 +3335,7 @@
       openModal(`
         <div class="flex items-center justify-between mb-4">
           <h3 class="text-base font-bold text-[#2e1647]">Koreksi Cicilan Rutin</h3>
-          <button type="button" onclick="closeModal()" class="text-[#8a6fb0] hover:text-[#523278] text-sm font-bold">✕</button>
+          <button type="button" onclick="closeModal()" class="text-[#6b4c91] hover:text-[#523278] text-sm font-bold">✕</button>
         </div>
         <form id="editInstForm" class="space-y-3 text-xs">
           <div>
@@ -3359,7 +3378,7 @@
             <button type="button" onclick="deleteInstallment('${inst.id}')" class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold">Hapus</button>
             <div class="flex gap-2">
               <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-[#c7a6eb]/70 text-[#523278] font-semibold">Batal</button>
-              <button type="submit" class="px-4 py-2 rounded-xl bg-[#c7a6eb]/200 hover:bg-rose-700 text-white font-semibold">Simpan Koreksi</button>
+              <button type="submit" class="px-4 py-2 rounded-xl bg-[#6d3b9e] hover:bg-[#582c85] text-white font-semibold">Simpan Koreksi</button>
             </div>
           </div>
         </form>
@@ -3397,7 +3416,7 @@
       openModal(`
         <div class="flex items-center justify-between mb-4">
           <h3 class="text-base font-bold text-[#2e1647]">Koreksi Utang Personal</h3>
-          <button type="button" onclick="closeModal()" class="text-[#8a6fb0] hover:text-[#523278] text-sm font-bold">✕</button>
+          <button type="button" onclick="closeModal()" class="text-[#6b4c91] hover:text-[#523278] text-sm font-bold">✕</button>
         </div>
         <form id="editDebtForm" class="space-y-3 text-xs">
           <div>
@@ -3416,7 +3435,7 @@
             <button type="button" onclick="deleteDebt('${debt.id}')" class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold">Hapus</button>
             <div class="flex gap-2">
               <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-[#c7a6eb]/70 text-[#523278] font-semibold">Batal</button>
-              <button type="submit" class="px-4 py-2 rounded-xl bg-[#c7a6eb]/200 hover:bg-rose-700 text-white font-semibold">Simpan Koreksi</button>
+              <button type="submit" class="px-4 py-2 rounded-xl bg-[#6d3b9e] hover:bg-[#582c85] text-white font-semibold">Simpan Koreksi</button>
             </div>
           </div>
         </form>
@@ -3437,7 +3456,7 @@
       openModal(`
         <div class="flex items-center justify-between mb-4">
           <h3 class="text-base font-bold text-[#2e1647]">Tambah Utang Personal</h3>
-          <button type="button" onclick="closeModal()" class="text-[#8a6fb0] hover:text-[#523278] text-sm font-bold">✕</button>
+          <button type="button" onclick="closeModal()" class="text-[#6b4c91] hover:text-[#523278] text-sm font-bold">✕</button>
         </div>
         <form id="addDebtForm" class="space-y-3 text-xs">
           <div>
@@ -3479,7 +3498,7 @@
       openModal(`
         <div class="flex items-center justify-between mb-4">
           <h3 class="text-base font-bold text-[#2e1647]">Bayar ${escapeHtml(d.person)}</h3>
-          <button type="button" onclick="closeModal()" class="text-[#8a6fb0] hover:text-[#523278] text-sm font-bold">✕</button>
+          <button type="button" onclick="closeModal()" class="text-[#6b4c91] hover:text-[#523278] text-sm font-bold">✕</button>
         </div>
         <form id="payDebtForm" class="space-y-3 text-xs">
           <div>
@@ -3542,7 +3561,7 @@
       openModal(`
         <div class="flex items-center justify-between mb-4">
           <h3 class="text-base font-bold text-[#2e1647]">Catat Uang Dipinjamkan (Piutang)</h3>
-          <button type="button" onclick="closeModal()" class="text-[#8a6fb0] hover:text-[#523278] text-sm font-bold">✕</button>
+          <button type="button" onclick="closeModal()" class="text-[#6b4c91] hover:text-[#523278] text-sm font-bold">✕</button>
         </div>
         <form id="addRcvForm" class="space-y-3 text-xs">
           <div>
@@ -3633,7 +3652,7 @@
       openModal(`
         <div class="flex items-center justify-between mb-4">
           <h3 class="text-base font-bold text-[#2e1647]">Koreksi Catatan Piutang</h3>
-          <button type="button" onclick="closeModal()" class="text-[#8a6fb0] hover:text-[#523278] text-sm font-bold">✕</button>
+          <button type="button" onclick="closeModal()" class="text-[#6b4c91] hover:text-[#523278] text-sm font-bold">✕</button>
         </div>
         <form id="editRcvForm" class="space-y-3 text-xs">
           <div>
@@ -3718,7 +3737,7 @@
       openModal(`
         <div class="flex items-center justify-between mb-4">
           <h3 class="text-base font-bold text-[#2e1647]">Terima Pengembalian dari ${escapeHtml(r.person)}</h3>
-          <button type="button" onclick="closeModal()" class="text-[#8a6fb0] hover:text-[#523278] text-sm font-bold">✕</button>
+          <button type="button" onclick="closeModal()" class="text-[#6b4c91] hover:text-[#523278] text-sm font-bold">✕</button>
         </div>
         <form id="receiveRcvForm" class="space-y-3 text-xs">
           <div>
@@ -3767,7 +3786,7 @@
       openModal(`
         <div class="flex items-center justify-between mb-4">
           <h3 class="text-base font-bold text-[#2e1647]">Pengaturan Target Budget</h3>
-          <button type="button" onclick="closeModal()" class="text-[#8a6fb0] hover:text-[#523278] text-sm font-bold">✕</button>
+          <button type="button" onclick="closeModal()" class="text-[#6b4c91] hover:text-[#523278] text-sm font-bold">✕</button>
         </div>
         <form id="budgetSetForm" class="space-y-3 text-xs">
           <div>
@@ -3784,7 +3803,7 @@
           </div>
           <div class="flex justify-end gap-2 pt-2">
             <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-[#c7a6eb]/70 text-[#523278] font-semibold">Batal</button>
-            <button type="submit" class="px-4 py-2 rounded-xl bg-[#c7a6eb]/200 text-white font-semibold">Simpan</button>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-[#6d3b9e] text-white font-semibold">Simpan</button>
           </div>
         </form>
       `);
@@ -3806,7 +3825,7 @@
       openModal(`
         <div class="flex items-center justify-between mb-4">
           <h3 class="text-base font-bold text-[#2e1647]">Edit Pos ${escapeHtml(item.name)}</h3>
-          <button type="button" onclick="closeModal()" class="text-[#8a6fb0] hover:text-[#523278] text-sm font-bold">✕</button>
+          <button type="button" onclick="closeModal()" class="text-[#6b4c91] hover:text-[#523278] text-sm font-bold">✕</button>
         </div>
         <form id="editBItemForm" class="space-y-3 text-xs">
           <div>
@@ -3815,7 +3834,7 @@
           </div>
           <div class="flex justify-end gap-2 pt-2">
             <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-[#c7a6eb]/70 text-[#523278] font-semibold">Batal</button>
-            <button type="submit" class="px-4 py-2 rounded-xl bg-[#c7a6eb]/200 text-white font-semibold">Simpan</button>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-[#6d3b9e] text-white font-semibold">Simpan</button>
           </div>
         </form>
       `);
@@ -3834,7 +3853,7 @@
       openModal(`
         <div class="flex items-center justify-between mb-4">
           <h3 class="text-base font-bold text-[#2e1647]">Top-up Tabungan Emas</h3>
-          <button type="button" onclick="closeModal()" class="text-[#8a6fb0] hover:text-[#523278] text-sm font-bold">✕</button>
+          <button type="button" onclick="closeModal()" class="text-[#6b4c91] hover:text-[#523278] text-sm font-bold">✕</button>
         </div>
         <form id="goldForm" class="space-y-3 text-xs">
           <div>
@@ -3890,7 +3909,7 @@
         <div class="space-y-4 text-xs">
           <div class="flex items-center justify-between">
             <h3 class="text-base font-bold text-[#2e1647]">Reset Riwayat Transaksi?</h3>
-            <button type="button" onclick="closeModal()" class="text-[#8a6fb0] hover:text-[#523278] text-sm font-bold">✕</button>
+            <button type="button" onclick="closeModal()" class="text-[#6b4c91] hover:text-[#523278] text-sm font-bold">✕</button>
           </div>
           <p class="text-[#523278]">Seluruh catatan di halaman <strong>Riwayat Transaksi</strong> (${state.transactions.length} catatan) akan dihapus agar bersih kembali. Saldo 4 wadah aset Anda saat ini tetap aman tidak berubah.</p>
           <label class="flex items-start gap-2 cursor-pointer select-none text-[11px] text-[#523278]">
@@ -3928,7 +3947,7 @@
         <div class="space-y-4 text-xs">
           <div class="flex items-center justify-between">
             <h3 class="text-base font-bold text-[#2e1647]">Reset &amp; Mulai Bersih</h3>
-            <button type="button" onclick="closeModal()" class="text-[#8a6fb0] hover:text-[#523278] text-sm font-bold">✕</button>
+            <button type="button" onclick="closeModal()" class="text-[#6b4c91] hover:text-[#523278] text-sm font-bold">✕</button>
           </div>
           <p class="text-[#523278]">Pilih jenis reset yang Anda inginkan:</p>
           <div class="p-3.5 rounded-xl bg-rose-50 border border-rose-200 space-y-2">
@@ -4027,7 +4046,7 @@
             <h3 class="text-base font-bold text-[#2e1647]">🛡️ Tahan Jajan (Uang Terselamatkan)</h3>
             <p class="text-[11px] text-[#6b4c91]">Catat pengeluaran impulsif yang berhasil Anda batalkan! Total terselamatkan: <strong class="text-emerald-700">${formatRp(gami.savedJajan.totalSaved)}</strong></p>
           </div>
-          <button type="button" onclick="closeModal()" class="text-[#8a6fb0] hover:text-[#523278] text-sm font-bold">✕</button>
+          <button type="button" onclick="closeModal()" class="text-[#6b4c91] hover:text-[#523278] text-sm font-bold">✕</button>
         </div>
         <form id="tahanJajanForm" class="space-y-3 text-xs">
           <div>
@@ -4112,7 +4131,7 @@
             <h3 class="text-base font-bold text-[#2e1647]">⚡ Checklist Awal Bulan / Payday (1-Klik)</h3>
             <p class="text-[11px] text-[#6b4c91]">Centang pos gaji &amp; pengeluaran rutin bulan ini, lalu catat sekaligus.</p>
           </div>
-          <button type="button" onclick="closeModal()" class="text-[#8a6fb0] hover:text-[#523278] text-sm font-bold">✕</button>
+          <button type="button" onclick="closeModal()" class="text-[#6b4c91] hover:text-[#523278] text-sm font-bold">✕</button>
         </div>
         <div id="paydayListBox" class="space-y-2 max-h-64 overflow-y-auto pr-1">${renderListHtml()}</div>
         <form id="addPaydayItemForm" class="mt-3 pt-3 border-t border-[#c7a6eb]/70 grid grid-cols-1 sm:grid-cols-4 gap-2 text-xs">
@@ -4243,7 +4262,7 @@
             <h3 class="text-base font-bold text-[#2e1647]">🎁 Klaim Bonus Hemat Mingguan</h3>
             <p class="text-[11px] text-[#6b4c91]">Minggu mulai ${escapeHtml(sum.weekStr)} • Sisa hemat terhitung: ${formatRp(weekSaved)}</p>
           </div>
-          <button type="button" onclick="closeModal()" class="text-[#8a6fb0] hover:text-[#523278] text-sm font-bold">✕</button>
+          <button type="button" onclick="closeModal()" class="text-[#6b4c91] hover:text-[#523278] text-sm font-bold">✕</button>
         </div>
         <form id="claimRewardForm" class="space-y-3 text-xs">
           <div class="grid grid-cols-2 gap-3">
@@ -4356,7 +4375,7 @@
             <h3 class="text-base font-bold text-[#2e1647]">🛍️ Pakai Saldo Self-Reward</h3>
             <p class="text-[11px] text-[#6b4c91]">Saldo tersedia: <strong class="text-pink-700">${formatRp(reward.balance)}</strong></p>
           </div>
-          <button type="button" onclick="closeModal()" class="text-[#8a6fb0] hover:text-[#523278] text-sm font-bold">✕</button>
+          <button type="button" onclick="closeModal()" class="text-[#6b4c91] hover:text-[#523278] text-sm font-bold">✕</button>
         </div>
         <form id="useRewardForm" class="space-y-3 text-xs">
           <div>
@@ -4423,7 +4442,7 @@
       openModal(`
         <div class="flex items-center justify-between mb-3">
           <h3 class="text-base font-bold text-[#2e1647]">🎁 Riwayat Dompet Self-Reward</h3>
-          <button type="button" onclick="closeModal()" class="text-[#8a6fb0] hover:text-[#523278] text-sm font-bold">✕</button>
+          <button type="button" onclick="closeModal()" class="text-[#6b4c91] hover:text-[#523278] text-sm font-bold">✕</button>
         </div>
         <div class="grid grid-cols-2 gap-2 mb-3 text-xs">
           <div class="p-2.5 rounded-xl bg-pink-50 border border-pink-200">
@@ -4437,7 +4456,7 @@
         </div>
         <div class="space-y-2 max-h-72 overflow-y-auto text-xs">
           ${reward.logs.length === 0
-            ? '<p class="text-center text-[#8a6fb0] py-4">Belum ada riwayat Self-Reward.</p>'
+            ? '<p class="text-center text-[#6b4c91] py-4">Belum ada riwayat Self-Reward.</p>'
             : reward.logs.map(l => `
               <div class="flex items-center justify-between p-2.5 rounded-xl border border-[#c7a6eb]/70 bg-[#c7a6eb]/15">
                 <div>
@@ -4469,7 +4488,7 @@
             <h3 class="text-base font-bold text-[#2e1647]">Atur Ulang / Koreksi Saldo</h3>
             <p class="text-[11px] text-[#6b4c91]">Sesuaikan saldo asli keempat wadah aset Anda saat ini.</p>
           </div>
-          <button type="button" onclick="closeModal()" class="text-[#8a6fb0] hover:text-[#523278] text-sm font-bold">✕</button>
+          <button type="button" onclick="closeModal()" class="text-[#6b4c91] hover:text-[#523278] text-sm font-bold">✕</button>
         </div>
         <form id="aturSaldoForm" class="space-y-3 text-xs">
           <div class="p-3 rounded-xl bg-[#c7a6eb]/25 border border-[#c7a6eb]/70 flex items-center justify-between gap-2">
@@ -4504,7 +4523,7 @@
           </label>
           <div class="flex justify-end gap-2 pt-2">
             <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-[#c7a6eb]/70 text-[#523278] font-semibold">Batal</button>
-            <button type="submit" class="px-4 py-2 rounded-xl bg-[#c7a6eb]/200 hover:bg-rose-700 text-white font-semibold">Simpan Saldo</button>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-[#6d3b9e] hover:bg-[#582c85] text-white font-semibold">Simpan Saldo</button>
           </div>
         </form>
       `);
@@ -4539,6 +4558,25 @@
     document.getElementById('btnOpenCekBank').addEventListener('click', () => openCekBankModal());
     document.getElementById('btnOpenAturSaldo').addEventListener('click', openAturSaldoModal);
     document.getElementById('btnPrivacyMode').addEventListener('click', togglePrivacyMode);
+    const btnHeaderTools = document.getElementById('btnHeaderTools');
+    const headerToolsMenu = document.getElementById('headerToolsMenu');
+    if (btnHeaderTools && headerToolsMenu) {
+      btnHeaderTools.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const isHidden = headerToolsMenu.classList.toggle('hidden');
+        btnHeaderTools.setAttribute('aria-expanded', String(!isHidden));
+      });
+      headerToolsMenu.addEventListener('click', () => {
+        headerToolsMenu.classList.add('hidden');
+        btnHeaderTools.setAttribute('aria-expanded', 'false');
+      });
+      document.addEventListener('click', (e) => {
+        if (!e.target.closest('#headerToolsWrap')) {
+          headerToolsMenu.classList.add('hidden');
+          btnHeaderTools.setAttribute('aria-expanded', 'false');
+        }
+      });
+    }
     document.getElementById('btnSideAturSaldo').addEventListener('click', () => {
       if (window.innerWidth < 1024) {
         document.getElementById('sidebarNav').classList.add('hidden');
