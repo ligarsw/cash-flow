@@ -1218,22 +1218,30 @@
                 <h3 class="text-sm font-bold text-[#2e1647]">Arus Kas Pribadi &amp; Proporsi Kategori</h3>
                 <p class="text-xs text-[#6b4c91]">Mutasi PNBP otomatis dikecualikan agar grafik tetap akurat</p>
               </div>
-              <div class="flex items-center gap-3 text-xs">
-                <select onchange="window._selectedMonth=this.value; render();" class="border border-[#9c6ade]/60 rounded-lg px-2 py-1 text-xs font-semibold text-[#3c1e5e] bg-[#c7a6eb]/20">
+              <div class="flex flex-wrap items-center gap-2 text-xs">
+                <select onchange="window._selectedMonth=this.value; render();" class="border border-[#9c6ade]/60 rounded-xl px-2.5 py-1.5 text-xs font-semibold text-[#3c1e5e] bg-[#f9f5ff] focus:outline-none focus:ring-2 focus:ring-[#9c6ade]">
                   ${availMonths.map(m => `<option value="${m}" ${m === selMonth ? 'selected' : ''}>${m}</option>`).join('')}
                 </select>
-                <div>
-                  <span class="text-[#6b4c91]">Selisih:</span>
-                  <strong class="${sum.monthIncome - sum.monthExpense >= 0 ? 'text-emerald-600' : 'text-rose-600'}">${formatRp(sum.monthIncome - sum.monthExpense)}</strong>
-                </div>
+                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full font-semibold ${sum.monthIncome - sum.monthExpense >= 0 ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-rose-50 text-rose-700 border border-rose-200'}">
+                  <span>${sum.monthIncome - sum.monthExpense >= 0 ? 'Surplus' : 'Defisit'}:</span>
+                  <strong>${sum.monthIncome - sum.monthExpense >= 0 ? '+' : ''}${formatRp(sum.monthIncome - sum.monthExpense)}</strong>
+                </span>
               </div>
             </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div class="relative h-56">
-                <canvas id="cashflowChart"></canvas>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-5 items-start">
+              <div class="space-y-1.5">
+                <div class="text-[11px] font-semibold uppercase tracking-wider text-[#6b4c91]">Ringkasan Arus Kas</div>
+                <div class="relative h-56">
+                  <canvas id="cashflowChart"></canvas>
+                </div>
               </div>
-              <div class="relative h-56">
-                <canvas id="categoryDonutChart"></canvas>
+              <div class="space-y-2.5">
+                <div class="text-[11px] font-semibold uppercase tracking-wider text-[#6b4c91]">Proporsi Pengeluaran (Top 5)</div>
+                <div class="relative h-40">
+                  <canvas id="categoryDonutChart"></canvas>
+                  <div id="donutCenterText" class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center px-4"></div>
+                </div>
+                <div id="categoryDonutLegend" class="space-y-1.5 text-xs"></div>
               </div>
             </div>
           </div>
@@ -1346,42 +1354,114 @@
         .slice(0, limit);
     }
 
+    function formatShortRp(val) {
+      if (state?.settings?.privacyMode) return '••';
+      const abs = Math.abs(Number(val || 0));
+      if (abs >= 1000000) return (val / 1000000).toFixed(1).replace('.', ',') + ' jt';
+      if (abs >= 1000) return Math.round(val / 1000) + ' rb';
+      return String(Math.round(val || 0));
+    }
+
     function renderCashflowChart(sum) {
       const canvas = document.getElementById('cashflowChart');
       if (!canvas || typeof Chart === 'undefined') return;
       if (cashflowChartInstance) cashflowChartInstance.destroy();
 
-      cashflowChartInstance = new Chart(canvas.getContext('2d'), {
+      const ctx = canvas.getContext('2d');
+      const makeGrad = (topColor, bottomColor) => {
+        const g = ctx.createLinearGradient(0, 0, 0, 220);
+        g.addColorStop(0, topColor);
+        g.addColorStop(1, bottomColor);
+        return g;
+      };
+
+      const barValueLabels = {
+        id: 'barValueLabels',
+        afterDatasetsDraw(chart) {
+          const { ctx: c } = chart;
+          const meta = chart.getDatasetMeta(0);
+          const dataset = chart.data.datasets[0];
+          c.save();
+          c.font = '700 10px Inter, sans-serif';
+          c.fillStyle = '#3c1e5e';
+          c.textAlign = 'center';
+          c.textBaseline = 'bottom';
+          meta.data.forEach((bar, idx) => {
+            const val = dataset.data[idx] || 0;
+            c.fillText(formatShortRp(val), bar.x, bar.y - 5);
+          });
+          c.restore();
+        }
+      };
+
+      cashflowChartInstance = new Chart(ctx, {
         type: 'bar',
         data: {
-          labels: ['Income', 'Pengeluaran', 'Cicilan/Blj', 'Tabungan+Emas'],
+          labels: ['Income', 'Keluar', 'Cicilan', 'Tabungan'],
           datasets: [{
             label: 'Nominal (Rp)',
             data: [sum.monthIncome, sum.monthExpense, sum.monthlyInstallmentsTotal + sum.totalCcMin, sum.totalSavings],
-            backgroundColor: ['#582c85', '#e11d48', '#f59e0b', '#10b981'],
-            borderRadius: 8
+            backgroundColor: [
+              makeGrad('#6d3b9e', '#9c6ade'),
+              makeGrad('#e11d48', '#fb7185'),
+              makeGrad('#d97706', '#fbbf24'),
+              makeGrad('#059669', '#34d399')
+            ],
+            borderRadius: { topLeft: 10, topRight: 10 },
+            borderSkipped: 'bottom',
+            maxBarThickness: 44
           }]
         },
         options: {
           responsive: true,
           maintainAspectRatio: false,
+          layout: { padding: { top: 20 } },
           plugins: {
-            legend: { display: false }
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: '#2e1647',
+              padding: 10,
+              cornerRadius: 10,
+              callbacks: {
+                label: (item) => ` ${formatRp(item.raw)}`
+              }
+            }
           },
           scales: {
+            x: {
+              grid: { display: false },
+              border: { display: false },
+              ticks: {
+                color: '#3c1e5e',
+                font: { size: 11, weight: '600' },
+                maxRotation: 0,
+                minRotation: 0
+              }
+            },
             y: {
               beginAtZero: true,
+              border: { display: false },
+              grid: {
+                color: 'rgba(199, 166, 235, 0.35)',
+                tickLength: 0
+              },
               ticks: {
-                callback: v => state?.settings?.privacyMode ? 'Rp ••' : 'Rp ' + (v / 1000000).toFixed(1) + 'jt'
+                color: '#6b4c91',
+                font: { size: 10 },
+                maxTicksLimit: 5,
+                callback: v => state?.settings?.privacyMode ? 'Rp ••' : 'Rp ' + (v / 1000000).toFixed(0) + 'jt'
               }
             }
           }
-        }
+        },
+        plugins: [barValueLabels]
       });
     }
 
     function renderCategoryDonutChart(targetMonth) {
       const canvas = document.getElementById('categoryDonutChart');
+      const centerEl = document.getElementById('donutCenterText');
+      const legendEl = document.getElementById('categoryDonutLegend');
       if (!canvas || typeof Chart === 'undefined') return;
       if (categoryDonutInstance) categoryDonutInstance.destroy();
 
@@ -1392,9 +1472,50 @@
           const k = t.category || 'Lainnya';
           map[k] = (map[k] || 0) + Number(t.amount || 0);
         });
-      const labels = Object.keys(map);
-      const data = Object.values(map);
-      const hasData = data.some(v => v > 0);
+
+      const entries = Object.entries(map)
+        .filter(([, v]) => v > 0)
+        .sort((a, b) => b[1] - a[1]);
+
+      const total = entries.reduce((s, [, v]) => s + v, 0);
+      const hasData = total > 0;
+
+      let grouped = entries.slice(0, 5);
+      if (entries.length > 5) {
+        const othersSum = entries.slice(5).reduce((s, [, v]) => s + v, 0);
+        grouped.push([`Lainnya (${entries.length - 5} pos)`, othersSum]);
+      }
+
+      const palette = ['#6d3b9e', '#e11d48', '#f59e0b', '#10b981', '#0ea5e9', '#94a3b8'];
+      const labels = grouped.map(([k]) => k);
+      const data = grouped.map(([, v]) => v);
+
+      if (centerEl) {
+        centerEl.innerHTML = hasData
+          ? `<span class="text-[10px] font-semibold uppercase tracking-wide text-[#6b4c91]">Total Keluar</span>
+             <span class="text-sm font-extrabold text-[#2e1647] leading-tight mt-0.5">${state?.settings?.privacyMode ? 'Rp •••' : 'Rp ' + formatShortRp(total)}</span>`
+          : `<span class="text-[11px] font-semibold text-[#6b4c91]">Belum ada<br/>pengeluaran</span>`;
+      }
+
+      if (legendEl) {
+        legendEl.innerHTML = hasData
+          ? grouped.map(([label, val], idx) => {
+              const pct = ((val / total) * 100).toFixed(1);
+              return `
+                <div class="flex items-center justify-between gap-2 py-0.5">
+                  <div class="flex items-center gap-2 min-w-0">
+                    <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${palette[idx % palette.length]};"></span>
+                    <span class="truncate text-[#2e1647] font-medium">${escapeHtml(label)}</span>
+                  </div>
+                  <div class="shrink-0 text-right">
+                    <span class="font-bold text-[#2e1647]">${formatRp(val)}</span>
+                    <span class="text-[10px] text-[#6b4c91] ml-1">${pct}%</span>
+                  </div>
+                </div>
+              `;
+            }).join('')
+          : '<p class="text-center text-[11px] text-[#6b4c91]">Catat pengeluaran untuk melihat proporsi kategori.</p>';
+      }
 
       categoryDonutInstance = new Chart(canvas.getContext('2d'), {
         type: 'doughnut',
@@ -1402,21 +1523,30 @@
           labels: hasData ? labels : ['Belum ada pengeluaran'],
           datasets: [{
             data: hasData ? data : [1],
-            backgroundColor: hasData
-              ? ['#582c85', '#e11d48', '#f59e0b', '#10b981', '#84cc16', '#f97316', '#0d9488']
-              : ['#ecfccb'],
+            backgroundColor: hasData ? palette.slice(0, grouped.length) : ['#ede9fe'],
             borderWidth: 2,
-            borderColor: '#ffffff'
+            borderColor: '#ffffff',
+            borderRadius: hasData ? 6 : 0,
+            hoverOffset: hasData ? 6 : 0
           }]
         },
         options: {
           responsive: true,
           maintainAspectRatio: false,
-          cutout: '62%',
+          cutout: '70%',
           plugins: {
-            legend: {
-              position: 'bottom',
-              labels: { boxWidth: 10, font: { size: 10 } }
+            legend: { display: false },
+            tooltip: {
+              enabled: hasData,
+              backgroundColor: '#2e1647',
+              padding: 10,
+              cornerRadius: 10,
+              callbacks: {
+                label: (item) => {
+                  const pct = total > 0 ? ((item.raw / total) * 100).toFixed(1) : '0.0';
+                  return ` ${formatRp(item.raw)} (${pct}%)`;
+                }
+              }
             }
           }
         }
