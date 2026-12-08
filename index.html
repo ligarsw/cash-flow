@@ -13,17 +13,74 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap');
     body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      background-color: #f9f5ff;
+      background-color: #f8f5fc;
+      background-image:
+        radial-gradient(at 0% 0%, rgba(199, 166, 235, 0.24) 0px, transparent 48%),
+        radial-gradient(at 100% 10%, rgba(156, 106, 222, 0.14) 0px, transparent 45%),
+        radial-gradient(at 50% 100%, rgba(233, 213, 255, 0.25) 0px, transparent 50%);
+      background-attachment: fixed;
       color: #2e1647;
       font-variant-numeric: tabular-nums;
+      -webkit-font-smoothing: antialiased;
+    }
+    h1, h2, h3, h4, .font-extrabold, .text-xl, .text-2xl {
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+      letter-spacing: -0.02em;
+    }
+    .nav-item {
+      position: relative;
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
     }
     .nav-item.active {
-      background-color: rgba(199, 166, 235, 0.28);
+      background: linear-gradient(90deg, rgba(255, 255, 255, 0.20), rgba(199, 166, 235, 0.12));
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 4px 12px rgba(20, 8, 36, 0.18);
       color: #ffffff;
       font-weight: 600;
+    }
+    .nav-item.active::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 22%;
+      bottom: 22%;
+      width: 3.5px;
+      border-radius: 9999px;
+      background: #e9d5ff;
+      box-shadow: 0 0 8px rgba(233, 213, 255, 0.8);
+    }
+    /* Premium Card Surface & Micro-elevation */
+    main section.bg-white,
+    main div.bg-white.rounded-2xl {
+      box-shadow: 0 1px 2px rgba(46, 22, 71, 0.04), 0 10px 28px -12px rgba(109, 59, 158, 0.14);
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, border-color 0.22s ease;
+    }
+    main .asset-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 10px rgba(46, 22, 71, 0.06), 0 16px 32px -12px rgba(109, 59, 158, 0.22);
+      border-color: rgba(156, 106, 222, 0.65);
+    }
+    /* Premium Modal & View Transitions */
+    #viewContainer > * {
+      animation: viewFadeIn 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #modalOverlay {
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+    }
+    #modalContent {
+      animation: modalPop 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: 0 24px 60px -15px rgba(35, 16, 58, 0.35), 0 0 0 1px rgba(199, 166, 235, 0.45);
+    }
+    @keyframes viewFadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes modalPop {
+      from { opacity: 0; transform: scale(0.96) translateY(8px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
     }
     .custom-scroll::-webkit-scrollbar {
       width: 6px;
@@ -75,7 +132,7 @@
     #meowMascot.cat-happy .cat-float { animation: catHappyBounce 0.7s ease-in-out 2; }
     #meowMascot.cat-busy .cat-pencil-hand { animation-duration: 0.45s; }
     @media (prefers-reduced-motion: reduce) {
-      .cat-float, .cat-tail, .cat-eye, .cat-pencil-hand, .cat-ear-r, .cat-sparkle {
+      .cat-float, .cat-tail, .cat-eye, .cat-pencil-hand, .cat-ear-r, .cat-sparkle, #viewContainer > *, #modalContent {
         animation: none !important;
       }
     }
@@ -84,7 +141,7 @@
 <body class="min-h-screen flex flex-col lg:flex-row">
 
   <!-- Sidebar Desktop / Header Mobile -->
-  <aside class="bg-gradient-to-b from-[#6d3b9e] via-[#51287c] to-[#2e1647] text-[#f5eeff] w-full lg:w-64 lg:min-h-screen flex-shrink-0 flex flex-col justify-between">
+  <aside class="bg-gradient-to-b from-[#5b2c8f] via-[#3c1e5e] to-[#23103a] text-[#f5eeff] w-full lg:w-64 lg:min-h-screen flex-shrink-0 flex flex-col justify-between shadow-[4px_0_24px_-8px_rgba(35,16,58,0.35)]">
     <div>
       <div class="px-5 py-4 flex items-center justify-between border-b border-white/15">
         <div class="flex items-center gap-2.5">
@@ -227,25 +284,25 @@
   <!-- Main Content -->
   <main class="flex-1 min-w-0 flex flex-col">
     <!-- Top Action Bar -->
-    <header class="bg-white/95 backdrop-blur border-b border-[#c7a6eb]/70 px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-2.5 sticky top-0 z-20">
+    <header class="bg-white/85 backdrop-blur-md border-b border-[#c7a6eb]/60 shadow-[0_4px_20px_-10px_rgba(46,22,71,0.14)] px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-2.5 sticky top-0 z-20">
       <div class="min-w-0">
-        <h2 id="pageTitle" class="text-base sm:text-xl font-bold text-[#2e1647] truncate">Dashboard Keuangan</h2>
+        <h2 id="pageTitle" class="text-base sm:text-xl font-extrabold text-[#2e1647] truncate">Dashboard Keuangan</h2>
         <p id="pageSubtitle" class="text-xs text-[#6b4c91] hidden sm:block">Pantau 4 wadah aset, arus kas bersih, kewajiban, dan setoran PNBP harian</p>
       </div>
       <div class="flex items-center gap-2">
-        <button type="button" id="btnPrivacyMode" class="px-2.5 py-2 rounded-xl border border-[#c7a6eb]/70 bg-white hover:bg-[#c7a6eb]/15 text-[#3c1e5e] text-xs sm:text-sm font-medium flex items-center gap-1.5 transition" title="Sembunyikan / Tampilkan Saldo">
+        <button type="button" id="btnPrivacyMode" class="px-2.5 py-2 rounded-xl border border-[#c7a6eb]/70 bg-white/90 hover:bg-[#f9f5ff] text-[#3c1e5e] text-xs sm:text-sm font-medium flex items-center gap-1.5 shadow-sm transition" title="Sembunyikan / Tampilkan Saldo">
           <i data-lucide="eye" class="w-4 h-4 text-[#6d3b9e]"></i>
           <span class="hidden md:inline" id="privacyBtnLabel">Privasi</span>
         </button>
 
         <!-- Dropdown Alat / Utilitas -->
         <div class="relative" id="headerToolsWrap">
-          <button type="button" id="btnHeaderTools" class="px-3 py-2 rounded-xl border border-[#c7a6eb]/70 bg-white hover:bg-[#c7a6eb]/15 text-[#3c1e5e] text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition" aria-expanded="false" aria-haspopup="true">
+          <button type="button" id="btnHeaderTools" class="px-3 py-2 rounded-xl border border-[#c7a6eb]/70 bg-white/90 hover:bg-[#f9f5ff] text-[#3c1e5e] text-xs sm:text-sm font-semibold flex items-center gap-1.5 shadow-sm transition" aria-expanded="false" aria-haspopup="true">
             <i data-lucide="sliders-horizontal" class="w-4 h-4 text-[#6d3b9e]"></i>
             <span>Alat</span>
             <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-[#6b4c91]"></i>
           </button>
-          <div id="headerToolsMenu" class="hidden absolute right-0 mt-2 w-56 rounded-2xl bg-white border border-[#c7a6eb] shadow-xl p-1.5 space-y-1 z-30">
+          <div id="headerToolsMenu" class="hidden absolute right-0 mt-2 w-56 rounded-2xl bg-white/95 backdrop-blur-md border border-[#c7a6eb] shadow-[0_16px_40px_-10px_rgba(46,22,71,0.22)] p-1.5 space-y-1 z-30">
             <button type="button" id="btnHeaderCloudSync" class="w-full px-3 py-2 rounded-xl hover:bg-[#f9f5ff] text-[#3c1e5e] text-xs font-semibold flex items-center gap-2 text-left transition">
               <i data-lucide="cloud" class="w-4 h-4 text-[#6d3b9e]"></i>
               <span id="headerCloudLabel">Sinkron Cloud</span>
@@ -265,11 +322,11 @@
           </div>
         </div>
 
-        <button type="button" id="btnOpenTxModal" class="px-3.5 py-2 rounded-xl bg-[#6d3b9e] hover:bg-[#582c85] text-white text-xs sm:text-sm font-semibold flex items-center gap-1.5 shadow-sm transition">
+        <button type="button" id="btnOpenTxModal" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-[#6d3b9e] to-[#582c85] hover:from-[#582c85] hover:to-[#3c1e5e] text-white text-xs sm:text-sm font-semibold flex items-center gap-1.5 shadow-md shadow-[#6d3b9e]/25 transition">
           <i data-lucide="plus" class="w-4 h-4"></i>
           <span>Transaksi</span>
         </button>
-        <button type="button" id="btnOpenPnbpModal" class="px-3.5 py-2 rounded-xl bg-[#9c6ade] hover:bg-[#8552cc] text-white text-xs sm:text-sm font-semibold flex items-center gap-1.5 shadow-sm transition">
+        <button type="button" id="btnOpenPnbpModal" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-[#9c6ade] to-[#7c3aed] hover:from-[#8552cc] hover:to-[#6d28d9] text-white text-xs sm:text-sm font-semibold flex items-center gap-1.5 shadow-md shadow-[#9c6ade]/25 transition">
           <i data-lucide="landmark" class="w-4 h-4"></i>
           <span class="hidden sm:inline">Setor PNBP</span>
           <span class="sm:hidden">PNBP</span>
@@ -1062,13 +1119,16 @@
         ` : ''}
 
         <!-- Smart Quick-Bar (Catat 1 Baris) -->
-        <section class="bg-white rounded-2xl p-3.5 border border-[#c7a6eb]/70 shadow-sm">
+        <section class="bg-white/95 backdrop-blur rounded-2xl p-3 border border-[#c7a6eb]/70">
           <form onsubmit="handleSmartQuickBar(event)" class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 text-xs">
             <div class="flex items-center gap-2 flex-1 min-w-0">
-              <span class="px-2 py-1 rounded-lg bg-[#f9f5ff] border border-[#c7a6eb] text-[#6d3b9e] font-bold shrink-0">⚡ Cepat</span>
-              <input id="smartQuickInput" type="text" placeholder="Ketik misal: bensin 35rb tunai / alfamart 68.300 / bonus 200rb" class="w-full border border-[#c7a6eb] rounded-xl px-3 py-2 text-xs text-[#2e1647] focus:outline-none focus:ring-2 focus:ring-[#9c6ade]" />
+              <span class="px-2.5 py-1.5 rounded-xl bg-gradient-to-r from-[#f5eeff] to-[#ede9fe] border border-[#c7a6eb] text-[#582c85] font-bold shrink-0 flex items-center gap-1">
+                <i data-lucide="zap" class="w-3.5 h-3.5 text-[#6d3b9e]"></i>
+                <span>Cepat</span>
+              </span>
+              <input id="smartQuickInput" type="text" placeholder="Ketik 1 baris: bensin 35rb tunai / alfamart 68.300 / bonus 200rb" class="w-full bg-[#faf7ff] border border-[#c7a6eb]/80 rounded-xl px-3.5 py-2 text-xs text-[#2e1647] placeholder-[#8b6db0] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#9c6ade] transition" />
             </div>
-            <button type="submit" class="px-4 py-2 rounded-xl bg-[#6d3b9e] hover:bg-[#582c85] text-white font-semibold shrink-0 transition">Catat Cepat</button>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-gradient-to-r from-[#6d3b9e] to-[#582c85] hover:from-[#582c85] hover:to-[#3c1e5e] text-white font-semibold shrink-0 shadow-sm shadow-[#6d3b9e]/20 transition">Catat Cepat</button>
           </form>
         </section>
 
@@ -1076,47 +1136,67 @@
         <section class="space-y-3">
           <div class="flex items-center justify-between">
             <h3 class="text-xs font-bold uppercase tracking-wider text-[#6b4c91]">4 Wadah Aset Saat Ini</h3>
-            <button type="button" onclick="openAturSaldoModal()" class="text-xs font-semibold text-rose-600 hover:text-rose-700 flex items-center gap-1 transition">
+            <button type="button" onclick="openAturSaldoModal()" class="text-xs font-semibold text-[#6d3b9e] hover:text-[#3c1e5e] flex items-center gap-1 transition">
               <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>
               <span>Atur / Koreksi Saldo</span>
             </button>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-          <div class="bg-white rounded-2xl p-4 border border-[#c7a6eb]/70 border-l-4 border-l-[#6d3b9e] shadow-sm">
-            <div class="flex items-center justify-between text-xs text-[#6b4c91] mb-1">
-              <span class="font-medium">1. Rekening Utama</span>
-              <span class="px-2 py-0.5 rounded-full bg-[#c7a6eb]/20 text-[#2e1647] font-medium">Operasional</span>
+          <div class="asset-card bg-white rounded-2xl p-4 border border-[#c7a6eb]/60 border-t-4 border-t-[#6d3b9e]">
+            <div class="flex items-center justify-between gap-2 mb-2.5">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="w-8 h-8 rounded-xl bg-[#f5eeff] text-[#6d3b9e] flex items-center justify-center shrink-0">
+                  <i data-lucide="landmark" class="w-4 h-4"></i>
+                </span>
+                <span class="text-xs font-semibold text-[#3c1e5e] truncate">1. Rek. Utama</span>
+              </div>
+              <span class="px-2 py-0.5 rounded-full bg-[#f5eeff] text-[#582c85] text-[10px] font-semibold shrink-0">Operasional</span>
             </div>
-            <div class="text-xl font-bold text-[#2e1647]">${formatRp(acc.rekeningUtama)}</div>
+            <div class="text-xl font-extrabold text-[#2e1647] tracking-tight">${formatRp(acc.rekeningUtama)}</div>
             <p class="text-[11px] text-[#6b4c91] mt-1">Gaji, cicilan, &amp; jalur setor PNBP</p>
           </div>
 
-          <div class="bg-white rounded-2xl p-4 border border-[#c7a6eb]/70 border-l-4 border-l-rose-400 shadow-sm">
-            <div class="flex items-center justify-between text-xs text-[#6b4c91] mb-1">
-              <span class="font-medium">2. Dompet Tunai</span>
-              <span class="px-2 py-0.5 rounded-full bg-purple-50 text-purple-700 font-medium">Uang Fisik</span>
+          <div class="asset-card bg-white rounded-2xl p-4 border border-[#c7a6eb]/60 border-t-4 border-t-rose-400">
+            <div class="flex items-center justify-between gap-2 mb-2.5">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="w-8 h-8 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
+                  <i data-lucide="wallet" class="w-4 h-4"></i>
+                </span>
+                <span class="text-xs font-semibold text-[#3c1e5e] truncate">2. Dompet Tunai</span>
+              </div>
+              <span class="px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 text-[10px] font-semibold shrink-0">Fisik</span>
             </div>
-            <div class="text-xl font-bold text-[#2e1647]">${formatRp(acc.dompetTunai)}</div>
+            <div class="text-xl font-extrabold text-[#2e1647] tracking-tight">${formatRp(acc.dompetTunai)}</div>
             <p class="text-[11px] ${needCashDeposit ? 'text-amber-600 font-semibold' : 'text-[#6b4c91]'} mt-1">
-              ${needCashDeposit ? 'Melebihi batas aman — waktunya setor tunai ke bank' : 'Termasuk uang pengganti PNBP'}
+              ${needCashDeposit ? 'Melebihi batas aman — setor tunai ke bank' : 'Termasuk uang pengganti PNBP'}
             </p>
           </div>
 
-          <div class="bg-white rounded-2xl p-4 border border-[#c7a6eb]/70 border-l-4 border-l-violet-500 shadow-sm">
-            <div class="flex items-center justify-between text-xs text-[#6b4c91] mb-1">
-              <span class="font-medium">3. Rekening Tabungan</span>
-              <span class="px-2 py-0.5 rounded-full bg-violet-50 text-violet-700 font-medium">Fleksibel</span>
+          <div class="asset-card bg-white rounded-2xl p-4 border border-[#c7a6eb]/60 border-t-4 border-t-violet-500">
+            <div class="flex items-center justify-between gap-2 mb-2.5">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="w-8 h-8 rounded-xl bg-violet-50 text-violet-600 flex items-center justify-center shrink-0">
+                  <i data-lucide="piggy-bank" class="w-4 h-4"></i>
+                </span>
+                <span class="text-xs font-semibold text-[#3c1e5e] truncate">3. Rek. Tabungan</span>
+              </div>
+              <span class="px-2 py-0.5 rounded-full bg-violet-50 text-violet-700 text-[10px] font-semibold shrink-0">Darurat</span>
             </div>
-            <div class="text-xl font-bold text-[#2e1647]">${formatRp(acc.rekeningTabungan)}</div>
-            <p class="text-[11px] text-[#6b4c91] mt-1">Simpanan &amp; dapat dipakai transaksi</p>
+            <div class="text-xl font-extrabold text-[#2e1647] tracking-tight">${formatRp(acc.rekeningTabungan)}</div>
+            <p class="text-[11px] text-[#6b4c91] mt-1">Simpanan &amp; dana darurat fleksibel</p>
           </div>
 
-          <div class="bg-white rounded-2xl p-4 border border-[#c7a6eb]/70 border-l-4 border-l-amber-500 shadow-sm">
-            <div class="flex items-center justify-between text-xs text-[#6b4c91] mb-1">
-              <span class="font-medium">4. Tabungan Emas</span>
-              <span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 font-medium">${Number(acc.tabunganEmasGram).toFixed(2)} gr</span>
+          <div class="asset-card bg-white rounded-2xl p-4 border border-[#c7a6eb]/60 border-t-4 border-t-amber-500">
+            <div class="flex items-center justify-between gap-2 mb-2.5">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="w-8 h-8 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+                  <i data-lucide="coins" class="w-4 h-4"></i>
+                </span>
+                <span class="text-xs font-semibold text-[#3c1e5e] truncate">4. Tabungan Emas</span>
+              </div>
+              <span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 text-[10px] font-bold shrink-0">${Number(acc.tabunganEmasGram).toFixed(2)} gr</span>
             </div>
-            <div class="text-xl font-bold text-[#2e1647]">${formatRp(acc.tabunganEmasRp)}</div>
+            <div class="text-xl font-extrabold text-[#2e1647] tracking-tight">${formatRp(acc.tabunganEmasRp)}</div>
             <p class="text-[11px] text-[#6b4c91] mt-1">Aset emas &amp; progres cicilan emas</p>
           </div>
           </div>
@@ -1124,7 +1204,7 @@
 
         <!-- Advisor Banner & Weekly Cap -->
         <section class="grid grid-cols-1 lg:grid-cols-3 gap-4">
-          <div class="lg:col-span-2 bg-white rounded-2xl p-5 border border-[#c7a6eb]/70 shadow-sm space-y-3">
+          <div class="lg:col-span-2 bg-white rounded-2xl p-5 border border-[#c7a6eb]/70 space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h3 class="text-sm font-bold text-[#2e1647]">Batas Biaya Hidup Mingguan (Anti-Minus)</h3>
@@ -1134,8 +1214,8 @@
                 ${weekPctRaw}% Terpakai (${weekPctRaw > 90 ? 'Merah: Rem!' : weekPctRaw >= 70 ? 'Kuning: Waspada' : 'Hijau: Aman'})
               </span>
             </div>
-            <div class="w-full h-3 bg-[#c7a6eb]/20 rounded-full overflow-hidden">
-              <div class="h-full ${weekColor} transition-all duration-300" style="width: ${weekPct}%"></div>
+            <div class="w-full h-3 bg-[#f5eeff] rounded-full overflow-hidden border border-[#c7a6eb]/40">
+              <div class="h-full ${weekColor} rounded-full transition-all duration-300" style="width: ${weekPct}%"></div>
             </div>
             <div class="flex flex-wrap items-center justify-between text-xs text-[#523278]">
               <span>Terpakai minggu ini: <strong class="text-[#2e1647]">${formatRp(sum.weekLivingSpent)}</strong></span>
@@ -1143,18 +1223,19 @@
             </div>
           </div>
 
-          <div class="bg-gradient-to-br from-[#6d3b9e] to-[#582c85] text-white rounded-2xl p-5 shadow-sm flex flex-col justify-between">
-            <div>
-              <div class="flex items-center justify-between text-xs text-[#6b4c91] mb-1">
-                <span>Kas Pribadi Bersih (Likuid)</span>
-                <span class="text-pink-300 font-medium">Non-PNBP</span>
+          <div class="relative overflow-hidden bg-gradient-to-br from-[#3c1e5e] via-[#5b2c8f] to-[#7c3aed] text-white rounded-2xl p-5 shadow-[0_14px_34px_-10px_rgba(91,44,143,0.45)] border border-white/15 flex flex-col justify-between">
+            <div class="pointer-events-none absolute -top-10 -right-10 w-32 h-32 rounded-full bg-white/10 blur-2xl"></div>
+            <div class="relative">
+              <div class="flex items-center justify-between text-xs text-[#e9d5ff] mb-1.5">
+                <span class="font-medium">Kas Pribadi Bersih (Likuid)</span>
+                <span class="px-2 py-0.5 rounded-full bg-white/15 text-[#f5eeff] text-[10px] font-semibold">Non-PNBP</span>
               </div>
-              <div class="text-2xl font-extrabold text-white">${formatRp(sum.netPersonalCash)}</div>
-              <p class="text-[11px] text-[#6b4c91] mt-1">Titipan PNBP belum disetor: <strong class="text-amber-300">${formatRp(sum.pendingPnbp)}</strong></p>
+              <div class="text-2xl font-extrabold text-white tracking-tight">${formatRp(sum.netPersonalCash)}</div>
+              <p class="text-[11px] text-[#e9d5ff]/90 mt-1.5">Titipan PNBP belum disetor: <strong class="text-amber-300">${formatRp(sum.pendingPnbp)}</strong></p>
             </div>
-            <div class="mt-4 pt-3 border-t border-[#6d3b9e]/50 flex items-center justify-between text-xs">
-              <span class="text-[#6b4c91]">Prioritas Lunas #1:</span>
-              <span class="font-semibold text-amber-300 truncate max-w-[170px]">${escapeHtml(priorityCard ? priorityCard.name : '-')}</span>
+            <div class="relative mt-4 pt-3 border-t border-white/15 flex items-center justify-between text-xs">
+              <span class="text-[#e9d5ff]/90">Prioritas Lunas #1:</span>
+              <span class="font-bold text-amber-300 truncate max-w-[170px]">${escapeHtml(priorityCard ? priorityCard.name : '-')}</span>
             </div>
           </div>
         </section>
