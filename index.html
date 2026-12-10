@@ -2019,6 +2019,18 @@
         showToast('Transaksi sistem/pindah saldo dapat dihapus lalu dicatat ulang agar saldo tetap sinkron.', 'warning');
         return;
       }
+      const expenseCats = Array.from(new Set(state.budgetItems.map(b => b.name).concat(['Belanja Konsumtif', 'Potongan', 'Lain-lain'])));
+      const incomeCats = ['Gaji Bulanan', 'Gaji / Tunjangan', 'Bonus / Lainnya', 'Hasil Usaha / Sampingan', 'Pengembalian Piutang', 'Lain-lain'];
+
+      const buildCatOptions = (typeVal, selectedVal) => {
+        const baseList = typeVal === 'income' ? [...incomeCats] : [...expenseCats];
+        if (selectedVal && !baseList.includes(selectedVal)) {
+          baseList.unshift(selectedVal);
+        }
+        return baseList.map(c => `<option value="${escapeHtml(c)}" ${c === selectedVal ? 'selected' : ''}>${escapeHtml(c)}</option>`).join('')
+          + `<option value="__custom__">+ Ketik Kategori Lain...</option>`;
+      };
+
       openModal(`
         <div class="flex items-center justify-between mb-4">
           <h3 class="text-base font-bold text-[#2e1647]">Edit Transaksi</h3>
@@ -2055,7 +2067,10 @@
           </div>
           <div>
             <label class="block font-semibold text-[#3c1e5e] mb-1">Kategori</label>
-            <input id="editTxCat" type="text" value="${escapeHtml(tx.category)}" required class="w-full border border-[#9c6ade]/60 rounded-xl px-3 py-2" />
+            <select id="editTxCat" class="w-full border border-[#9c6ade]/60 rounded-xl px-3 py-2 bg-white">
+              ${buildCatOptions(tx.type, tx.category)}
+            </select>
+            <input id="editTxCatCustom" type="text" placeholder="Ketik nama kategori baru..." class="hidden mt-2 w-full border border-[#9c6ade]/60 rounded-xl px-3 py-2" />
           </div>
           <div>
             <label class="block font-semibold text-[#3c1e5e] mb-1">Catatan</label>
@@ -2067,10 +2082,33 @@
           </div>
         </form>
       `);
+
+      const typeEl = document.getElementById('editTxType');
+      const catEl = document.getElementById('editTxCat');
+      const customCatEl = document.getElementById('editTxCatCustom');
+
+      typeEl.addEventListener('change', () => {
+        const currentVal = catEl.value === '__custom__' ? customCatEl.value.trim() : catEl.value;
+        catEl.innerHTML = buildCatOptions(typeEl.value, currentVal);
+        customCatEl.classList.toggle('hidden', catEl.value !== '__custom__');
+      });
+
+      catEl.addEventListener('change', () => {
+        const isCustom = catEl.value === '__custom__';
+        customCatEl.classList.toggle('hidden', !isCustom);
+        customCatEl.required = isCustom;
+        if (isCustom) customCatEl.focus();
+      });
+
       document.getElementById('editTxForm').addEventListener('submit', (e) => {
         e.preventDefault();
-        const newType = document.getElementById('editTxType').value;
+        const newType = typeEl.value;
         const newAcc = document.getElementById('editTxAcc').value;
+        const finalCat = catEl.value === '__custom__' ? customCatEl.value.trim() : catEl.value.trim();
+        if (!finalCat) {
+          showToast('Silakan pilih atau ketik nama kategori.', 'warning');
+          return;
+        }
         if (newType === 'income' && newAcc.startsWith('cc')) {
           showToast('Pemasukan tidak dapat masuk ke Kartu Kredit.', 'error');
           return;
@@ -2089,7 +2127,7 @@
         tx.date = document.getElementById('editTxDate').value;
         tx.account = newAcc;
         tx.amount = Math.max(1, Number(document.getElementById('editTxAmt').value) || 0);
-        tx.category = document.getElementById('editTxCat').value.trim();
+        tx.category = finalCat;
         tx.note = document.getElementById('editTxNote').value.trim();
         if (tx.type === 'income') {
           state.accounts[tx.account] = Number(state.accounts[tx.account] || 0) + tx.amount;
