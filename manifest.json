@@ -1,0 +1,26 @@
+{
+  "name": "MeowFlow — Smart Cash Flow",
+  "short_name": "MeowFlow",
+  "description": "Aplikasi Cash Flow Keuangan Pribadi, Smart Budget Anti-Minus, Arisan, Sinking Funds, & Jalur PNBP",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#23103a",
+  "theme_color": "#6d3b9e",
+  "lang": "id",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='44' fill='%236d3b9e'/%3E%3Cpath d='M48 72 L54 33 L81 54 Z' fill='%23fff'/%3E%3Cpath d='M144 72 L138 33 L111 54 Z' fill='%23fff'/%3E%3Cellipse cx='96' cy='102' rx='54' ry='45' fill='%23fff'/%3E%3Ccircle cx='75' cy='99' r='7.5' fill='%233c1e5e'/%3E%3Ccircle cx='117' cy='99' r='7.5' fill='%233c1e5e'/%3E%3Cpath d='M84 114 Q90 120 96 114 Q102 120 108 114' fill='none' stroke='%233c1e5e' stroke-width='6' stroke-linecap='round'/%3E%3C/svg%3E",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%236d3b9e'/%3E%3Cpath d='M128 192 L144 88 L216 144 Z' fill='%23fff'/%3E%3Cpath d='M384 192 L368 88 L296 144 Z' fill='%23fff'/%3E%3Cellipse cx='256' cy='272' rx='144' ry='120' fill='%23fff'/%3E%3Ccircle cx='200' cy='264' r='20' fill='%233c1e5e'/%3E%3Ccircle cx='312' cy='264' r='20' fill='%233c1e5e'/%3E%3Cpath d='M224 304 Q240 320 256 304 Q272 320 288 304' fill='none' stroke='%233c1e5e' stroke-width='16' stroke-linecap='round'/%3E%3C/svg%3E",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
