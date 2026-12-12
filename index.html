@@ -418,6 +418,24 @@
           { id: 'debt1', person: 'Pinjaman Personal', remaining: 1000000, note: 'Dana talangan keluarga' }
         ],
         receivables: [],
+        arisans: [
+          {
+            id: 'arisan_2027',
+            name: 'Arisan 2027',
+            monthlyAmount: 1000000,
+            participants: 40,
+            totalMonths: 10,
+            paidCount: 0,
+            startMonth: '2027-01',
+            dueDay: 10,
+            expectedPayout: 10000000,
+            hasWon: false,
+            wonDate: '',
+            wonAmount: 0,
+            wonAccount: '',
+            note: 'Mulai Jan 2027 • 40 peserta selama 10 bulan'
+          }
+        ],
         budgetItems: [
           { id: 'b_rumah', name: 'Cicilan Rumah', group: 'kewajiban', limit: 1600000 },
           { id: 'b_motor', name: 'Cicilan Motor', group: 'kewajiban', limit: 829000 },
@@ -427,7 +445,8 @@
           { id: 'b_kost', name: 'Kost', group: 'rutin', limit: 900000 },
           { id: 'b_tagihan', name: 'Tagihan (Listrik/Air/Internet)', group: 'rutin', limit: 800000 },
           { id: 'b_hidup', name: 'Biaya Hidup (Makan, Bensin, Harian)', group: 'operasional', limit: 4500000 },
-          { id: 'b_tab', name: 'Tabungan Penahan Darurat', group: 'tabungan', limit: 500000 }
+          { id: 'b_tab', name: 'Tabungan Penahan Darurat', group: 'tabungan', limit: 500000 },
+          { id: 'b_arisan', name: 'Arisan', group: 'tabungan', limit: 1000000 }
         ],
         transactions: [
           { id: 'tx_init_1', date: today, type: 'income', amount: 14000000, account: 'rekeningUtama', category: 'Gaji Bulanan', note: 'Gaji bulanan masuk Rekening Utama' },
@@ -558,7 +577,8 @@
           quickTemplates: Array.isArray(parsed.quickTemplates) ? parsed.quickTemplates : def.quickTemplates,
           selfReward: { ...def.selfReward, ...(parsed.selfReward || {}) },
           savedJajan: { ...def.savedJajan, ...(parsed.savedJajan || {}) },
-          paydayItems: Array.isArray(parsed.paydayItems) ? parsed.paydayItems : def.paydayItems
+          paydayItems: Array.isArray(parsed.paydayItems) ? parsed.paydayItems : def.paydayItems,
+          arisans: Array.isArray(parsed.arisans) ? parsed.arisans : def.arisans
         };
       } catch (e) {
         return getDefaultState();
@@ -705,6 +725,7 @@
         installments: Array.isArray(parsed.installments) ? parsed.installments.map((inst, i) => ({ ...inst, id: sanitizeId(inst.id, 'inst' + (i + 1)) })) : def.installments,
         debts: Array.isArray(parsed.debts) ? parsed.debts.map((d, i) => ({ ...d, id: sanitizeId(d.id, 'debt' + (i + 1)) })) : def.debts,
         receivables: Array.isArray(parsed.receivables) ? parsed.receivables.map((r, i) => ({ ...r, id: sanitizeId(r.id, 'rec' + (i + 1)) })) : (def.receivables || []),
+        arisans: Array.isArray(parsed.arisans) ? parsed.arisans.map((a, i) => ({ ...a, id: sanitizeId(a.id, 'arisan' + (i + 1)) })) : (def.arisans || []),
         budgetItems: Array.isArray(parsed.budgetItems) && parsed.budgetItems.length ? parsed.budgetItems.map((b, i) => ({ ...b, id: sanitizeId(b.id, 'b' + (i + 1)) })) : def.budgetItems,
         transactions: Array.isArray(parsed.transactions) ? parsed.transactions.map((t, i) => ({ ...t, id: sanitizeId(t.id, 'tx' + (i + 1)) })) : def.transactions,
         pnbpLogs: Array.isArray(parsed.pnbpLogs) ? parsed.pnbpLogs.map((p, i) => ({ ...p, id: sanitizeId(p.id, 'pnbp' + (i + 1)) })) : def.pnbpLogs,
@@ -763,8 +784,23 @@
       const totalPersonalDebt = state.debts.reduce((s, d) => s + Number(d.remaining || 0), 0);
       const totalReceivables = (state.receivables || []).reduce((s, r) => s + Number(r.remaining || 0), 0);
 
-      const totalLiabilities = totalCcBalance + totalInstallmentsRemaining + totalPersonalDebt;
-      const netWorth = (totalLiquid + totalSavings) - pendingPnbp - totalCcBalance - totalPersonalDebt;
+      const arisans = Array.isArray(state.arisans) ? state.arisans : [];
+      const arisanHeldAsset = arisans.reduce((s, a) => {
+        if (a.hasWon) return s;
+        return s + Number(a.paidCount || 0) * Number(a.monthlyAmount || 0);
+      }, 0);
+      const arisanRemainingLiability = arisans.reduce((s, a) => {
+        if (!a.hasWon) return s;
+        const remMonths = Math.max(0, Number(a.totalMonths || 0) - Number(a.paidCount || 0));
+        return s + remMonths * Number(a.monthlyAmount || 0);
+      }, 0);
+      const monthlyArisanTotal = arisans.reduce((s, a) => {
+        const isActive = Number(a.paidCount || 0) < Number(a.totalMonths || 0);
+        return s + (isActive ? Number(a.monthlyAmount || 0) : 0);
+      }, 0);
+
+      const totalLiabilities = totalCcBalance + totalInstallmentsRemaining + totalPersonalDebt + arisanRemainingLiability;
+      const netWorth = (totalLiquid + totalSavings + arisanHeldAsset) - pendingPnbp - totalCcBalance - totalPersonalDebt - arisanRemainingLiability;
 
       const currentMonth = targetMonth || window._selectedMonth || getLocalMonthString();
       const monthTx = state.transactions.filter(t => (t.date || '').startsWith(currentMonth));
@@ -794,6 +830,9 @@
         totalInstallmentsRemaining,
         totalPersonalDebt,
         totalReceivables,
+        arisanHeldAsset,
+        arisanRemainingLiability,
+        monthlyArisanTotal,
         totalLiabilities,
         netWorth,
         monthIncome,
@@ -823,12 +862,22 @@
           )
         );
       }
+      if (kind === 'arisan') {
+        const arName = (item.name || '').toLowerCase();
+        return monthTx.some(t =>
+          t.type === 'expense' && (
+            (t.refType === 'arisan_payment' && t.refId === item.id) ||
+            ((t.category || '').toLowerCase() === 'arisan' && (t.note || '').toLowerCase().includes(arName))
+          )
+        );
+      }
       return false;
     }
 
     function getDueReminders() {
       const now = new Date();
       const todayDay = now.getDate();
+      const currentMonth = getLocalMonthString();
       const daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
       const calcDiff = (dueDay) => {
         const d = Math.min(31, Math.max(1, Number(dueDay || 1)));
@@ -848,6 +897,15 @@
           const diff = calcDiff(inst.dueDay);
           if (diff >= 0 && diff <= 5) {
             items.push({ kind: 'Cicilan', name: inst.name, dueDay: inst.dueDay, diff, amount: inst.monthlyAmount });
+          }
+        }
+      });
+      (state.arisans || []).forEach(a => {
+        const started = !a.startMonth || currentMonth >= a.startMonth;
+        if (started && Number(a.paidCount || 0) < Number(a.totalMonths || 0) && !isPaidThisMonth('arisan', a)) {
+          const diff = calcDiff(a.dueDay || 10);
+          if (diff >= 0 && diff <= 5) {
+            items.push({ kind: 'Arisan', name: a.name, dueDay: a.dueDay || 10, diff, amount: a.monthlyAmount });
           }
         }
       });
@@ -1473,9 +1531,9 @@
         _ts: getTs(t.id, idx),
         title: `${t.category}${t.note ? ' — ' + t.note : ''}`,
         badge: t.type === 'transfer' ? `${getAccountLabel(t.fromAccount)} → ${getAccountLabel(t.toAccount)}` : getAccountLabel(t.account),
-        badgeClass: t.type === 'income' ? 'bg-emerald-50 text-emerald-700' : t.type === 'transfer' ? 'bg-[#c7a6eb]/20 text-[#2e1647]' : 'bg-[#c7a6eb]/20 text-[#3c1e5e]',
-        amountClass: t.type === 'income' ? 'text-emerald-600' : t.type === 'transfer' ? 'text-rose-600' : 'text-rose-600',
-        amountText: (t.type === 'income' ? '+' : t.type === 'expense' ? '-' : '') + formatRp(t.amount)
+        badgeClass: t.type === 'income' ? 'bg-emerald-50 text-emerald-700' : t.type === 'arisan_payout' ? 'bg-violet-100 text-violet-700' : t.type === 'transfer' ? 'bg-[#c7a6eb]/20 text-[#2e1647]' : 'bg-[#c7a6eb]/20 text-[#3c1e5e]',
+        amountClass: t.type === 'income' ? 'text-emerald-600' : t.type === 'arisan_payout' ? 'text-violet-700' : t.type === 'transfer' ? 'text-rose-600' : 'text-rose-600',
+        amountText: (t.type === 'income' || t.type === 'arisan_payout' ? '+' : t.type === 'expense' ? '-' : '') + formatRp(t.amount)
       }));
       const pnbpRows = state.pnbpLogs.map((p, idx) => ({
         date: p.date,
@@ -1862,8 +1920,8 @@
         <tr class="hover:bg-[#c7a6eb]/15">
           <td class="py-2.5 pr-3 whitespace-nowrap text-[#6b4c91]">${escapeHtml(t.date)}</td>
           <td class="py-2.5 pr-3">
-            <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${t.type === 'income' ? 'bg-emerald-50 text-emerald-700' : t.type === 'transfer' ? 'bg-[#c7a6eb]/20 text-[#2e1647]' : 'bg-rose-50 text-rose-700'}">
-              ${t.type === 'income' ? 'Income' : t.type === 'transfer' ? 'Pindah Saldo' : 'Pengeluaran'}
+            <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${t.type === 'income' ? 'bg-emerald-50 text-emerald-700' : t.type === 'arisan_payout' ? 'bg-violet-100 text-violet-700' : t.type === 'transfer' ? 'bg-[#c7a6eb]/20 text-[#2e1647]' : 'bg-rose-50 text-rose-700'}">
+              ${t.type === 'income' ? 'Income' : t.type === 'arisan_payout' ? 'Cair Arisan' : t.type === 'transfer' ? 'Pindah Saldo' : 'Pengeluaran'}
             </span>
           </td>
           <td class="py-2.5 pr-3">
@@ -1873,7 +1931,7 @@
           <td class="py-2.5 pr-3 text-[#523278]">
             ${t.type === 'transfer' ? `${getAccountLabel(t.fromAccount)} → ${getAccountLabel(t.toAccount)}` : getAccountLabel(t.account)}
           </td>
-          <td class="py-2.5 pr-3 text-right font-bold whitespace-nowrap ${t.type === 'income' ? 'text-emerald-600' : t.type === 'transfer' ? 'text-rose-600' : 'text-rose-600'}">
+          <td class="py-2.5 pr-3 text-right font-bold whitespace-nowrap ${t.type === 'income' ? 'text-emerald-600' : t.type === 'arisan_payout' ? 'text-violet-700' : t.type === 'transfer' ? 'text-rose-600' : 'text-rose-600'}">
             ${formatRp(t.amount)}
           </td>
           <td class="py-2.5 text-right whitespace-nowrap space-x-2">
@@ -1889,6 +1947,7 @@
       const totalIncome = rows.filter(t => t.type === 'income').reduce((s, t) => s + (Number(t.amount) || 0), 0);
       const totalExpense = rows.filter(t => t.type === 'expense').reduce((s, t) => s + (Number(t.amount) || 0), 0);
       const totalTransfer = rows.filter(t => t.type === 'transfer').reduce((s, t) => s + (Number(t.amount) || 0), 0);
+      const totalArisanPayout = rows.filter(t => t.type === 'arisan_payout').reduce((s, t) => s + (Number(t.amount) || 0), 0);
 
       if (filterType === 'income') {
         return `
@@ -1926,6 +1985,18 @@
         `;
       }
 
+      if (filterType === 'arisan_payout') {
+        return `
+          <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 rounded-xl bg-violet-50 border border-violet-200 text-xs">
+            <div class="flex items-center gap-2 text-violet-900 font-semibold">
+              <span>Total Pencairan Arisan</span>
+              <span class="px-2 py-0.5 rounded-full bg-white text-violet-700 border border-violet-200 text-[11px]">${rows.length} transaksi</span>
+            </div>
+            <div class="text-sm font-bold text-violet-700">${formatRp(totalArisanPayout)}</div>
+          </div>
+        `;
+      }
+
       const net = totalIncome - totalExpense;
       return `
         <div class="flex flex-wrap items-center justify-between gap-3 px-4 py-2.5 rounded-xl bg-[#c7a6eb]/20 border border-[#c7a6eb]/70 text-xs">
@@ -1937,6 +2008,7 @@
             <span class="text-[#6b4c91]">Income: <strong class="text-emerald-700">${formatRp(totalIncome)}</strong></span>
             <span class="text-[#6b4c91]">Pengeluaran: <strong class="text-rose-700">${formatRp(totalExpense)}</strong></span>
             ${totalTransfer > 0 ? `<span class="text-[#6b4c91]">Pindah Saldo: <strong class="text-[#6d3b9e]">${formatRp(totalTransfer)}</strong></span>` : ''}
+            ${totalArisanPayout > 0 ? `<span class="text-[#6b4c91]">Cair Arisan: <strong class="text-violet-700">${formatRp(totalArisanPayout)}</strong></span>` : ''}
             <span class="text-[#6b4c91]">Selisih: <strong class="${net >= 0 ? 'text-emerald-700' : 'text-rose-700'}">${formatRp(net)}</strong></span>
           </div>
         </div>
@@ -1966,6 +2038,7 @@
               <button type="button" onclick="setTxFilter('income')" class="px-3 py-1.5 rounded-lg text-xs font-semibold ${filterType === 'income' ? 'bg-emerald-600 text-white' : 'bg-[#c7a6eb]/20 text-[#3c1e5e]'}">Income</button>
               <button type="button" onclick="setTxFilter('expense')" class="px-3 py-1.5 rounded-lg text-xs font-semibold ${filterType === 'expense' ? 'bg-rose-600 text-white' : 'bg-[#c7a6eb]/20 text-[#3c1e5e]'}">Pengeluaran</button>
               <button type="button" onclick="setTxFilter('transfer')" class="px-3 py-1.5 rounded-lg text-xs font-semibold ${filterType === 'transfer' ? 'bg-[#6d3b9e] text-white' : 'bg-[#c7a6eb]/20 text-[#3c1e5e]'}">Pindah Saldo</button>
+              <button type="button" onclick="setTxFilter('arisan_payout')" class="px-3 py-1.5 rounded-lg text-xs font-semibold ${filterType === 'arisan_payout' ? 'bg-violet-600 text-white' : 'bg-[#c7a6eb]/20 text-[#3c1e5e]'}">Cair Arisan</button>
             </div>
             <div class="flex flex-wrap gap-2">
               <button type="button" onclick="openResetTransactionsModal()" class="px-3 py-2 rounded-xl border border-rose-200 bg-rose-50/70 text-rose-700 text-xs font-semibold hover:bg-rose-100 transition">Reset Riwayat</button>
@@ -2533,6 +2606,99 @@
             `).join('')}
           </div>
         </section>
+
+        <!-- Arisan Berjalan -->
+        <section class="bg-white rounded-2xl p-5 border border-[#c7a6eb]/70 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-bold text-[#2e1647]">🎟️ Arisan Berjalan (Tabungan Paksa &amp; Pencairan)</h3>
+              <p class="text-xs text-[#6b4c91]">Sebelum dapat tercatat sebagai dana tertahan; setelah cair, sisa bulan otomatis menjadi kewajiban tersisa</p>
+            </div>
+            <button type="button" onclick="openAddArisanModal()" class="px-3 py-1.5 rounded-lg bg-[#c7a6eb]/25 text-[#3c1e5e] text-xs font-semibold hover:bg-[#c7a6eb]/40">+ Arisan</button>
+          </div>
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            ${(!state.arisans || state.arisans.length === 0) ? `
+              <p class="text-xs text-[#6b4c91] py-4 text-center lg:col-span-2">Belum ada arisan yang dicatat.</p>
+            ` : state.arisans.map(a => {
+              const totalMonths = Number(a.totalMonths || 1);
+              const paidCount = Number(a.paidCount || 0);
+              const monthlyAmount = Number(a.monthlyAmount || 0);
+              const participants = Number(a.participants || 0);
+              const pct = totalMonths > 0 ? Math.min(100, Math.round((paidCount / totalMonths) * 100)) : 0;
+              const isDone = paidCount >= totalMonths && a.hasWon;
+              const heldAmt = a.hasWon ? 0 : paidCount * monthlyAmount;
+              const remLiab = a.hasWon ? Math.max(0, totalMonths - paidCount) * monthlyAmount : 0;
+              const winnersPerMonth = (participants > 0 && totalMonths > 0 && participants % totalMonths === 0)
+                ? ` (${participants / totalMonths} pemenang/bln)`
+                : '';
+              const statusBadge = isDone
+                ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700">SELESAI</span>'
+                : a.hasWon
+                  ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">SUDAH DAPAT • Sisa Kewajiban</span>'
+                  : '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-violet-100 text-violet-700">BELUM DAPAT • Dana Tertahan</span>';
+              const startLabel = a.startMonth ? `Mulai ${escapeHtml(a.startMonth)}` : '';
+              return `
+                <div class="p-4 rounded-2xl border ${a.hasWon && !isDone ? 'border-amber-200 bg-amber-50/30' : 'border-[#c7a6eb]/70 bg-[#c7a6eb]/10'} flex flex-col justify-between space-y-3">
+                  <div class="space-y-2.5">
+                    <div class="flex flex-wrap items-start justify-between gap-2">
+                      <div>
+                        <h4 class="text-sm font-bold text-[#2e1647]">${escapeHtml(a.name)}</h4>
+                        <p class="text-[11px] text-[#6b4c91]">
+                          ${participants > 0 ? `${participants} peserta • ` : ''}${totalMonths} bulan${winnersPerMonth}${startLabel ? ` • ${startLabel}` : ''} • Tgl ${a.dueDay || 10}
+                        </p>
+                      </div>
+                      ${statusBadge}
+                    </div>
+
+                    <div>
+                      <div class="flex justify-between text-[11px] text-[#523278] mb-1">
+                        <span>Setoran ke-${paidCount} dari ${totalMonths} bulan</span>
+                        <span class="font-semibold">${pct}%</span>
+                      </div>
+                      <div class="w-full h-2 bg-white/90 rounded-full overflow-hidden border border-[#c7a6eb]/40">
+                        <div class="h-full ${isDone ? 'bg-emerald-500' : a.hasWon ? 'bg-amber-500' : 'bg-[#6d3b9e]'}" style="width: ${pct}%"></div>
+                      </div>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-2 text-[11px]">
+                      <div class="p-2 rounded-xl bg-white border border-[#c7a6eb]/50">
+                        <div class="text-[#6b4c91]">Iuran / Bln</div>
+                        <div class="font-bold text-[#2e1647] mt-0.5">${formatRp(monthlyAmount)}</div>
+                      </div>
+                      <div class="p-2 rounded-xl bg-white border border-[#c7a6eb]/50">
+                        <div class="text-[#6b4c91]">${a.hasWon ? 'Sudah Cair' : 'Estimasi Cair'}</div>
+                        <div class="font-bold ${a.hasWon ? 'text-emerald-700' : 'text-[#2e1647]'} mt-0.5">${formatRp(a.hasWon ? (a.wonAmount || a.expectedPayout) : (a.expectedPayout || monthlyAmount * totalMonths))}</div>
+                      </div>
+                      <div class="p-2 rounded-xl bg-white border border-[#c7a6eb]/50">
+                        <div class="text-[#6b4c91]">${a.hasWon ? 'Sisa Kewajiban' : 'Dana Tertahan'}</div>
+                        <div class="font-bold ${a.hasWon ? (remLiab > 0 ? 'text-rose-600' : 'text-emerald-600') : 'text-[#6d3b9e]'} mt-0.5">${formatRp(a.hasWon ? remLiab : heldAmt)}</div>
+                      </div>
+                    </div>
+
+                    ${a.hasWon && a.wonDate ? `
+                      <div class="text-[11px] text-emerald-700 bg-emerald-50 border border-emerald-200/70 rounded-xl px-3 py-1.5">
+                        Cair tgl <strong>${escapeHtml(a.wonDate)}</strong> sebesar <strong>${formatRp(a.wonAmount || a.expectedPayout)}</strong> → ${escapeHtml(getAccountLabel(a.wonAccount || 'rekeningTabungan'))}
+                      </div>
+                    ` : ''}
+                  </div>
+
+                  <div class="flex flex-wrap gap-2 pt-2 border-t border-[#c7a6eb]/50">
+                    <button type="button" onclick="openPayArisanModal('${a.id}')" ${paidCount >= totalMonths ? 'disabled' : ''} class="flex-1 py-2 px-3 rounded-xl ${paidCount >= totalMonths ? 'bg-slate-200 text-slate-500 cursor-not-allowed' : 'bg-[#6d3b9e] hover:bg-[#582c85] text-white'} text-xs font-semibold">
+                      ${paidCount >= totalMonths ? 'Setoran Lunas' : 'Bayar Iuran'}
+                    </button>
+                    ${!a.hasWon ? `
+                      <button type="button" onclick="openClaimArisanModal('${a.id}')" class="py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">
+                        Dapat / Cairkan
+                      </button>
+                    ` : ''}
+                    <button type="button" onclick="openEditArisanModal('${a.id}')" class="py-2 px-3 rounded-xl border border-[#9c6ade]/60 bg-white hover:bg-[#c7a6eb]/20 text-[#3c1e5e] text-xs font-medium">Edit</button>
+                    <button type="button" onclick="openDeleteArisanModal('${a.id}')" class="py-2 px-2.5 rounded-xl border border-rose-200 bg-white hover:bg-rose-50 text-rose-600 text-xs font-medium">Hapus</button>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </section>
       `;
       updateCcSimulator();
       updateDebtFreeTimeline();
@@ -2662,6 +2828,9 @@
       const currentMonth = window._selectedMonth || localMonth;
       const monthTx = state.transactions.filter(t => t.type === 'expense' && (t.date || '').startsWith(currentMonth));
       const totalAllocated = state.budgetItems.reduce((s, b) => s + Number(b.limit || 0), 0);
+      const overAllocated = totalAllocated - Number(state.settings.monthlyIncomeTarget || 0);
+      const sum = computeSummary();
+      const hasArisanBudget = state.budgetItems.some(b => (b.name || '').toLowerCase() === 'arisan');
 
       const fixedNames = ['Cicilan Rumah', 'Cicilan Motor', 'Cicilan Emas', 'Bantu Orang Tua', 'Kost'];
       const flexibleItems = state.budgetItems.filter(b => !fixedNames.includes(b.name));
@@ -2743,8 +2912,20 @@
               <h3 class="text-sm font-bold text-[#2e1647]">Pos Anggaran Fleksibel (Indikator Lampu Lalu Lintas)</h3>
               <p class="text-xs text-[#6b4c91]">Anggaran terkontrol: <strong>${formatRp(totalFlexible)}</strong> • Total semua alokasi: <strong>${formatRp(totalAllocated)}</strong> / ${formatRp(state.settings.monthlyIncomeTarget)}</p>
             </div>
-            <button type="button" onclick="openEditBudgetSettingsModal()" class="px-3 py-1.5 rounded-lg border border-[#c7a6eb]/70 hover:bg-[#c7a6eb]/15 text-xs font-semibold text-[#3c1e5e]">Ubah Target Income &amp; Batas Mingguan</button>
+            <div class="flex flex-wrap gap-2">
+              ${(sum.monthlyArisanTotal > 0 && !hasArisanBudget) ? `
+                <button type="button" onclick="syncArisanBudgetItem()" class="px-3 py-1.5 rounded-lg bg-violet-50 border border-violet-200 hover:bg-violet-100 text-xs font-semibold text-violet-700">+ Sinkronkan Pos Arisan (${formatRp(sum.monthlyArisanTotal)})</button>
+              ` : ''}
+              <button type="button" onclick="openAddBudgetItemModal()" class="px-3 py-1.5 rounded-lg bg-[#c7a6eb]/25 border border-[#c7a6eb]/70 hover:bg-[#c7a6eb]/40 text-xs font-semibold text-[#3c1e5e]">+ Pos Anggaran</button>
+              <button type="button" onclick="openEditBudgetSettingsModal()" class="px-3 py-1.5 rounded-lg border border-[#c7a6eb]/70 hover:bg-[#c7a6eb]/15 text-xs font-semibold text-[#3c1e5e]">Ubah Target Income &amp; Batas Mingguan</button>
+            </div>
           </div>
+
+          ${overAllocated > 0 ? `
+            <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900">
+              <strong>Peringatan Anti-Minus:</strong> Total pos anggaran melebihi Target Income sebesar <strong>${formatRp(overAllocated)}</strong>. Sesuaikan pos lain atau target income agar arus kas bulanan tetap aman.
+            </div>
+          ` : ''}
 
           <div class="space-y-3">
             ${flexibleItems.map(item => {
@@ -2942,10 +3123,15 @@
 
         <div class="bg-white rounded-2xl p-5 border border-[#c7a6eb]/70 shadow-sm space-y-4">
           <h3 class="text-sm font-bold text-[#2e1647]">Ringkasan Kekayaan Bersih (Net Worth) &amp; Backup Data</h3>
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
             <div class="p-3 rounded-xl bg-[#c7a6eb]/15 border border-[#c7a6eb]/70">
               <div class="text-[#6b4c91]">Total Aset (4 Wadah)</div>
               <div class="text-base font-bold text-[#2e1647] mt-0.5">${formatRp(sum.totalLiquid + sum.totalSavings)}</div>
+            </div>
+            <div class="p-3 rounded-xl bg-violet-50/70 border border-violet-200/70">
+              <div class="text-[#6b4c91]">Dana Arisan Tertahan</div>
+              <div class="text-base font-bold text-[#6d3b9e] mt-0.5">${formatRp(sum.arisanHeldAsset)}</div>
+              ${sum.arisanRemainingLiability > 0 ? `<div class="text-[11px] text-rose-600 mt-0.5">Sisa kewajiban: ${formatRp(sum.arisanRemainingLiability)}</div>` : ''}
             </div>
             <div class="p-3 rounded-xl bg-[#c7a6eb]/15 border border-[#c7a6eb]/70">
               <div class="text-[#6b4c91]">Tagihan CC + Utang Personal</div>
@@ -3284,11 +3470,19 @@
       if (idx === -1) return;
       const t = state.transactions[idx];
       const amt = Number(t.amount || 0);
-      if (t.type === 'income') {
+      if (t.type === 'income' || t.type === 'arisan_payout') {
         state.accounts[t.account] = Number(state.accounts[t.account] || 0) - amt;
         if (t.refType === 'receivable_return' && t.refId) {
           const rcv = (state.receivables || []).find(r => r.id === t.refId);
           if (rcv) rcv.remaining = Number(rcv.remaining || 0) + amt;
+        } else if (t.refType === 'arisan_payout' && t.refId) {
+          const ar = (state.arisans || []).find(a => a.id === t.refId);
+          if (ar) {
+            ar.hasWon = false;
+            ar.wonDate = '';
+            ar.wonAmount = 0;
+            ar.wonAccount = '';
+          }
         }
       } else if (t.type === 'expense') {
         if (String(t.account || '').startsWith('cc')) {
@@ -3313,6 +3507,9 @@
         } else if (t.refType === 'receivable_give' && t.refId) {
           const rcv = (state.receivables || []).find(r => r.id === t.refId);
           if (rcv) rcv.remaining = Math.max(0, Number(rcv.remaining || 0) - amt);
+        } else if (t.refType === 'arisan_payment' && t.refId) {
+          const ar = (state.arisans || []).find(a => a.id === t.refId);
+          if (ar) ar.paidCount = Math.max(0, Number(ar.paidCount || 0) - 1);
         }
       } else if (t.type === 'transfer') {
         if (typeof state.accounts[t.fromAccount] === 'number') {
@@ -4319,6 +4516,387 @@
         render();
         showToast('Pos anggaran diperbarui!');
       });
+    }
+
+    function openAddBudgetItemModal() {
+      openModal(`
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-base font-bold text-[#2e1647]">Tambah Pos Anggaran Bulanan</h3>
+          <button type="button" onclick="closeModal()" class="text-[#6b4c91] hover:text-[#523278] text-sm font-bold">✕</button>
+        </div>
+        <form id="addBItemForm" class="space-y-3 text-xs">
+          <div>
+            <label class="block font-semibold text-[#3c1e5e] mb-1">Nama Pos Anggaran</label>
+            <input id="newBItemName" type="text" required placeholder="Contoh: Arisan / Pendidikan" class="w-full border border-[#9c6ade]/60 rounded-xl px-3 py-2" />
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block font-semibold text-[#3c1e5e] mb-1">Kelompok</label>
+              <select id="newBItemGroup" class="w-full border border-[#9c6ade]/60 rounded-xl px-3 py-2">
+                <option value="tabungan">Tabungan / Arisan</option>
+                <option value="kewajiban">Kewajiban</option>
+                <option value="rutin">Rutin</option>
+                <option value="operasional">Operasional</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-semibold text-[#3c1e5e] mb-1">Batas Bulanan (Rp)</label>
+              <input id="newBItemLim" type="number" min="1" required placeholder="1000000" class="w-full border border-[#9c6ade]/60 rounded-xl px-3 py-2" />
+            </div>
+          </div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-[#c7a6eb]/70 text-[#523278] font-semibold">Batal</button>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-[#6d3b9e] hover:bg-[#582c85] text-white font-semibold">Tambah Pos</button>
+          </div>
+        </form>
+      `);
+      document.getElementById('addBItemForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('newBItemName').value.trim();
+        const group = document.getElementById('newBItemGroup').value;
+        const limit = Number(document.getElementById('newBItemLim').value);
+        if (!name || !limit) return;
+        state.budgetItems.push({ id: 'b_' + Date.now(), name, group, limit });
+        saveState();
+        closeModal();
+        render();
+        showToast(`Pos anggaran "${name}" ditambahkan!`);
+      });
+    }
+
+    function syncArisanBudgetItem() {
+      const sum = computeSummary();
+      const target = sum.monthlyArisanTotal || 1000000;
+      const existing = state.budgetItems.find(b => (b.name || '').toLowerCase() === 'arisan');
+      if (existing) {
+        existing.limit = target;
+      } else {
+        state.budgetItems.push({ id: 'b_arisan_' + Date.now(), name: 'Arisan', group: 'tabungan', limit: target });
+      }
+      saveState();
+      render();
+      showToast(`Pos anggaran Arisan (${formatRp(target)}/bln) disinkronkan!`);
+    }
+
+    function openAddArisanModal() {
+      openModal(`
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-base font-bold text-[#2e1647]">Tambah Arisan Baru</h3>
+          <button type="button" onclick="closeModal()" class="text-[#6b4c91] hover:text-[#523278] text-sm font-bold">✕</button>
+        </div>
+        <form id="addArisanForm" class="space-y-3 text-xs">
+          <div>
+            <label class="block font-semibold text-[#3c1e5e] mb-1">Nama Arisan</label>
+            <input id="arName" type="text" required placeholder="Contoh: Arisan Kantor 2027" class="w-full border border-[#9c6ade]/60 rounded-xl px-3 py-2" />
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block font-semibold text-[#3c1e5e] mb-1">Iuran / Bulan (Rp)</label>
+              <input id="arMonthly" type="number" min="1" value="1000000" required class="w-full border border-[#9c6ade]/60 rounded-xl px-3 py-2" />
+            </div>
+            <div>
+              <label class="block font-semibold text-[#3c1e5e] mb-1">Estimasi Cair (Rp)</label>
+              <input id="arPayout" type="number" min="1" value="10000000" required class="w-full border border-[#9c6ade]/60 rounded-xl px-3 py-2" />
+            </div>
+          </div>
+          <div class="grid grid-cols-3 gap-3">
+            <div>
+              <label class="block font-semibold text-[#3c1e5e] mb-1">Jumlah Peserta</label>
+              <input id="arParticipants" type="number" min="1" value="40" required class="w-full border border-[#9c6ade]/60 rounded-xl px-3 py-2" />
+            </div>
+            <div>
+              <label class="block font-semibold text-[#3c1e5e] mb-1">Lama (Bulan)</label>
+              <input id="arMonths" type="number" min="1" value="10" required class="w-full border border-[#9c6ade]/60 rounded-xl px-3 py-2" />
+            </div>
+            <div>
+              <label class="block font-semibold text-[#3c1e5e] mb-1">Sudah Bayar</label>
+              <input id="arPaid" type="number" min="0" value="0" required class="w-full border border-[#9c6ade]/60 rounded-xl px-3 py-2" />
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block font-semibold text-[#3c1e5e] mb-1">Mulai Bulan</label>
+              <input id="arStart" type="month" value="2027-01" class="w-full border border-[#9c6ade]/60 rounded-xl px-3 py-2" />
+            </div>
+            <div>
+              <label class="block font-semibold text-[#3c1e5e] mb-1">Tanggal Jatuh Tempo</label>
+              <input id="arDue" type="number" min="1" max="31" value="10" required class="w-full border border-[#9c6ade]/60 rounded-xl px-3 py-2" />
+            </div>
+          </div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-[#c7a6eb]/70 text-[#523278] font-semibold">Batal</button>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-[#6d3b9e] hover:bg-[#582c85] text-white font-semibold">Simpan Arisan</button>
+          </div>
+        </form>
+      `);
+      const monthlyEl = document.getElementById('arMonthly');
+      const monthsEl = document.getElementById('arMonths');
+      const payoutEl = document.getElementById('arPayout');
+      const syncPayout = () => {
+        const m = Number(monthlyEl.value || 0);
+        const t = Number(monthsEl.value || 0);
+        if (m > 0 && t > 0) payoutEl.value = m * t;
+      };
+      monthlyEl.addEventListener('input', syncPayout);
+      monthsEl.addEventListener('input', syncPayout);
+
+      document.getElementById('addArisanForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (!Array.isArray(state.arisans)) state.arisans = [];
+        const totalMonths = Number(document.getElementById('arMonths').value);
+        const paidCount = Math.min(totalMonths, Math.max(0, Number(document.getElementById('arPaid').value)));
+        state.arisans.push({
+          id: 'arisan_' + Date.now(),
+          name: document.getElementById('arName').value.trim(),
+          monthlyAmount: Number(document.getElementById('arMonthly').value),
+          participants: Number(document.getElementById('arParticipants').value),
+          totalMonths,
+          paidCount,
+          startMonth: document.getElementById('arStart').value || '2027-01',
+          dueDay: Number(document.getElementById('arDue').value) || 10,
+          expectedPayout: Number(document.getElementById('arPayout').value),
+          hasWon: false,
+          wonDate: '',
+          wonAmount: 0,
+          wonAccount: ''
+        });
+        saveState();
+        closeModal();
+        render();
+        showToast('Arisan baru berhasil ditambahkan!');
+      });
+    }
+
+    function openEditArisanModal(id) {
+      const a = (state.arisans || []).find(item => item.id === id);
+      if (!a) return;
+      openModal(`
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-base font-bold text-[#2e1647]">Edit ${escapeHtml(a.name)}</h3>
+          <button type="button" onclick="closeModal()" class="text-[#6b4c91] hover:text-[#523278] text-sm font-bold">✕</button>
+        </div>
+        <form id="editArisanForm" class="space-y-3 text-xs">
+          <div>
+            <label class="block font-semibold text-[#3c1e5e] mb-1">Nama Arisan</label>
+            <input id="eArName" type="text" value="${escapeHtml(a.name)}" required class="w-full border border-[#9c6ade]/60 rounded-xl px-3 py-2" />
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block font-semibold text-[#3c1e5e] mb-1">Iuran / Bulan (Rp)</label>
+              <input id="eArMonthly" type="number" min="1" value="${a.monthlyAmount}" required class="w-full border border-[#9c6ade]/60 rounded-xl px-3 py-2" />
+            </div>
+            <div>
+              <label class="block font-semibold text-[#3c1e5e] mb-1">Estimasi Cair (Rp)</label>
+              <input id="eArPayout" type="number" min="1" value="${a.expectedPayout || (a.monthlyAmount * a.totalMonths)}" required class="w-full border border-[#9c6ade]/60 rounded-xl px-3 py-2" />
+            </div>
+          </div>
+          <div class="grid grid-cols-3 gap-3">
+            <div>
+              <label class="block font-semibold text-[#3c1e5e] mb-1">Peserta</label>
+              <input id="eArParticipants" type="number" min="1" value="${a.participants || 40}" required class="w-full border border-[#9c6ade]/60 rounded-xl px-3 py-2" />
+            </div>
+            <div>
+              <label class="block font-semibold text-[#3c1e5e] mb-1">Lama (Bulan)</label>
+              <input id="eArMonths" type="number" min="1" value="${a.totalMonths}" required class="w-full border border-[#9c6ade]/60 rounded-xl px-3 py-2" />
+            </div>
+            <div>
+              <label class="block font-semibold text-[#3c1e5e] mb-1">Sudah Bayar</label>
+              <input id="eArPaid" type="number" min="0" value="${a.paidCount}" required class="w-full border border-[#9c6ade]/60 rounded-xl px-3 py-2" />
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block font-semibold text-[#3c1e5e] mb-1">Mulai Bulan</label>
+              <input id="eArStart" type="month" value="${escapeHtml(a.startMonth || '2027-01')}" class="w-full border border-[#9c6ade]/60 rounded-xl px-3 py-2" />
+            </div>
+            <div>
+              <label class="block font-semibold text-[#3c1e5e] mb-1">Tanggal Jatuh Tempo</label>
+              <input id="eArDue" type="number" min="1" max="31" value="${a.dueDay || 10}" required class="w-full border border-[#9c6ade]/60 rounded-xl px-3 py-2" />
+            </div>
+          </div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-[#c7a6eb]/70 text-[#523278] font-semibold">Batal</button>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-[#6d3b9e] hover:bg-[#582c85] text-white font-semibold">Simpan Perubahan</button>
+          </div>
+        </form>
+      `);
+      document.getElementById('editArisanForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const totalMonths = Number(document.getElementById('eArMonths').value);
+        a.name = document.getElementById('eArName').value.trim();
+        a.monthlyAmount = Number(document.getElementById('eArMonthly').value);
+        a.expectedPayout = Number(document.getElementById('eArPayout').value);
+        a.participants = Number(document.getElementById('eArParticipants').value);
+        a.totalMonths = totalMonths;
+        a.paidCount = Math.min(totalMonths, Math.max(0, Number(document.getElementById('eArPaid').value)));
+        a.startMonth = document.getElementById('eArStart').value || '2027-01';
+        a.dueDay = Number(document.getElementById('eArDue').value) || 10;
+        saveState();
+        closeModal();
+        render();
+        showToast('Data arisan berhasil diperbarui!');
+      });
+    }
+
+    function openPayArisanModal(id) {
+      const a = (state.arisans || []).find(item => item.id === id);
+      if (!a || Number(a.paidCount) >= Number(a.totalMonths)) return;
+      const today = getLocalDateString();
+      const nextMonthNum = Number(a.paidCount || 0) + 1;
+      openModal(`
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-base font-bold text-[#2e1647]">Bayar Iuran ${escapeHtml(a.name)}</h3>
+          <button type="button" onclick="closeModal()" class="text-[#6b4c91] hover:text-[#523278] text-sm font-bold">✕</button>
+        </div>
+        <form id="payArisanForm" class="space-y-3 text-xs">
+          <div class="p-3 rounded-xl bg-violet-50 border border-violet-200 text-violet-900">
+            Setoran ke-<strong>${nextMonthNum}</strong> dari <strong>${a.totalMonths}</strong> bulan.
+            ${a.hasWon ? 'Status sudah dapat: setoran ini mengurangi sisa kewajiban arisan.' : 'Status belum dapat: setoran ini menambah dana arisan tertahan.'}
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block font-semibold text-[#3c1e5e] mb-1">Tanggal Bayar</label>
+              <input id="pArDate" type="date" value="${today}" required class="w-full border border-[#9c6ade]/60 rounded-xl px-3 py-2" />
+            </div>
+            <div>
+              <label class="block font-semibold text-[#3c1e5e] mb-1">Nominal (Rp)</label>
+              <input id="pArAmt" type="number" min="1" value="${a.monthlyAmount}" required class="w-full border border-[#9c6ade]/60 rounded-xl px-3 py-2" />
+            </div>
+          </div>
+          <div>
+            <label class="block font-semibold text-[#3c1e5e] mb-1">Sumber Dana</label>
+            <select id="pArAcc" class="w-full border border-[#9c6ade]/60 rounded-xl px-3 py-2">
+              <option value="rekeningUtama">Rekening Utama (${formatRp(state.accounts.rekeningUtama)})</option>
+              <option value="dompetTunai">Dompet Tunai (${formatRp(state.accounts.dompetTunai)})</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-semibold text-[#3c1e5e] mb-1">Catatan (Opsional)</label>
+            <input id="pArNote" type="text" value="${escapeHtml(a.name)} — Iuran ke-${nextMonthNum}/${a.totalMonths}" class="w-full border border-[#9c6ade]/60 rounded-xl px-3 py-2" />
+          </div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-[#c7a6eb]/70 text-[#523278] font-semibold">Batal</button>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-[#6d3b9e] hover:bg-[#582c85] text-white font-semibold">Konfirmasi Bayar</button>
+          </div>
+        </form>
+      `);
+      document.getElementById('payArisanForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const date = document.getElementById('pArDate').value;
+        const amt = Number(document.getElementById('pArAmt').value);
+        const acc = document.getElementById('pArAcc').value;
+        const note = document.getElementById('pArNote').value.trim();
+        if (!amt || amt <= 0) return;
+
+        state.accounts[acc] -= amt;
+        a.paidCount = Math.min(Number(a.totalMonths), Number(a.paidCount || 0) + 1);
+        state.transactions.push({
+          id: 'tx_' + Date.now(),
+          date,
+          type: 'expense',
+          account: acc,
+          category: 'Arisan',
+          amount: amt,
+          note: note || `${a.name} — Iuran ke-${a.paidCount}/${a.totalMonths}`,
+          refType: 'arisan_payment',
+          refId: a.id
+        });
+        saveState();
+        closeModal();
+        render();
+        showToast(`Iuran ${a.name} ke-${a.paidCount}/${a.totalMonths} berhasil dibayar!`);
+      });
+    }
+
+    function openClaimArisanModal(id) {
+      const a = (state.arisans || []).find(item => item.id === id);
+      if (!a || a.hasWon) return;
+      const today = getLocalDateString();
+      const defaultPayout = Number(a.expectedPayout || (Number(a.monthlyAmount) * Number(a.totalMonths)));
+      const remMonths = Math.max(0, Number(a.totalMonths) - Number(a.paidCount));
+      openModal(`
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-base font-bold text-[#2e1647]">Terima Pencairan ${escapeHtml(a.name)}</h3>
+          <button type="button" onclick="closeModal()" class="text-[#6b4c91] hover:text-[#523278] text-sm font-bold">✕</button>
+        </div>
+        <form id="claimArisanForm" class="space-y-3 text-xs">
+          <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900">
+            Dana pencairan akan menambah saldo wadah tujuan tanpa mengotori grafik <strong>Income bulanan</strong>.
+            ${remMonths > 0 ? `Sisa <strong>${remMonths} bulan</strong> (${formatRp(remMonths * Number(a.monthlyAmount))}) akan otomatis tercatat sebagai <strong>sisa kewajiban arisan</strong>.` : 'Seluruh bulan sudah lunas — arisan otomatis selesai!'}
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block font-semibold text-[#3c1e5e] mb-1">Tanggal Cair</label>
+              <input id="cArDate" type="date" value="${today}" required class="w-full border border-[#9c6ade]/60 rounded-xl px-3 py-2" />
+            </div>
+            <div>
+              <label class="block font-semibold text-[#3c1e5e] mb-1">Nominal Diterima (Rp)</label>
+              <input id="cArAmt" type="number" min="1" value="${defaultPayout}" required class="w-full border border-[#9c6ade]/60 rounded-xl px-3 py-2" />
+            </div>
+          </div>
+          <div>
+            <label class="block font-semibold text-[#3c1e5e] mb-1">Masuk ke Wadah Dana</label>
+            <select id="cArAcc" class="w-full border border-[#9c6ade]/60 rounded-xl px-3 py-2">
+              <option value="rekeningTabungan">Rekening Tabungan / Dana Darurat (${formatRp(state.accounts.rekeningTabungan)})</option>
+              <option value="rekeningUtama">Rekening Utama (${formatRp(state.accounts.rekeningUtama)})</option>
+              <option value="dompetTunai">Dompet Tunai (${formatRp(state.accounts.dompetTunai)})</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-semibold text-[#3c1e5e] mb-1">Catatan (Opsional)</label>
+            <input id="cArNote" type="text" value="Pencairan ${escapeHtml(a.name)}" class="w-full border border-[#9c6ade]/60 rounded-xl px-3 py-2" />
+          </div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-[#c7a6eb]/70 text-[#523278] font-semibold">Batal</button>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold">Konfirmasi Pencairan</button>
+          </div>
+        </form>
+      `);
+      document.getElementById('claimArisanForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const date = document.getElementById('cArDate').value;
+        const amt = Number(document.getElementById('cArAmt').value);
+        const acc = document.getElementById('cArAcc').value;
+        const note = document.getElementById('cArNote').value.trim();
+        if (!amt || amt <= 0) return;
+
+        state.accounts[acc] += amt;
+        a.hasWon = true;
+        a.wonDate = date;
+        a.wonAmount = amt;
+        a.wonAccount = acc;
+        state.transactions.push({
+          id: 'tx_' + Date.now(),
+          date,
+          type: 'arisan_payout',
+          account: acc,
+          category: 'Pencairan Arisan',
+          amount: amt,
+          note: note || `Pencairan ${a.name}`,
+          refType: 'arisan_payout',
+          refId: a.id
+        });
+        saveState();
+        closeModal();
+        render();
+        showToast(`Pencairan ${a.name} sebesar ${formatRp(amt)} masuk ke ${getAccountLabel(acc)}!`);
+      });
+    }
+
+    function openDeleteArisanModal(id) {
+      const a = (state.arisans || []).find(item => item.id === id);
+      if (!a) return;
+      openConfirmModal(
+        `Hapus ${a.name}?`,
+        'Daftar arisan ini akan dihapus dari tab Kewajiban. Riwayat transaksi iuran atau pencairan yang sudah tercatat tidak akan diubah.',
+        'Ya, Hapus',
+        () => {
+          state.arisans = (state.arisans || []).filter(item => item.id !== id);
+          saveState();
+          render();
+          showToast('Data arisan dihapus.');
+        }
+      );
     }
 
     function openBuyGoldModal() {
