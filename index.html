@@ -539,10 +539,6 @@
             <span class="w-6 h-6 rounded-lg bg-purple-100 text-purple-700 flex items-center justify-center">🏛️</span>
             <span>Setor PNBP</span>
           </button>
-          <button type="button" onclick="toggleMobileFab(false); openTahanJajanModal();" class="w-full px-3 py-2 rounded-xl hover:bg-[#f5eeff] text-left text-xs font-semibold text-[#2e1647] flex items-center gap-2">
-            <span class="w-6 h-6 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center">🛡️</span>
-            <span>Tahan Jajan</span>
-          </button>
           <button type="button" onclick="toggleMobileFab(false); setTab('budget');" class="w-full px-3 py-2 rounded-xl hover:bg-[#f5eeff] text-left text-xs font-semibold text-[#2e1647] flex items-center gap-2">
             <span class="w-6 h-6 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center">🎯</span>
             <span>Smart Budget</span>
@@ -757,54 +753,6 @@
       return { savedJajan: state.savedJajan, paydayItems: state.paydayItems };
     }
 
-    function getEarnedTrophies() {
-      const trophies = [];
-      (state.creditCards || []).forEach(cc => {
-        if (Number(cc.balance || 0) <= 0) {
-          trophies.push({ icon: '💳', title: `CC ${cc.name} Lunas`, desc: 'Saldo Rp 0 — bebas bunga!', tone: 'emerald' });
-        }
-      });
-      (state.debts || []).forEach(d => {
-        if (Number(d.remaining || 0) <= 0) {
-          trophies.push({ icon: '🤝', title: `Utang ${d.person} Lunas`, desc: d.note ? d.note : 'Utang personal selesai', tone: 'lime' });
-        }
-      });
-      (state.installments || []).forEach(inst => {
-        if (Number(inst.totalTenor || 0) > 0 && Number(inst.paidCount || 0) >= Number(inst.totalTenor || 0)) {
-          trophies.push({ icon: '🏁', title: `${inst.name} Lunas`, desc: `Bebas beban ${formatRp(inst.monthlyAmount)}/bln!`, tone: 'amber' });
-        }
-      });
-      (state.arisans || []).forEach(a => {
-        const done = Number(a.paidCount || 0) >= Number(a.totalMonths || 1) && a.hasWon;
-        if (done) {
-          trophies.push({ icon: '👑', title: `${a.name} Tuntas!`, desc: `${a.totalMonths}/${a.totalMonths} bln lunas & cair`, tone: 'amber' });
-        } else if (a.hasWon) {
-          trophies.push({ icon: '🎟️', title: `${a.name} Cair!`, desc: `Cair ${formatRp(a.wonAmount || a.expectedPayout)}`, tone: 'violet' });
-        }
-      });
-      (state.sinkingFunds || []).forEach(sf => {
-        if (Number(sf.target || 0) > 0 && Number(sf.saved || 0) >= Number(sf.target || 0)) {
-          trophies.push({ icon: sf.icon || '🎯', title: `Target ${sf.name}`, desc: `Terkumpul 100% (${formatRp(sf.saved)})`, tone: 'emerald' });
-        }
-      });
-      const efTarget = Math.max(1, Number(state.settings?.emergencyFundTarget || 15000000));
-      const efPct = Math.round((Number(state.accounts?.rekeningTabungan || 0) / efTarget) * 100);
-      if (efPct >= 100) trophies.push({ icon: '🛡️', title: 'Dana Darurat 100%', desc: 'Target dana darurat tercapai!', tone: 'violet' });
-      else if (efPct >= 50) trophies.push({ icon: '🛡️', title: 'Dana Darurat 50%+', desc: `Sudah ${efPct}% dari target`, tone: 'violet' });
-      else if (efPct >= 15) trophies.push({ icon: '🌱', title: 'Bibit Dana Darurat', desc: `Sudah ${efPct}% dari target`, tone: 'lime' });
-
-      const goldTarget = Math.max(0.1, Number(state.settings?.goldGramTarget || 10));
-      const goldGram = Number(state.accounts?.tabunganEmasGram || 0);
-      if (goldGram >= goldTarget) trophies.push({ icon: '🥇', title: `Target Emas ${goldTarget}g`, desc: 'Target tabungan emas tercapai!', tone: 'amber' });
-      else if (goldGram >= 1) trophies.push({ icon: '🪙', title: 'Kolektor Emas 1g+', desc: `Terkumpul ${goldGram.toFixed(2)} gram`, tone: 'amber' });
-
-      const savedTotal = Number(state.savedJajan?.totalSaved || 0);
-      if (savedTotal >= 500000) trophies.push({ icon: '🧘', title: 'Master Rem Jajan', desc: `Tahan jajan ${formatRp(savedTotal)}`, tone: 'pink' });
-      else if (savedTotal >= 100000) trophies.push({ icon: '🛡️', title: 'Pejuang Tahan Jajan', desc: `Tahan jajan ${formatRp(savedTotal)}`, tone: 'pink' });
-
-      return trophies;
-    }
-
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
@@ -845,7 +793,6 @@
 
     let state = loadState();
     let currentTab = 'dashboard';
-    let cashflowChartInstance = null;
     let categoryDonutInstance = null;
     let trendChartInstance = null;
     let forecastChartInstance = null;
@@ -1160,12 +1107,6 @@
       return items.sort((a, b) => a.diff - b.diff);
     }
 
-    function getCatStreakInfo(weekPct) {
-      if (weekPct < 70) return { badge: '🏆 Kucing Hemat Emas', desc: 'Zona Hijau (<70%)', cls: 'bg-emerald-100 text-emerald-800 border-emerald-200' };
-      if (weekPct <= 90) return { badge: '🐾 Kucing Waspada', desc: 'Zona Kuning (70–90%)', cls: 'bg-amber-100 text-amber-800 border-amber-200' };
-      return { badge: '🚨 Mode Rem Jajan', desc: 'Zona Merah (>90%)', cls: 'bg-rose-100 text-rose-800 border-rose-200' };
-    }
-
     function getAvailableMonths() {
       const set = new Set([getLocalMonthString()]);
       state.transactions.forEach(t => { if (t.date && t.date.length >= 7) set.add(t.date.slice(0, 7)); });
@@ -1376,8 +1317,6 @@
       const sum = computeSummary();
       const advisor = computeSafeDailyAdvisor(sum);
       const reward = ensureSelfRewardState();
-      const gami = ensureGamificationState();
-      const trophies = getEarnedTrophies();
       const weekSaved = Math.max(0, Number(state.settings.weeklyLivingCap || 0) - Number(sum.weekLivingSpent || 0));
       const isWeekClaimed = reward.claimedWeeks.includes(sum.weekStr);
       const rewardPct = Number(reward.rewardPct || 20);
@@ -1398,7 +1337,6 @@
         : weekPct >= 70
           ? 'Meow! Pengeluaran mulai naik, tetap jaga dompet tetap manis ya~ 💖'
           : 'Meow! Keuanganmu terlihat rapi &amp; aman hari ini. Semangat menabung! ✨';
-      const streak = getCatStreakInfo(weekPct);
       const dueList = getDueReminders();
       const dayNum = new Date().getDay();
       const isWeekday = dayNum >= 1 && dayNum <= 5;
@@ -1476,7 +1414,6 @@
               <div class="space-y-1">
                 <div class="flex flex-wrap items-center gap-1.5">
                   <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-white/80 border border-[#9c6ade]/60 text-[11px] font-bold text-[#2e1647]">🐾 Asisten Kucing Bendahara</span>
-                  <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full border text-[11px] font-bold ${streak.cls}">${streak.badge}</span>
                 </div>
                 <h3 class="text-sm sm:text-base font-extrabold text-[#2e1647]">Halo! Selamat Datang di MeowFlow</h3>
                 <p class="text-xs text-[#523278]">${kittyMood}</p>
@@ -1491,9 +1428,6 @@
               </button>
               <button type="button" onclick="openPaydayChecklistModal()" class="px-3 py-2 rounded-xl bg-[#6d3b9e] hover:bg-[#582c85] text-white text-xs font-bold shadow-sm transition">
                 ⚡ Payday Checklist
-              </button>
-              <button type="button" onclick="openTahanJajanModal()" class="px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 text-xs font-bold shadow-sm transition">
-                🛡️ Tahan Jajan
               </button>
             </div>
           </div>
@@ -1686,7 +1620,7 @@
 
         ${state.settings.compactDashboard ? `
           <div class="rounded-2xl border border-dashed border-[#9c6ade]/70 bg-white/80 p-3.5 flex flex-wrap items-center justify-between gap-2 text-xs">
-            <span class="text-[#523278]">✨ <strong>Mode Ringkas aktif</strong> — Self-Reward, Trophy Room, Grafik, &amp; Kalender Heatmap disembunyikan agar fokus.</span>
+            <span class="text-[#523278]">✨ <strong>Mode Ringkas aktif</strong> — Self-Reward &amp; Grafik disembunyikan agar fokus.</span>
             <button type="button" onclick="toggleCompactDashboard()" class="px-3 py-1.5 rounded-xl bg-[#6d3b9e] hover:bg-[#582c85] text-white font-semibold">Tampilkan Semua Kartu</button>
           </div>
         ` : `
@@ -1710,10 +1644,6 @@
               </div>
             </div>
             <div class="flex flex-wrap items-center gap-2">
-              <div class="px-3 py-2 rounded-xl bg-white border border-emerald-200 text-right">
-                <div class="text-[10px] font-semibold uppercase tracking-wider text-emerald-700">🛡️ Tahan Jajan</div>
-                <div class="text-sm font-extrabold text-[#2e1647]">${formatRp(gami.savedJajan.totalSaved)}</div>
-              </div>
               <div class="px-3.5 py-2 rounded-xl bg-white border border-violet-200 text-right">
                 <div class="text-[10px] font-semibold uppercase tracking-wider text-violet-700">🏦 Tabungan (${100 - rewardPct}%)</div>
                 <div class="text-base font-extrabold text-[#2e1647]">${formatRp(reward.savingsBalance || 0)}</div>
@@ -1733,37 +1663,12 @@
           </div>
         </section>
 
-        <!-- 🏆 Trophy Room (Piala Pelunasan & Milestone) -->
-        <section class="bg-white rounded-2xl p-5 border border-[#c7a6eb]/70 shadow-sm space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h3 class="text-sm font-bold text-[#2e1647]">🏆 Trophy Room (Pencapaian &amp; Pelunasan)</h3>
-              <p class="text-xs text-[#6b4c91]">Piala otomatis terbuka setiap kali utang/cicilan/arisan lunas atau target tabungan tercapai</p>
-            </div>
-            <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200">${trophies.length} Piala Terbuka</span>
-          </div>
-          ${trophies.length === 0
-            ? `<div class="p-3 rounded-xl bg-[#c7a6eb]/20 border border-[#c7a6eb]/70 text-xs text-[#6b4c91]">Belum ada piala terbuka. Lunasi 1 kartu/utang atau tahan jajan Rp 100.000 untuk membuka piala pertamamu! 🎯</div>`
-            : `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
-                ${trophies.map(t => `
-                  <div class="p-3 rounded-xl border border-[#c7a6eb]/70 bg-[#c7a6eb]/15 flex items-center gap-2.5">
-                    <div class="w-9 h-9 rounded-lg bg-white border border-[#c7a6eb]/70 flex items-center justify-center text-lg flex-shrink-0">${t.icon}</div>
-                    <div class="min-w-0">
-                      <div class="text-xs font-bold text-[#2e1647] truncate">${escapeHtml(t.title)}</div>
-                      <div class="text-[11px] text-[#6b4c91] truncate">${escapeHtml(t.desc)}</div>
-                    </div>
-                  </div>
-                `).join('')}
-              </div>`
-          }
-        </section>
-
         <!-- Chart + Kewajiban -->
         <section class="grid grid-cols-1 lg:grid-cols-5 gap-4">
           <div class="lg:col-span-3 bg-white rounded-2xl p-5 border border-[#c7a6eb]/70 shadow-sm space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h3 class="text-sm font-bold text-[#2e1647]">Arus Kas Pribadi &amp; Proporsi Kategori</h3>
+                <h3 class="text-sm font-bold text-[#2e1647]">Proporsi Pengeluaran Bulan Ini</h3>
                 <p class="text-xs text-[#6b4c91]">Mutasi PNBP otomatis dikecualikan agar grafik tetap akurat</p>
               </div>
               <div class="flex flex-wrap items-center gap-2 text-xs">
@@ -1776,16 +1681,9 @@
                 </span>
               </div>
             </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-5 items-start">
-              <div class="space-y-1.5">
-                <div class="text-[11px] font-semibold uppercase tracking-wider text-[#6b4c91]">Ringkasan Arus Kas</div>
-                <div class="relative h-56">
-                  <canvas id="cashflowChart"></canvas>
-                </div>
-              </div>
-              <div class="space-y-2.5">
-                <div class="text-[11px] font-semibold uppercase tracking-wider text-[#6b4c91]">Proporsi Pengeluaran (Top 5)</div>
-                <div class="relative h-40">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-5 items-center">
+              <div class="space-y-2.5 sm:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-5 items-center">
+                <div class="relative h-48">
                   <canvas id="categoryDonutChart"></canvas>
                   <div id="donutCenterText" class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center px-4"></div>
                 </div>
@@ -1844,9 +1742,6 @@
             </div>
           </div>
         </section>
-
-        <!-- Kalender Jatuh Tempo & Pengeluaran Harian (Heatmap + No-Spend Day) -->
-        ${renderSpendingCalendarHtml(selMonth)}
         `}
 
         <!-- Aktivitas & Log PNBP Terbaru -->
@@ -1884,7 +1779,6 @@
       `;
 
       if (!state.settings.compactDashboard) {
-        renderCashflowChart(sum);
         renderCategoryDonutChart(sum.selectedMonth);
       }
     }
@@ -2066,102 +1960,6 @@
       if (abs >= 1000000) return (val / 1000000).toFixed(1).replace('.', ',') + ' jt';
       if (abs >= 1000) return Math.round(val / 1000) + ' rb';
       return String(Math.round(val || 0));
-    }
-
-    function renderCashflowChart(sum) {
-      const canvas = document.getElementById('cashflowChart');
-      if (!canvas || typeof Chart === 'undefined') return;
-      if (cashflowChartInstance) cashflowChartInstance.destroy();
-
-      const ctx = canvas.getContext('2d');
-      const makeGrad = (topColor, bottomColor) => {
-        const g = ctx.createLinearGradient(0, 0, 0, 220);
-        g.addColorStop(0, topColor);
-        g.addColorStop(1, bottomColor);
-        return g;
-      };
-
-      const barValueLabels = {
-        id: 'barValueLabels',
-        afterDatasetsDraw(chart) {
-          const { ctx: c } = chart;
-          const meta = chart.getDatasetMeta(0);
-          const dataset = chart.data.datasets[0];
-          c.save();
-          c.font = '700 10px Inter, sans-serif';
-          c.fillStyle = '#3c1e5e';
-          c.textAlign = 'center';
-          c.textBaseline = 'bottom';
-          meta.data.forEach((bar, idx) => {
-            const val = dataset.data[idx] || 0;
-            c.fillText(formatShortRp(val), bar.x, bar.y - 5);
-          });
-          c.restore();
-        }
-      };
-
-      cashflowChartInstance = new Chart(ctx, {
-        type: 'bar',
-        data: {
-          labels: ['Income', 'Keluar', 'Cicilan', 'Tabungan'],
-          datasets: [{
-            label: 'Nominal (Rp)',
-            data: [sum.monthIncome, sum.monthExpense, sum.monthlyInstallmentsTotal + sum.totalCcMin, sum.totalSavings],
-            backgroundColor: [
-              makeGrad('#6d3b9e', '#9c6ade'),
-              makeGrad('#e11d48', '#fb7185'),
-              makeGrad('#d97706', '#fbbf24'),
-              makeGrad('#059669', '#34d399')
-            ],
-            borderRadius: { topLeft: 10, topRight: 10 },
-            borderSkipped: 'bottom',
-            maxBarThickness: 44
-          }]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          layout: { padding: { top: 20 } },
-          plugins: {
-            legend: { display: false },
-            tooltip: {
-              backgroundColor: '#2e1647',
-              padding: 10,
-              cornerRadius: 10,
-              callbacks: {
-                label: (item) => ` ${formatRp(item.raw)}`
-              }
-            }
-          },
-          scales: {
-            x: {
-              grid: { display: false },
-              border: { display: false },
-              ticks: {
-                color: '#3c1e5e',
-                font: { size: 11, weight: '600' },
-                maxRotation: 0,
-                minRotation: 0
-              }
-            },
-            y: {
-              beginAtZero: true,
-              border: { display: false },
-              grid: {
-                color: 'rgba(199, 166, 235, 0.35)',
-                tickLength: 0
-              },
-              ticks: {
-                color: '#6b4c91',
-                font: { size: 10 },
-                maxTicksLimit: 5,
-                callback: v => state?.settings?.privacyMode ? 'Rp ••' : 'Rp ' + (v / 1000000).toFixed(0) + 'jt'
-              }
-            }
-          }
-        },
-        plugins: [barValueLabels]
-      });
     }
 
     function renderCategoryDonutChart(targetMonth) {
@@ -3751,6 +3549,17 @@
           `;
         })()}
 
+        <!-- Kalender Pengeluaran Harian & Jatuh Tempo (Heatmap + No-Spend Day) -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-end gap-2 text-xs">
+            <span class="text-[#6b4c91] font-semibold">Bulan:</span>
+            <select onchange="window._selectedMonth=this.value; render();" class="border border-[#9c6ade]/60 rounded-xl px-2.5 py-1.5 text-xs font-semibold text-[#3c1e5e] bg-[#f9f5ff] focus:outline-none focus:ring-2 focus:ring-[#9c6ade]">
+              ${getAvailableMonths().map(m => `<option value="${m}" ${m === sum.selectedMonth ? 'selected' : ''}>${m}</option>`).join('')}
+            </select>
+          </div>
+          ${renderSpendingCalendarHtml(sum.selectedMonth)}
+        </div>
+
         <!-- Grafik Tren 6 Bulan Terakhir -->
         <div class="bg-white rounded-2xl p-5 border border-[#c7a6eb]/70 shadow-sm space-y-3">
           <div>
@@ -4194,12 +4003,6 @@
       );
       const noSpendDays = Math.max(0, daysToCount - livingDays.size);
 
-      // Tahan Jajan in selected month
-      const gami = ensureGamificationState();
-      const monthSavedJajan = (gami.savedJajan.logs || [])
-        .filter(l => (l.date || '').startsWith(ym))
-        .reduce((s, l) => s + Number(l.amount || 0), 0);
-
       // Health Score Grade
       let grade = 'B', gradeLabel = 'Stabil & Terkendali', gradeCls = 'bg-emerald-100 text-emerald-800 border-emerald-300';
       if (savingsRate >= 20 && surplus > 0) {
@@ -4266,11 +4069,7 @@
             }
           </div>
 
-          <div class="grid grid-cols-2 gap-2.5">
-            <div class="p-3 rounded-xl bg-emerald-50/70 border border-emerald-200">
-              <div class="text-[10px] text-emerald-700 font-semibold">🛡️ Tahan Jajan (${ym})</div>
-              <div class="text-sm font-extrabold text-emerald-800 mt-0.5">${formatRp(monthSavedJajan)}</div>
-            </div>
+          <div class="grid grid-cols-1 gap-2.5">
             <div class="p-3 rounded-xl bg-violet-50/70 border border-violet-200">
               <div class="text-[10px] text-violet-700 font-semibold">🐾 Hari Tanpa Jajan</div>
               <div class="text-sm font-extrabold text-violet-800 mt-0.5">${noSpendDays} / ${daysToCount} hari</div>
@@ -6212,73 +6011,6 @@
       a.click();
       URL.revokeObjectURL(url);
       showToast(`Laporan Pribadi (${rows.length} transaksi) berhasil diunduh!`);
-    }
-
-    function openTahanJajanModal() {
-      const gami = ensureGamificationState();
-      const reward = ensureSelfRewardState();
-      openModal(`
-        <div class="flex items-center justify-between mb-3">
-          <div>
-            <h3 class="text-base font-bold text-[#2e1647]">🛡️ Tahan Jajan (Uang Terselamatkan)</h3>
-            <p class="text-[11px] text-[#6b4c91]">Catat pengeluaran impulsif yang berhasil Anda batalkan! Total terselamatkan: <strong class="text-emerald-700">${formatRp(gami.savedJajan.totalSaved)}</strong></p>
-          </div>
-          <button type="button" onclick="closeModal()" class="text-[#6b4c91] hover:text-[#523278] text-sm font-bold">✕</button>
-        </div>
-        <form id="tahanJajanForm" class="space-y-3 text-xs">
-          <div>
-            <label class="block font-semibold text-[#3c1e5e] mb-1">Apa yang Batal Dibeli?</label>
-            <input id="tjNote" type="text" placeholder="Contoh: Kopi kekinian / Checkout keranjang / Camilan" required class="w-full border border-[#9c6ade]/60 rounded-xl px-3 py-2" />
-          </div>
-          <div>
-            <label class="block font-semibold text-[#3c1e5e] mb-1">Nominal yang Berhasil Diselamatkan (Rp)</label>
-            <input id="tjAmt" type="number" min="1000" required placeholder="35000" class="w-full border border-[#9c6ade]/60 rounded-xl px-3 py-2" />
-          </div>
-          <label class="flex items-center gap-2 cursor-pointer select-none text-[11px] text-[#3c1e5e] p-2.5 rounded-xl bg-pink-50/70 border border-pink-200">
-            <input id="tjAddReward" type="checkbox" checked class="rounded border-pink-300 text-pink-600" />
-            <span>Masukkan 20% ke <strong>Dompet Self-Reward</strong> sebagai apresiasi</span>
-          </label>
-          ${gami.savedJajan.logs.length > 0 ? `
-            <div class="space-y-1 max-h-28 overflow-y-auto pt-1 border-t border-[#c7a6eb]/70">
-              <div class="text-[11px] font-semibold text-[#6b4c91]">Riwayat Terakhir:</div>
-              ${gami.savedJajan.logs.slice(0, 4).map(l => `
-                <div class="flex justify-between text-[11px] text-[#3c1e5e]">
-                  <span>• ${escapeHtml(l.note)} (${escapeHtml(l.date)})</span>
-                  <strong class="text-emerald-700">+${formatRp(l.amount)}</strong>
-                </div>
-              `).join('')}
-            </div>
-          ` : ''}
-          <div class="flex justify-end gap-2 pt-2">
-            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-[#c7a6eb]/70 text-[#523278] font-semibold">Batal</button>
-            <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold">🛡️ Catat Terselamatkan</button>
-          </div>
-        </form>
-      `);
-
-      document.getElementById('tahanJajanForm').addEventListener('submit', (e) => {
-        e.preventDefault();
-        const note = document.getElementById('tjNote').value.trim();
-        const amt = Math.max(1, Number(document.getElementById('tjAmt').value || 0));
-        const addReward = document.getElementById('tjAddReward').checked;
-        const today = getLocalDateString();
-
-        gami.savedJajan.totalSaved = Number(gami.savedJajan.totalSaved || 0) + amt;
-        gami.savedJajan.logs.unshift({ id: 'tj_' + Date.now(), date: today, amount: amt, note });
-
-        let extraMsg = '';
-        if (addReward) {
-          const rw = Math.round(amt * 0.2);
-          reward.balance = Number(reward.balance || 0) + rw;
-          reward.logs.unshift({ id: 'rw_' + Date.now(), date: today, type: 'claim', amount: rw, note: `20% Tahan Jajan: ${note}` });
-          extraMsg = ` (+${formatRp(rw)} ke Self-Reward!)`;
-        }
-
-        saveState();
-        closeModal();
-        render();
-        showToast(`🛡️ Hebat! ${formatRp(amt)} terselamatkan${extraMsg}`);
-      });
     }
 
     function openPaydayChecklistModal() {
