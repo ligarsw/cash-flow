@@ -314,7 +314,7 @@
     <div>
       <div class="px-5 py-4 flex items-center justify-between border-b border-white/15">
         <div class="flex items-center gap-2.5">
-          <div id="meowMascot" onclick="triggerCatReaction('happy')" title="MeowFlow ✨ Klik untuk sapa!" class="w-12 h-12 rounded-xl bg-[#f9f5ff]/95 border-2 border-[#c7a6eb] shadow-sm flex items-center justify-center overflow-visible cursor-pointer transition-transform hover:scale-105">
+          <div id="meowMascot" onclick="triggerCatReaction('happy', true)" title="MeowFlow ✨ Klik untuk sapa!" class="w-12 h-12 rounded-xl bg-[#f9f5ff]/95 border-2 border-[#c7a6eb] shadow-sm flex items-center justify-center overflow-visible cursor-pointer transition-transform hover:scale-105">
             <svg viewBox="0 0 64 64" class="w-11 h-11 cat-float" aria-hidden="true">
               <!-- Ground shadow -->
               <ellipse cx="32" cy="59" rx="14" ry="2.6" fill="#2e1647" opacity="0.14"/>
@@ -459,6 +459,11 @@
         <p id="pageSubtitle" class="text-xs text-[#6b4c91] hidden sm:block">Pantau 4 wadah aset, arus kas bersih, kewajiban, dan setoran PNBP harian</p>
       </div>
       <div class="flex items-center gap-2">
+        <button type="button" id="btnSoundMode" class="px-2.5 py-2 rounded-xl border border-[#c7a6eb]/70 bg-white/90 hover:bg-[#f9f5ff] text-[#3c1e5e] text-xs sm:text-sm font-medium flex items-center gap-1.5 shadow-sm transition" title="Aktifkan / Matikan Efek Suara">
+          <i data-lucide="volume-2" id="soundModeIcon" class="w-4 h-4 text-[#6d3b9e]"></i>
+          <span class="hidden xl:inline" id="soundModeLabel">Suara</span>
+        </button>
+
         <button type="button" id="btnDarkMode" class="px-2.5 py-2 rounded-xl border border-[#c7a6eb]/70 bg-white/90 hover:bg-[#f9f5ff] text-[#3c1e5e] text-xs sm:text-sm font-medium flex items-center gap-1.5 shadow-sm transition" title="Mode Gelap / Terang (Midnight Meow)">
           <i data-lucide="moon" id="darkModeIcon" class="w-4 h-4 text-[#6d3b9e]"></i>
           <span class="hidden xl:inline" id="darkModeLabel">Malam</span>
@@ -607,6 +612,7 @@
           goldPricePerGram: 1450000,
           privacyMode: false,
           darkMode: false,
+          soundEnabled: true,
           compactDashboard: false,
           emergencyFundTarget: 15000000,
           goldGramTarget: 10
@@ -833,8 +839,67 @@
     }
 
     let catReactionTimer = null;
-    function triggerCatReaction(type = 'happy') {
+    let _meowAudioCtx = null;
+    function playSound(kind = 'success') {
+      try {
+        if (state?.settings?.soundEnabled === false) return;
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        if (!_meowAudioCtx) _meowAudioCtx = new AudioCtx();
+        if (_meowAudioCtx.state === 'suspended') _meowAudioCtx.resume();
+        const ctx = _meowAudioCtx;
+        const now = ctx.currentTime;
+
+        const playTone = (freqStart, freqEnd, startAt, dur, type = 'sine', peak = 0.08) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freqStart, startAt);
+          if (freqEnd !== freqStart) {
+            osc.frequency.exponentialRampToValueAtTime(Math.max(40, freqEnd), startAt + dur);
+          }
+          gain.gain.setValueAtTime(0.0001, startAt);
+          gain.gain.linearRampToValueAtTime(peak, startAt + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.0001, startAt + dur);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(startAt);
+          osc.stop(startAt + dur + 0.02);
+        };
+
+        if (kind === 'error') {
+          playTone(260, 220, now, 0.11, 'triangle', 0.09);
+          playTone(200, 165, now + 0.11, 0.15, 'triangle', 0.09);
+        } else if (kind === 'warning') {
+          playTone(440, 440, now, 0.1, 'sine', 0.07);
+          playTone(523.25, 523.25, now + 0.1, 0.12, 'sine', 0.07);
+        } else if (kind === 'meow') {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(520, now);
+          osc.frequency.exponentialRampToValueAtTime(840, now + 0.09);
+          osc.frequency.exponentialRampToValueAtTime(430, now + 0.26);
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.linearRampToValueAtTime(0.09, now + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.27);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.28);
+        } else {
+          playTone(523.25, 523.25, now, 0.09, 'sine', 0.07);
+          playTone(659.25, 659.25, now + 0.075, 0.1, 'sine', 0.07);
+          playTone(783.99, 783.99, now + 0.15, 0.16, 'sine', 0.08);
+        }
+      } catch (e) {
+        // Ignore Web Audio restrictions
+      }
+    }
+
+    function triggerCatReaction(type = 'happy', withSound = false) {
       const el = document.getElementById('meowMascot');
+      if (withSound) playSound('meow');
       if (!el) return;
       el.classList.remove('cat-happy', 'cat-busy');
       void el.offsetWidth;
@@ -847,7 +912,8 @@
     }
 
     function showToast(message, type = 'success') {
-      triggerCatReaction(type === 'success' ? 'happy' : 'busy');
+      triggerCatReaction(type === 'success' ? 'happy' : 'busy', false);
+      playSound(type);
       const container = document.getElementById('toastContainer');
       const colors = type === 'error'
         ? 'bg-rose-600 text-white'
@@ -1137,6 +1203,23 @@
       showToast(state.settings.darkMode ? '🌙 Midnight Meow Mode aktif!' : '☀️ Mode Terang aktif!');
     }
 
+    function applySoundUI() {
+      const enabled = state?.settings?.soundEnabled !== false;
+      const lbl = document.getElementById('soundModeLabel');
+      const icon = document.getElementById('soundModeIcon');
+      if (lbl) lbl.textContent = enabled ? 'Suara' : 'Senyap';
+      if (icon) icon.setAttribute('data-lucide', enabled ? 'volume-2' : 'volume-x');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function toggleSoundMode() {
+      const currentlyEnabled = state?.settings?.soundEnabled !== false;
+      state.settings.soundEnabled = !currentlyEnabled;
+      saveState();
+      applySoundUI();
+      showToast(state.settings.soundEnabled ? '🔊 Efek suara diaktifkan!' : '🔇 Mode senyap aktif!');
+    }
+
     function toggleCompactDashboard() {
       state.settings.compactDashboard = !state.settings.compactDashboard;
       saveState();
@@ -1352,7 +1435,7 @@
         <section class="relative overflow-hidden rounded-2xl border border-[#9c6ade]/60 bg-gradient-to-r from-[#c7a6eb]/35 via-white to-[#9c6ade]/20 p-4 sm:p-5 shadow-sm">
           <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
             <div class="flex items-center gap-4">
-              <div onclick="triggerCatReaction('happy')" title="Klik untuk sapa!" class="w-20 h-20 sm:w-24 sm:h-24 flex-shrink-0 rounded-2xl bg-white/95 border border-[#9c6ade]/60 shadow-sm flex items-center justify-center p-1.5 cursor-pointer transition-transform hover:scale-105">
+              <div onclick="triggerCatReaction('happy', true)" title="Klik untuk sapa!" class="w-20 h-20 sm:w-24 sm:h-24 flex-shrink-0 rounded-2xl bg-white/95 border border-[#9c6ade]/60 shadow-sm flex items-center justify-center p-1.5 cursor-pointer transition-transform hover:scale-105">
                 <svg viewBox="0 0 64 64" class="w-full h-full cat-float" aria-hidden="true">
                   <!-- Ground shadow -->
                   <ellipse cx="32" cy="59" rx="14" ry="2.6" fill="#2e1647" opacity="0.14"/>
@@ -6532,6 +6615,8 @@
         if (!e.target.closest('#mobileFabWrap')) toggleMobileFab(false);
       });
     }
+    const btnSoundMode = document.getElementById('btnSoundMode');
+    if (btnSoundMode) btnSoundMode.addEventListener('click', toggleSoundMode);
     const btnDarkMode = document.getElementById('btnDarkMode');
     if (btnDarkMode) btnDarkMode.addEventListener('click', toggleDarkMode);
     document.getElementById('mobileMenuBtn').addEventListener('click', () => {
@@ -6578,6 +6663,7 @@
 
     window.addEventListener('DOMContentLoaded', () => {
       applyDarkModeUI();
+      applySoundUI();
       updatePrivacyButtonUI();
       render();
       if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
@@ -6672,6 +6758,7 @@
                   state = normalizeState(parsed);
                   saveLocalOnly();
                   applyDarkModeUI();
+      applySoundUI();
                   updatePrivacyButtonUI();
                   render();
                 } finally {
