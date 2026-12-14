@@ -764,6 +764,7 @@
           ...parsed,
           settings: { ...def.settings, ...(parsed.settings || {}) },
           accounts: { ...def.accounts, ...(parsed.accounts || {}) },
+          transactions: Array.isArray(parsed.transactions) ? parsed.transactions.map(t => (t && t.type === 'transfer' && t.refType === 'cc_payment') ? { ...t, type: 'expense', account: t.account || t.fromAccount || 'rekeningUtama' } : t) : def.transactions,
           quickTemplates: Array.isArray(parsed.quickTemplates) ? parsed.quickTemplates : def.quickTemplates,
           selfReward: { ...def.selfReward, ...(parsed.selfReward || {}) },
           savedJajan: { ...def.savedJajan, ...(parsed.savedJajan || {}) },
@@ -922,7 +923,10 @@
         arisans: Array.isArray(parsed.arisans) ? parsed.arisans.map((a, i) => ({ ...a, id: sanitizeId(a.id, 'arisan' + (i + 1)) })) : (def.arisans || []),
         sinkingFunds: Array.isArray(parsed.sinkingFunds) ? parsed.sinkingFunds.map((sf, i) => ({ ...sf, id: sanitizeId(sf.id, 'sf' + (i + 1)) })) : (def.sinkingFunds || []),
         budgetItems: Array.isArray(parsed.budgetItems) && parsed.budgetItems.length ? parsed.budgetItems.map((b, i) => ({ ...b, id: sanitizeId(b.id, 'b' + (i + 1)) })) : def.budgetItems,
-        transactions: Array.isArray(parsed.transactions) ? parsed.transactions.map((t, i) => ({ ...t, id: sanitizeId(t.id, 'tx' + (i + 1)) })) : def.transactions,
+        transactions: Array.isArray(parsed.transactions) ? parsed.transactions.map((t, i) => {
+          const base = { ...t, id: sanitizeId(t.id, 'tx' + (i + 1)) };
+          return (base.type === 'transfer' && base.refType === 'cc_payment') ? { ...base, type: 'expense', account: base.account || base.fromAccount || 'rekeningUtama' } : base;
+        }) : def.transactions,
         pnbpLogs: Array.isArray(parsed.pnbpLogs) ? parsed.pnbpLogs.map((p, i) => ({ ...p, id: sanitizeId(p.id, 'pnbp' + (i + 1)) })) : def.pnbpLogs,
         quickTemplates: Array.isArray(parsed.quickTemplates) ? parsed.quickTemplates : def.quickTemplates,
         selfReward: { ...def.selfReward, ...(parsed.selfReward && typeof parsed.selfReward === 'object' ? parsed.selfReward : {}) },
@@ -4761,9 +4765,8 @@
         state.transactions.push({
           id: 'tx_' + Date.now(),
           date: today,
-          type: 'transfer',
-          fromAccount: sourceAcc,
-          toAccount: cc.id,
+          type: 'expense',
+          account: sourceAcc,
           refType: 'cc_payment',
           refId: cc.id,
           category: 'Kartu Kredit (Rutin + Ekstra)',
