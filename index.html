@@ -1984,13 +1984,25 @@
       const total = entries.reduce((s, [, v]) => s + v, 0);
       const hasData = total > 0;
 
-      let grouped = entries.slice(0, 5);
-      if (entries.length > 5) {
-        const othersSum = entries.slice(5).reduce((s, [, v]) => s + v, 0);
-        grouped.push([`Lainnya (${entries.length - 5} pos)`, othersSum]);
+      const top5 = entries.slice(0, 5);
+      const rest = entries.slice(5);
+      const konsumtifEntry = rest.find(([k]) => k === 'Belanja Konsumtif');
+      let grouped = [...top5];
+      const others = rest.filter(([k]) => k !== 'Belanja Konsumtif');
+      if (konsumtifEntry) {
+        grouped.push(konsumtifEntry);
+      }
+      if (others.length > 0) {
+        const othersSum = others.reduce((s, [, v]) => s + v, 0);
+        grouped.push([`Lainnya (${others.length} pos)`, othersSum]);
       }
 
-      const palette = ['#6d3b9e', '#e11d48', '#f59e0b', '#10b981', '#0ea5e9', '#94a3b8'];
+      const basePalette = ['#6d3b9e', '#e11d48', '#f59e0b', '#10b981', '#0ea5e9', '#f97316'];
+      const sliceColors = grouped.map(([label], idx) => {
+        if (label.startsWith('Lainnya (')) return '#94a3b8';
+        if (label === 'Belanja Konsumtif') return '#ec4899';
+        return basePalette[idx % basePalette.length];
+      });
       const labels = grouped.map(([k]) => k);
       const data = grouped.map(([, v]) => v);
 
@@ -2008,7 +2020,7 @@
               return `
                 <div class="flex items-center justify-between gap-2 py-0.5">
                   <div class="flex items-center gap-2 min-w-0">
-                    <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${palette[idx % palette.length]};"></span>
+                    <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${sliceColors[idx]};"></span>
                     <span class="truncate text-[#2e1647] font-medium">${escapeHtml(label)}</span>
                   </div>
                   <div class="shrink-0 text-right">
@@ -2027,7 +2039,7 @@
           labels: hasData ? labels : ['Belum ada pengeluaran'],
           datasets: [{
             data: hasData ? data : [1],
-            backgroundColor: hasData ? palette.slice(0, grouped.length) : ['#ede9fe'],
+            backgroundColor: hasData ? sliceColors : ['#ede9fe'],
             borderWidth: 2,
             borderColor: '#ffffff',
             borderRadius: hasData ? 6 : 0,
