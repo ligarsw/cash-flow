@@ -277,6 +277,170 @@
       color: #d8b4fe !important;
     }
 
+    /* Dynamic Theme Palettes (Light & Dark) */
+    body[data-theme]:not([data-theme="lavender"]) {
+      background-color: var(--mf-bg) !important;
+      background-image:
+        radial-gradient(at 0% 0%, var(--mf-bg-g1) 0px, transparent 48%),
+        radial-gradient(at 100% 10%, var(--mf-bg-g2) 0px, transparent 45%),
+        radial-gradient(at 50% 100%, var(--mf-bg-g3) 0px, transparent 50%) !important;
+      color: var(--mf-deep) !important;
+    }
+    body[data-theme]:not([data-theme="lavender"]) aside {
+      background: linear-gradient(180deg, var(--mf-grad2) 0%, var(--mf-dark) 52%, var(--mf-sidebar-end) 100%) !important;
+      color: var(--mf-tint2) !important;
+    }
+    body[data-theme]:not([data-theme="lavender"]) .nav-item.active::before {
+      background: var(--mf-light-accent) !important;
+      box-shadow: 0 0 8px var(--mf-soft) !important;
+    }
+    body[data-theme]:not([data-theme="lavender"]) .custom-scroll::-webkit-scrollbar-thumb {
+      background: var(--mf-mid) !important;
+    }
+    body[data-theme]:not([data-theme="lavender"]) .mobile-bottom-item {
+      color: var(--mf-muted) !important;
+    }
+    body[data-theme]:not([data-theme="lavender"]) .mobile-bottom-item.active {
+      color: var(--mf-primary) !important;
+    }
+    body[data-theme]:not([data-theme="lavender"]) .bg-\[\#6d3b9e\],
+    body[data-theme]:not([data-theme="lavender"]) .hover\:bg-\[\#582c85\]:hover,
+    body[data-theme]:not([data-theme="lavender"]) .bg-\[\#582c85\] {
+      background-color: var(--mf-primary) !important;
+    }
+    body[data-theme]:not([data-theme="lavender"]) .bg-\[\#6d3b9e\]:hover {
+      background-color: var(--mf-primary-hover) !important;
+    }
+    body[data-theme]:not([data-theme="lavender"]) .bg-\[\#9c6ade\] {
+      background-color: var(--mf-mid) !important;
+    }
+    body[data-theme]:not([data-theme="lavender"]) .bg-\[\#c7a6eb\]\/10,
+    body[data-theme]:not([data-theme="lavender"]) .bg-\[\#c7a6eb\]\/15,
+    body[data-theme]:not([data-theme="lavender"]) .bg-\[\#c7a6eb\]\/20,
+    body[data-theme]:not([data-theme="lavender"]) .bg-\[\#c7a6eb\]\/25,
+    body[data-theme]:not([data-theme="lavender"]) .bg-\[\#c7a6eb\]\/40,
+    body[data-theme]:not([data-theme="lavender"]) .hover\:bg-\[\#c7a6eb\]\/15:hover,
+    body[data-theme]:not([data-theme="lavender"]) .hover\:bg-\[\#c7a6eb\]\/20:hover,
+    body[data-theme]:not([data-theme="lavender"]) .hover\:bg-\[\#c7a6eb\]\/25:hover,
+    body[data-theme]:not([data-theme="lavender"]) .hover\:bg-\[\#c7a6eb\]\/30:hover,
+    body[data-theme]:not([data-theme="lavender"]) .hover\:bg-\[\#c7a6eb\]\/40:hover,
+    body[data-theme]:not([data-theme="lavender"]) .hover\:bg-\[\#c7a6eb\]\/60:hover {
+      background-color: var(--mf-soft-alpha) !important;
+    }
+    body[data-theme]:not([data-theme="lavender"]) .bg-\[\#f9f5ff\],
+    body[data-theme]:not([data-theme="lavender"]) .bg-\[\#f9f5ff\]\/95,
+    body[data-theme]:not([data-theme="lavender"]) .bg-\[\#f5eeff\],
+    body[data-theme]:not([data-theme="lavender"]) .bg-\[\#faf7ff\],
+    body[data-theme]:not([data-theme="lavender"]) .hover\:bg-\[\#f9f5ff\]:hover,
+    body[data-theme]:not([data-theme="lavender"]) .hover\:bg-\[\#f5eeff\]:hover {
+      background-color: var(--mf-tint) !important;
+    }
+    body[data-theme]:not([data-theme="lavender"]) .text-\[\#2e1647\] {
+      color: var(--mf-deep) !important;
+    }
+    body[data-theme]:not([data-theme="lavender"]) .text-\[\#3c1e5e\],
+    body[data-theme]:not([data-theme="lavender"]) .hover\:text-\[\#3c1e5e\]:hover {
+      color: var(--mf-dark) !important;
+    }
+    body[data-theme]:not([data-theme="lavender"]) .text-\[\#523278\],
+    body[data-theme]:not([data-theme="lavender"]) .hover\:text-\[\#523278\]:hover {
+      color: var(--mf-sec) !important;
+    }
+    body[data-theme]:not([data-theme="lavender"]) .text-\[\#6b4c91\] {
+      color: var(--mf-muted) !important;
+    }
+    body[data-theme]:not([data-theme="lavender"]) .text-\[\#6d3b9e\],
+    body[data-theme]:not([data-theme="lavender"]) .text-\[\#582c85\],
+    body[data-theme]:not([data-theme="lavender"]) .text-\[\#9c6ade\] {
+      color: var(--mf-primary) !important;
+    }
+    body[data-theme]:not([data-theme="lavender"]) .text-\[\#c7a6eb\],
+    body[data-theme]:not([data-theme="lavender"]) .text-\[\#c7a6eb\]\/80,
+    body[data-theme]:not([data-theme="lavender"]) .text-\[\#e9d5ff\],
+    body[data-theme]:not([data-theme="lavender"]) .text-\[\#e9d5ff\]\/90,
+    body[data-theme]:not([data-theme="lavender"]) .text-\[\#f5eeff\] {
+      color: var(--mf-light-accent) !important;
+    }
+    body[data-theme]:not([data-theme="lavender"]) .border-\[\#c7a6eb\],
+    body[data-theme]:not([data-theme="lavender"]) .border-\[\#c7a6eb\]\/40,
+    body[data-theme]:not([data-theme="lavender"]) .border-\[\#c7a6eb\]\/50,
+    body[data-theme]:not([data-theme="lavender"]) .border-\[\#c7a6eb\]\/60,
+    body[data-theme]:not([data-theme="lavender"]) .border-\[\#c7a6eb\]\/70,
+    body[data-theme]:not([data-theme="lavender"]) .border-\[\#c7a6eb\]\/80 {
+      border-color: var(--mf-border-soft) !important;
+    }
+    body[data-theme]:not([data-theme="lavender"]) .border-\[\#9c6ade\],
+    body[data-theme]:not([data-theme="lavender"]) .border-\[\#9c6ade\]\/30,
+    body[data-theme]:not([data-theme="lavender"]) .border-\[\#9c6ade\]\/60,
+    body[data-theme]:not([data-theme="lavender"]) .border-\[\#9c6ade\]\/70 {
+      border-color: var(--mf-border-mid) !important;
+    }
+    body[data-theme]:not([data-theme="lavender"]) .border-t-\[\#6d3b9e\] {
+      border-top-color: var(--mf-primary) !important;
+    }
+    body[data-theme]:not([data-theme="lavender"]) .ring-\[\#6d3b9e\] {
+      --tw-ring-color: var(--mf-primary) !important;
+    }
+    body[data-theme]:not([data-theme="lavender"]) .from-\[\#c7a6eb\]\/35,
+    body[data-theme]:not([data-theme="lavender"]) .from-\[\#c7a6eb\]\/25,
+    body[data-theme]:not([data-theme="lavender"]) .from-\[\#f5eeff\] {
+      --tw-gradient-from: var(--mf-soft-alpha) var(--tw-gradient-from-position) !important;
+      --tw-gradient-to: transparent var(--tw-gradient-to-position) !important;
+      --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to) !important;
+    }
+    body[data-theme]:not([data-theme="lavender"]) .from-\[\#6d3b9e\],
+    body[data-theme]:not([data-theme="lavender"]) .from-\[\#7c3aed\],
+    body[data-theme]:not([data-theme="lavender"]) .from-\[\#5b2c8f\],
+    body[data-theme]:not([data-theme="lavender"]) .from-\[\#3c1e5e\] {
+      --tw-gradient-from: var(--mf-primary) var(--tw-gradient-from-position) !important;
+      --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to) !important;
+    }
+    body[data-theme]:not([data-theme="lavender"]) .to-\[\#582c85\],
+    body[data-theme]:not([data-theme="lavender"]) .to-\[\#7c3aed\] {
+      --tw-gradient-to: var(--mf-dark) var(--tw-gradient-to-position) !important;
+    }
+    body[data-theme]:not([data-theme="lavender"]) .bg-gradient-to-br.from-\[\#3c1e5e\] {
+      background-image: linear-gradient(135deg, var(--mf-dark), var(--mf-primary), var(--mf-grad1)) !important;
+    }
+    body.dark-meow[data-theme]:not([data-theme="lavender"]) {
+      background-color: var(--mf-dark-bg) !important;
+      color: var(--mf-tint2) !important;
+    }
+    body.dark-meow[data-theme]:not([data-theme="lavender"]) header {
+      background-color: var(--mf-dark-header) !important;
+      border-color: var(--mf-border-mid) !important;
+    }
+    body.dark-meow[data-theme]:not([data-theme="lavender"]) main section.bg-white,
+    body.dark-meow[data-theme]:not([data-theme="lavender"]) main div.bg-white,
+    body.dark-meow[data-theme]:not([data-theme="lavender"]) #modalContent,
+    body.dark-meow[data-theme]:not([data-theme="lavender"]) #headerToolsMenu {
+      background-color: var(--mf-dark-card) !important;
+      border-color: var(--mf-border-mid) !important;
+      color: var(--mf-tint2) !important;
+    }
+    body.dark-meow[data-theme]:not([data-theme="lavender"]) .bg-white\/95,
+    body.dark-meow[data-theme]:not([data-theme="lavender"]) .bg-white\/90,
+    body.dark-meow[data-theme]:not([data-theme="lavender"]) .bg-white\/80,
+    body.dark-meow[data-theme]:not([data-theme="lavender"]) .bg-\[\#faf7ff\],
+    body.dark-meow[data-theme]:not([data-theme="lavender"]) .bg-\[\#f9f5ff\],
+    body.dark-meow[data-theme]:not([data-theme="lavender"]) .bg-\[\#f5eeff\],
+    body.dark-meow[data-theme]:not([data-theme="lavender"]) .bg-slate-50 {
+      background-color: var(--mf-dark-surface) !important;
+      border-color: var(--mf-border-mid) !important;
+    }
+    body.dark-meow[data-theme]:not([data-theme="lavender"]) .text-\[\#2e1647\],
+    body.dark-meow[data-theme]:not([data-theme="lavender"]) .text-\[\#3c1e5e\],
+    body.dark-meow[data-theme]:not([data-theme="lavender"]) .text-slate-900,
+    body.dark-meow[data-theme]:not([data-theme="lavender"]) .text-slate-800 {
+      color: var(--mf-tint2) !important;
+    }
+    body.dark-meow[data-theme]:not([data-theme="lavender"]) .text-\[\#523278\],
+    body.dark-meow[data-theme]:not([data-theme="lavender"]) .text-\[\#6b4c91\],
+    body.dark-meow[data-theme]:not([data-theme="lavender"]) .text-slate-600,
+    body.dark-meow[data-theme]:not([data-theme="lavender"]) .text-slate-500 {
+      color: var(--mf-light-accent) !important;
+    }
+
     @media print {
       aside, header, #mobileBottomNav, #mobileFabWrap, #toastContainer, .no-print {
         display: none !important;
@@ -459,6 +623,11 @@
         <p id="pageSubtitle" class="text-xs text-[#6b4c91] hidden sm:block">Pantau 4 wadah aset, arus kas bersih, kewajiban, dan setoran PNBP harian</p>
       </div>
       <div class="flex items-center gap-2">
+        <button type="button" id="btnThemePalette" class="px-2.5 py-2 rounded-xl border border-[#c7a6eb]/70 bg-white/90 hover:bg-[#f9f5ff] text-[#3c1e5e] text-xs sm:text-sm font-medium flex items-center gap-1.5 shadow-sm transition" title="Ganti Palet Warna Tema">
+          <i data-lucide="palette" class="w-4 h-4 text-[#6d3b9e]"></i>
+          <span class="hidden xl:inline" id="themePaletteLabel">Tema</span>
+        </button>
+
         <button type="button" id="btnSoundMode" class="px-2.5 py-2 rounded-xl border border-[#c7a6eb]/70 bg-white/90 hover:bg-[#f9f5ff] text-[#3c1e5e] text-xs sm:text-sm font-medium flex items-center gap-1.5 shadow-sm transition" title="Aktifkan / Matikan Efek Suara">
           <i data-lucide="volume-2" id="soundModeIcon" class="w-4 h-4 text-[#6d3b9e]"></i>
           <span class="hidden xl:inline" id="soundModeLabel">Suara</span>
@@ -613,6 +782,7 @@
           privacyMode: false,
           darkMode: false,
           soundEnabled: true,
+          themePalette: 'emerald',
           compactDashboard: false,
           emergencyFundTarget: 15000000,
           goldGramTarget: 10
@@ -1218,6 +1388,211 @@
       saveState();
       applySoundUI();
       showToast(state.settings.soundEnabled ? '🔊 Efek suara diaktifkan!' : '🔇 Mode senyap aktif!');
+    }
+
+    const THEME_PALETTES = {
+      emerald: {
+        name: 'Matcha Sage',
+        emoji: '🌿',
+        desc: 'Hijau sage segar & tenang untuk fokus finansial',
+        swatches: ['#059669', '#047857', '#6ee7b7', '#ecfdf5'],
+        vars: {
+          '--mf-primary': '#059669',
+          '--mf-primary-hover': '#047857',
+          '--mf-dark': '#064e3b',
+          '--mf-deep': '#052e16',
+          '--mf-sec': '#065f46',
+          '--mf-muted': '#047857',
+          '--mf-mid': '#34d399',
+          '--mf-soft': '#a7f3d0',
+          '--mf-soft-alpha': 'rgba(16, 185, 129, 0.14)',
+          '--mf-border-soft': 'rgba(16, 185, 129, 0.35)',
+          '--mf-border-mid': 'rgba(5, 150, 105, 0.48)',
+          '--mf-tint': '#f0fdf4',
+          '--mf-tint2': '#ecfdf5',
+          '--mf-light-accent': '#a7f3d0',
+          '--mf-grad1': '#10b981',
+          '--mf-grad2': '#065f46',
+          '--mf-sidebar-end': '#022c22',
+          '--mf-bg': '#f4fbf7',
+          '--mf-bg-g1': 'rgba(110, 231, 183, 0.25)',
+          '--mf-bg-g2': 'rgba(52, 211, 153, 0.16)',
+          '--mf-bg-g3': 'rgba(167, 243, 208, 0.28)',
+          '--mf-dark-bg': '#071a14',
+          '--mf-dark-header': 'rgba(10, 34, 26, 0.90)',
+          '--mf-dark-card': '#0d261e',
+          '--mf-dark-surface': '#133328'
+        }
+      },
+      ocean: {
+        name: 'Ocean Breeze',
+        emoji: '🌊',
+        desc: 'Biru laut bersih, modern & profesional',
+        swatches: ['#0284c7', '#0369a1', '#7dd3fc', '#f0f9ff'],
+        vars: {
+          '--mf-primary': '#0284c7',
+          '--mf-primary-hover': '#0369a1',
+          '--mf-dark': '#0c4a6e',
+          '--mf-deep': '#082f49',
+          '--mf-sec': '#075985',
+          '--mf-muted': '#0369a1',
+          '--mf-mid': '#38bdf8',
+          '--mf-soft': '#bae6fd',
+          '--mf-soft-alpha': 'rgba(14, 165, 233, 0.13)',
+          '--mf-border-soft': 'rgba(14, 165, 233, 0.34)',
+          '--mf-border-mid': 'rgba(2, 132, 199, 0.48)',
+          '--mf-tint': '#f0f9ff',
+          '--mf-tint2': '#e0f2fe',
+          '--mf-light-accent': '#bae6fd',
+          '--mf-grad1': '#0ea5e9',
+          '--mf-grad2': '#075985',
+          '--mf-sidebar-end': '#082f49',
+          '--mf-bg': '#f4f9fd',
+          '--mf-bg-g1': 'rgba(125, 211, 252, 0.26)',
+          '--mf-bg-g2': 'rgba(56, 189, 248, 0.16)',
+          '--mf-bg-g3': 'rgba(186, 230, 253, 0.28)',
+          '--mf-dark-bg': '#071521',
+          '--mf-dark-header': 'rgba(10, 28, 44, 0.90)',
+          '--mf-dark-card': '#0e2236',
+          '--mf-dark-surface': '#152e47'
+        }
+      },
+      rose: {
+        name: 'Sakura Berry',
+        emoji: '🌸',
+        desc: 'Merah muda lembut & hangat yang ceria',
+        swatches: ['#e11d48', '#be123c', '#fda4af', '#fff1f2'],
+        vars: {
+          '--mf-primary': '#e11d48',
+          '--mf-primary-hover': '#be123c',
+          '--mf-dark': '#881337',
+          '--mf-deep': '#4c0519',
+          '--mf-sec': '#9f1239',
+          '--mf-muted': '#be123c',
+          '--mf-mid': '#fb7185',
+          '--mf-soft': '#fecdd3',
+          '--mf-soft-alpha': 'rgba(244, 63, 94, 0.11)',
+          '--mf-border-soft': 'rgba(244, 63, 94, 0.30)',
+          '--mf-border-mid': 'rgba(225, 29, 72, 0.45)',
+          '--mf-tint': '#fff1f2',
+          '--mf-tint2': '#ffe4e6',
+          '--mf-light-accent': '#fecdd3',
+          '--mf-grad1': '#f43f5e',
+          '--mf-grad2': '#9f1239',
+          '--mf-sidebar-end': '#4c0519',
+          '--mf-bg': '#fef6f7',
+          '--mf-bg-g1': 'rgba(253, 164, 175, 0.26)',
+          '--mf-bg-g2': 'rgba(251, 113, 133, 0.15)',
+          '--mf-bg-g3': 'rgba(254, 205, 211, 0.28)',
+          '--mf-dark-bg': '#1c0910',
+          '--mf-dark-header': 'rgba(40, 12, 22, 0.90)',
+          '--mf-dark-card': '#291019',
+          '--mf-dark-surface': '#361622'
+        }
+      },
+      amber: {
+        name: 'Warm Espresso',
+        emoji: '☕',
+        desc: 'Coklat kopi & emas hangat yang elegan',
+        swatches: ['#b45309', '#92400e', '#fcd34d', '#fffbeb'],
+        vars: {
+          '--mf-primary': '#b45309',
+          '--mf-primary-hover': '#92400e',
+          '--mf-dark': '#78350f',
+          '--mf-deep': '#451a03',
+          '--mf-sec': '#78350f',
+          '--mf-muted': '#92400e',
+          '--mf-mid': '#f59e0b',
+          '--mf-soft': '#fde68a',
+          '--mf-soft-alpha': 'rgba(245, 158, 11, 0.13)',
+          '--mf-border-soft': 'rgba(217, 119, 6, 0.34)',
+          '--mf-border-mid': 'rgba(180, 83, 9, 0.48)',
+          '--mf-tint': '#fffbeb',
+          '--mf-tint2': '#fef3c7',
+          '--mf-light-accent': '#fde68a',
+          '--mf-grad1': '#d97706',
+          '--mf-grad2': '#78350f',
+          '--mf-sidebar-end': '#451a03',
+          '--mf-bg': '#fcf9f2',
+          '--mf-bg-g1': 'rgba(252, 211, 77, 0.24)',
+          '--mf-bg-g2': 'rgba(245, 158, 11, 0.15)',
+          '--mf-bg-g3': 'rgba(253, 230, 138, 0.28)',
+          '--mf-dark-bg': '#1a1108',
+          '--mf-dark-header': 'rgba(36, 24, 11, 0.90)',
+          '--mf-dark-card': '#261a0c',
+          '--mf-dark-surface': '#332312'
+        }
+      },
+      lavender: {
+        name: 'Lavender Meow',
+        emoji: '💜',
+        desc: 'Tema ungu lavender klasik bawaan MeowFlow',
+        swatches: ['#6d3b9e', '#3c1e5e', '#c7a6eb', '#f9f5ff'],
+        vars: {}
+      }
+    };
+
+    function applyThemePalette() {
+      const rawKey = state?.settings?.themePalette || 'emerald';
+      const key = THEME_PALETTES[rawKey] ? rawKey : 'emerald';
+      const pal = THEME_PALETTES[key];
+      document.body.setAttribute('data-theme', key);
+      const rootStyle = document.documentElement.style;
+      Object.entries(THEME_PALETTES.emerald.vars).forEach(([k]) => rootStyle.removeProperty(k));
+      Object.entries(pal.vars || {}).forEach(([k, v]) => rootStyle.setProperty(k, v));
+
+      const lbl = document.getElementById('themePaletteLabel');
+      if (lbl) lbl.textContent = pal.emoji + ' ' + pal.name.split(' ')[0];
+
+      const isDark = !!state?.settings?.darkMode;
+      const themeMeta = document.querySelector('meta[name="theme-color"]');
+      if (themeMeta) {
+        themeMeta.setAttribute('content', isDark ? (pal.vars['--mf-dark-bg'] || '#140b20') : (pal.vars['--mf-primary'] || '#6d3b9e'));
+      }
+    }
+
+    function setThemePalette(key) {
+      if (!THEME_PALETTES[key]) return;
+      state.settings.themePalette = key;
+      saveState();
+      applyThemePalette();
+      closeModal();
+      showToast(`${THEME_PALETTES[key].emoji} Tema ${THEME_PALETTES[key].name} diterapkan!`);
+    }
+
+    function openThemePaletteModal() {
+      const cur = state?.settings?.themePalette || 'emerald';
+      openModal(`
+        <div class="space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="text-base font-extrabold text-[#2e1647]">🎨 Pilih Palet Warna Tema</h3>
+              <p class="text-xs text-[#6b4c91]">Ubah suasana warna MeowFlow kapan saja sesuai mood Anda</p>
+            </div>
+            <button type="button" onclick="closeModal()" class="text-[#6b4c91] hover:text-[#523278] text-sm font-bold">✕</button>
+          </div>
+          <div class="grid grid-cols-1 gap-2.5">
+            ${Object.entries(THEME_PALETTES).map(([key, pal]) => {
+              const active = cur === key;
+              return `
+                <button type="button" onclick="setThemePalette('${key}')" class="w-full p-3.5 rounded-2xl border text-left flex items-center justify-between gap-3 transition ${active ? 'border-[#6d3b9e] bg-[#f9f5ff] ring-2 ring-[#6d3b9e]/30' : 'border-[#c7a6eb]/70 bg-white hover:bg-[#f9f5ff]'}">
+                  <div class="min-w-0">
+                    <div class="text-sm font-bold text-[#2e1647] flex items-center gap-1.5">
+                      <span>${pal.emoji}</span>
+                      <span>${pal.name}</span>
+                      ${active ? '<span class="text-[10px] px-2 py-0.5 rounded-full bg-[#6d3b9e] text-white">Aktif</span>' : ''}
+                    </div>
+                    <div class="text-[11px] text-[#6b4c91] mt-0.5">${pal.desc}</div>
+                  </div>
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    ${pal.swatches.map(c => `<span class="w-5 h-5 rounded-full border border-black/10 shadow-sm" style="background:${c}"></span>`).join('')}
+                  </div>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `);
     }
 
     function toggleCompactDashboard() {
@@ -6615,6 +6990,8 @@
         if (!e.target.closest('#mobileFabWrap')) toggleMobileFab(false);
       });
     }
+    const btnThemePalette = document.getElementById('btnThemePalette');
+    if (btnThemePalette) btnThemePalette.addEventListener('click', openThemePaletteModal);
     const btnSoundMode = document.getElementById('btnSoundMode');
     if (btnSoundMode) btnSoundMode.addEventListener('click', toggleSoundMode);
     const btnDarkMode = document.getElementById('btnDarkMode');
@@ -6663,6 +7040,7 @@
 
     window.addEventListener('DOMContentLoaded', () => {
       applyDarkModeUI();
+      applyThemePalette();
       applySoundUI();
       updatePrivacyButtonUI();
       render();
@@ -6758,6 +7136,7 @@
                   state = normalizeState(parsed);
                   saveLocalOnly();
                   applyDarkModeUI();
+      applyThemePalette();
       applySoundUI();
                   updatePrivacyButtonUI();
                   render();
