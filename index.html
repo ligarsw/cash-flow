@@ -1699,7 +1699,7 @@
                 <button type="button" onclick="setTab('kewajiban')" class="text-xs font-semibold text-rose-600 hover:underline">Kelola</button>
               </div>
               <div class="space-y-2.5">
-                ${state.installments.map(inst => `
+                ${state.installments.filter(inst => Number(inst.paidCount || 0) < Number(inst.totalTenor || 0)).map(inst => `
                   <div class="flex items-center justify-between p-2.5 rounded-xl bg-[#c7a6eb]/15 border border-[#c7a6eb]/70">
                     <div>
                       <div class="text-xs font-semibold text-[#3c1e5e]">${escapeHtml(inst.name)}</div>
@@ -1708,15 +1708,18 @@
                     <div class="text-xs font-bold text-[#2e1647]">${formatRp(inst.monthlyAmount)}</div>
                   </div>
                 `).join('')}
-                ${(state.arisans && state.arisans.length > 0) ? `
+                ${(() => {
+                  const activeArisans = (state.arisans || []).filter(a => !(Number(a.paidCount || 0) >= Number(a.totalMonths || 1) && a.hasWon));
+                  return activeArisans.length > 0 ? `
                   <div class="flex items-center justify-between p-2.5 rounded-xl bg-violet-50/70 border border-violet-200/70">
                     <div>
-                      <div class="text-xs font-semibold text-[#3c1e5e]">🎟️ Arisan (${state.arisans.length} grup)</div>
+                      <div class="text-xs font-semibold text-[#3c1e5e]">🎟️ Arisan (${activeArisans.length} grup)</div>
                       <div class="text-[11px] text-[#6b4c91]">${sum.arisanRemainingLiability > 0 ? `Sisa kewajiban: ${formatRp(sum.arisanRemainingLiability)}` : `Dana tertahan: ${formatRp(sum.arisanHeldAsset)}`}</div>
                     </div>
                     <div class="text-xs font-bold text-violet-700">${formatRp(sum.monthlyArisanTotal)}/bln</div>
                   </div>
-                ` : ''}
+                  ` : '';
+                })()}
                 <div class="flex items-center justify-between p-2.5 rounded-xl bg-amber-50/70 border border-amber-200/60">
                   <div>
                     <div class="text-xs font-semibold text-[#3c1e5e]">Total Tagihan 3 Kartu Kredit</div>
@@ -2819,41 +2822,45 @@
               <button type="button" onclick="openAddInstallmentModal()" class="px-3 py-1.5 rounded-lg bg-[#c7a6eb]/20 text-[#2e1647] text-xs font-semibold hover:bg-[#c7a6eb]/40">+ Cicilan</button>
             </div>
             <div class="space-y-2.5">
-              ${state.installments.map(inst => {
-                const paidCount = Number(inst.paidCount || 0);
-                const totalTenor = Number(inst.totalTenor || 0);
-                const monthlyAmt = Number(inst.monthlyAmount || 0);
-                const remainingCount = Math.max(0, totalTenor - paidCount);
-                const paidTotalAmt = paidCount * monthlyAmt;
-                const remainingTotalAmt = remainingCount * monthlyAmt;
-                const pct = totalTenor > 0 ? Math.min(100, Math.round((paidCount / totalTenor) * 100)) : 0;
-                const srcAcc = inst.sourceAccount || (inst.linksToGold || /emas/i.test(inst.name || '') ? 'rekeningTabungan' : 'rekeningUtama');
-                const paidInstNow = isPaidThisMonth('installment', inst);
-                return `
-                  <div class="p-3 rounded-xl border border-[#c7a6eb]/70 bg-[#c7a6eb]/15 space-y-2">
-                    <div class="flex items-center justify-between">
-                      <div>
-                        <div class="text-xs font-bold text-[#2e1647] flex flex-wrap items-center gap-1">${escapeHtml(inst.name)} ${inst.linksToGold ? '<span class="text-[10px] text-amber-700 bg-amber-100 px-1.5 py-0.5 rounded-md">+Tabungan Emas</span>' : ''} ${remainingCount === 0 ? '<span class="text-[10px] text-emerald-800 bg-emerald-100 px-1.5 py-0.5 rounded-full">✓ Lunas</span>' : paidInstNow ? '<span class="text-[10px] text-emerald-800 bg-emerald-100 px-1.5 py-0.5 rounded-full">✓ Dibayar Bln Ini</span>' : ''}</div>
-                        <div class="text-[11px] text-[#6b4c91]">Angsuran ke-${paidCount} dari ${totalTenor} • Tgl ${inst.dueDay} • ${getAccountLabel(srcAcc)}</div>
-                      </div>
-                      <div class="text-right">
-                        <div class="text-xs font-bold text-[#2e1647]">${formatRp(monthlyAmt)}/bln</div>
-                        <div class="mt-1 flex items-center justify-end gap-1.5">
-                          <button type="button" onclick="openEditInstallmentModal('${inst.id}')" class="px-2.5 py-1 rounded-lg border border-[#9c6ade]/60 bg-white hover:bg-[#c7a6eb]/20 text-[#3c1e5e] text-[11px] font-semibold">Koreksi</button>
-                          <button type="button" onclick="payInstallment('${inst.id}')" class="px-2.5 py-1 rounded-lg bg-[#6d3b9e] hover:bg-[#582c85] text-white text-[11px] font-semibold">Bayar Angsuran</button>
+              ${(() => {
+                const activeInstallments = (state.installments || []).filter(inst => Number(inst.paidCount || 0) < Number(inst.totalTenor || 0));
+                if (activeInstallments.length === 0) return `<p class="text-xs text-[#6b4c91] py-4 text-center">Semua cicilan rutin sudah lunas! 🎉</p>`;
+                return activeInstallments.map(inst => {
+                  const paidCount = Number(inst.paidCount || 0);
+                  const totalTenor = Number(inst.totalTenor || 0);
+                  const monthlyAmt = Number(inst.monthlyAmount || 0);
+                  const remainingCount = Math.max(0, totalTenor - paidCount);
+                  const paidTotalAmt = paidCount * monthlyAmt;
+                  const remainingTotalAmt = remainingCount * monthlyAmt;
+                  const pct = totalTenor > 0 ? Math.min(100, Math.round((paidCount / totalTenor) * 100)) : 0;
+                  const srcAcc = inst.sourceAccount || (inst.linksToGold || /emas/i.test(inst.name || '') ? 'rekeningTabungan' : 'rekeningUtama');
+                  const paidInstNow = isPaidThisMonth('installment', inst);
+                  return `
+                    <div class="p-3 rounded-xl border border-[#c7a6eb]/70 bg-[#c7a6eb]/15 space-y-2">
+                      <div class="flex items-center justify-between">
+                        <div>
+                          <div class="text-xs font-bold text-[#2e1647] flex flex-wrap items-center gap-1">${escapeHtml(inst.name)} ${inst.linksToGold ? '<span class="text-[10px] text-amber-700 bg-amber-100 px-1.5 py-0.5 rounded-md">+Tabungan Emas</span>' : ''} ${paidInstNow ? '<span class="text-[10px] text-emerald-800 bg-emerald-100 px-1.5 py-0.5 rounded-full">✓ Dibayar Bln Ini</span>' : ''}</div>
+                          <div class="text-[11px] text-[#6b4c91]">Angsuran ke-${paidCount} dari ${totalTenor} • Tgl ${inst.dueDay} • ${getAccountLabel(srcAcc)}</div>
+                        </div>
+                        <div class="text-right">
+                          <div class="text-xs font-bold text-[#2e1647]">${formatRp(monthlyAmt)}/bln</div>
+                          <div class="mt-1 flex items-center justify-end gap-1.5">
+                            <button type="button" onclick="openEditInstallmentModal('${inst.id}')" class="px-2.5 py-1 rounded-lg border border-[#9c6ade]/60 bg-white hover:bg-[#c7a6eb]/20 text-[#3c1e5e] text-[11px] font-semibold">Koreksi</button>
+                            <button type="button" onclick="payInstallment('${inst.id}')" class="px-2.5 py-1 rounded-lg bg-[#6d3b9e] hover:bg-[#582c85] text-white text-[11px] font-semibold">Bayar Angsuran</button>
+                          </div>
                         </div>
                       </div>
+                      <div class="w-full h-1.5 bg-[#c7a6eb]/40 rounded-full overflow-hidden">
+                        <div class="h-full bg-[#6d3b9e]" style="width: ${pct}%"></div>
+                      </div>
+                      <div class="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                        <span class="text-emerald-700">Sudah dibayar: <strong>${formatRp(paidTotalAmt)}</strong> (${paidCount} bln)</span>
+                        <span class="text-rose-600">Sisa cicilan: <strong>${formatRp(remainingTotalAmt)}</strong> (${remainingCount} bln)</span>
+                      </div>
                     </div>
-                    <div class="w-full h-1.5 bg-[#c7a6eb]/40 rounded-full overflow-hidden">
-                      <div class="h-full bg-[#6d3b9e]" style="width: ${pct}%"></div>
-                    </div>
-                    <div class="flex flex-wrap items-center justify-between gap-2 text-[11px]">
-                      <span class="text-emerald-700">Sudah dibayar: <strong>${formatRp(paidTotalAmt)}</strong> (${paidCount} bln)</span>
-                      <span class="${remainingCount > 0 ? 'text-rose-600' : 'text-emerald-700'}">Sisa cicilan: <strong>${formatRp(remainingTotalAmt)}</strong> (${remainingCount} bln)</span>
-                    </div>
-                  </div>
-                `;
-              }).join('')}
+                  `;
+                }).join('');
+              })()}
             </div>
             ${(() => {
               const totalPaidAll = (state.installments || []).reduce((s, i) => s + Number(i.paidCount || 0) * Number(i.monthlyAmount || 0), 0);
@@ -2876,21 +2883,25 @@
               <button type="button" onclick="openAddDebtModal()" class="px-3 py-1.5 rounded-lg bg-rose-50 text-rose-700 text-xs font-semibold hover:bg-rose-100">+ Utang</button>
             </div>
             <div class="space-y-2.5">
-              ${state.debts.length === 0 ? `<p class="text-xs text-[#6b4c91] py-4 text-center">Tidak ada catatan utang personal.</p>` : state.debts.map(d => `
-                <div class="p-3 rounded-xl border border-[#c7a6eb]/70 bg-[#c7a6eb]/15 flex items-center justify-between gap-2">
-                  <div>
-                    <div class="text-xs font-bold text-[#2e1647]">${escapeHtml(d.person)}</div>
-                    <div class="text-[11px] text-[#6b4c91]">${escapeHtml(d.note || 'Tanpa catatan')}</div>
-                  </div>
-                  <div class="text-right">
-                    <div class="text-xs font-bold ${d.remaining <= 0 ? 'text-emerald-600' : 'text-rose-600'}">${d.remaining <= 0 ? 'LUNAS' : formatRp(d.remaining)}</div>
-                    <div class="mt-1 flex items-center justify-end gap-1.5">
-                      <button type="button" onclick="openEditDebtModal('${d.id}')" class="px-2.5 py-1 rounded-lg border border-[#9c6ade]/60 bg-white hover:bg-[#c7a6eb]/20 text-[#3c1e5e] text-[11px] font-semibold">Koreksi</button>
-                      ${d.remaining > 0 ? `<button type="button" onclick="openPayDebtModal('${d.id}')" class="px-2.5 py-1 rounded-lg bg-[#6d3b9e] text-white text-[11px] font-semibold hover:bg-[#582c85]">Cicil / Lunasi</button>` : ''}
+              ${(() => {
+                const activeDebts = (state.debts || []).filter(d => Number(d.remaining || 0) > 0);
+                if (activeDebts.length === 0) return `<p class="text-xs text-[#6b4c91] py-4 text-center">Tidak ada utang personal aktif.</p>`;
+                return activeDebts.map(d => `
+                  <div class="p-3 rounded-xl border border-[#c7a6eb]/70 bg-[#c7a6eb]/15 flex items-center justify-between gap-2">
+                    <div>
+                      <div class="text-xs font-bold text-[#2e1647]">${escapeHtml(d.person)}</div>
+                      <div class="text-[11px] text-[#6b4c91]">${escapeHtml(d.note || 'Tanpa catatan')}</div>
+                    </div>
+                    <div class="text-right">
+                      <div class="text-xs font-bold text-rose-600">${formatRp(d.remaining)}</div>
+                      <div class="mt-1 flex items-center justify-end gap-1.5">
+                        <button type="button" onclick="openEditDebtModal('${d.id}')" class="px-2.5 py-1 rounded-lg border border-[#9c6ade]/60 bg-white hover:bg-[#c7a6eb]/20 text-[#3c1e5e] text-[11px] font-semibold">Koreksi</button>
+                        <button type="button" onclick="openPayDebtModal('${d.id}')" class="px-2.5 py-1 rounded-lg bg-[#6d3b9e] text-white text-[11px] font-semibold hover:bg-[#582c85]">Cicil / Lunasi</button>
+                      </div>
                     </div>
                   </div>
-                </div>
-              `).join('')}
+                `).join('');
+              })()}
             </div>
           </div>
         </section>
@@ -2905,26 +2916,30 @@
             <button type="button" onclick="openAddReceivableModal()" class="px-3 py-1.5 rounded-lg bg-teal-600 text-white text-xs font-semibold hover:bg-teal-700">+ Pinjamkan Uang</button>
           </div>
           <div class="space-y-2.5">
-            ${(state.receivables || []).length === 0 ? `<p class="text-xs text-[#6b4c91] py-4 text-center">Belum ada catatan uang yang dipinjamkan ke orang lain.</p>` : (state.receivables || []).map(r => `
-              <div class="p-3 rounded-xl border border-teal-100 bg-teal-50/30 flex flex-wrap items-center justify-between gap-2">
-                <div>
-                  <div class="flex items-center gap-2">
-                    <span class="text-xs font-bold text-[#2e1647]">${escapeHtml(r.person)}</span>
-                    ${r.date ? `<span class="text-[10px] text-[#6b4c91] bg-white px-2 py-0.5 rounded-full border border-[#c7a6eb]/70">Tgl: ${escapeHtml(r.date)}</span>` : ''}
-                    ${r.dueDate ? `<span class="text-[10px] text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full border border-amber-200">Tempo: ${escapeHtml(r.dueDate)}</span>` : ''}
-                    ${r.account && r.account !== 'none' ? `<span class="text-[10px] text-teal-700 bg-teal-50 px-2 py-0.5 rounded-full border border-teal-200">Dari: ${getAccountLabel(r.account)}</span>` : ''}
+            ${(() => {
+              const activeReceivables = (state.receivables || []).filter(r => Number(r.remaining || 0) > 0);
+              if (activeReceivables.length === 0) return `<p class="text-xs text-[#6b4c91] py-4 text-center">Tidak ada piutang aktif.</p>`;
+              return activeReceivables.map(r => `
+                <div class="p-3 rounded-xl border border-teal-100 bg-teal-50/30 flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <div class="flex items-center gap-2">
+                      <span class="text-xs font-bold text-[#2e1647]">${escapeHtml(r.person)}</span>
+                      ${r.date ? `<span class="text-[10px] text-[#6b4c91] bg-white px-2 py-0.5 rounded-full border border-[#c7a6eb]/70">Tgl: ${escapeHtml(r.date)}</span>` : ''}
+                      ${r.dueDate ? `<span class="text-[10px] text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full border border-amber-200">Tempo: ${escapeHtml(r.dueDate)}</span>` : ''}
+                      ${r.account && r.account !== 'none' ? `<span class="text-[10px] text-teal-700 bg-teal-50 px-2 py-0.5 rounded-full border border-teal-200">Dari: ${getAccountLabel(r.account)}</span>` : ''}
+                    </div>
+                    <div class="text-[11px] text-[#6b4c91] mt-0.5">${escapeHtml(r.note || 'Tanpa catatan')}${r.amount && r.amount !== r.remaining ? ` • Awal: ${formatRp(r.amount)}` : ''}</div>
                   </div>
-                  <div class="text-[11px] text-[#6b4c91] mt-0.5">${escapeHtml(r.note || 'Tanpa catatan')}${r.amount && r.amount !== r.remaining ? ` • Awal: ${formatRp(r.amount)}` : ''}</div>
-                </div>
-                <div class="text-right ml-auto">
-                  <div class="text-xs font-bold ${r.remaining <= 0 ? 'text-emerald-600' : 'text-teal-700'}">${r.remaining <= 0 ? 'LUNAS' : formatRp(r.remaining)}</div>
-                  <div class="mt-1 flex items-center justify-end gap-1.5">
-                    <button type="button" onclick="openEditReceivableModal('${r.id}')" class="px-2.5 py-1 rounded-lg border border-[#9c6ade]/60 bg-white hover:bg-[#c7a6eb]/20 text-[#3c1e5e] text-[11px] font-semibold">Koreksi</button>
-                    ${r.remaining > 0 ? `<button type="button" onclick="openReceiveReceivableModal('${r.id}')" class="px-2.5 py-1 rounded-lg bg-teal-600 text-white text-[11px] font-semibold hover:bg-teal-700">Terima Bayar</button>` : ''}
+                  <div class="text-right ml-auto">
+                    <div class="text-xs font-bold text-teal-700">${formatRp(r.remaining)}</div>
+                    <div class="mt-1 flex items-center justify-end gap-1.5">
+                      <button type="button" onclick="openEditReceivableModal('${r.id}')" class="px-2.5 py-1 rounded-lg border border-[#9c6ade]/60 bg-white hover:bg-[#c7a6eb]/20 text-[#3c1e5e] text-[11px] font-semibold">Koreksi</button>
+                      <button type="button" onclick="openReceiveReceivableModal('${r.id}')" class="px-2.5 py-1 rounded-lg bg-teal-600 text-white text-[11px] font-semibold hover:bg-teal-700">Terima Bayar</button>
+                    </div>
                   </div>
                 </div>
-              </div>
-            `).join('')}
+              `).join('');
+            })()}
           </div>
         </section>
 
@@ -2938,9 +2953,10 @@
             <button type="button" onclick="openAddArisanModal()" class="px-3 py-1.5 rounded-lg bg-[#c7a6eb]/25 text-[#3c1e5e] text-xs font-semibold hover:bg-[#c7a6eb]/40">+ Arisan</button>
           </div>
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-            ${(!state.arisans || state.arisans.length === 0) ? `
-              <p class="text-xs text-[#6b4c91] py-4 text-center lg:col-span-2">Belum ada arisan yang dicatat.</p>
-            ` : state.arisans.map(a => {
+            ${(() => {
+              const activeArisans = (state.arisans || []).filter(a => !(Number(a.paidCount || 0) >= Number(a.totalMonths || 1) && a.hasWon));
+              if (activeArisans.length === 0) return `<p class="text-xs text-[#6b4c91] py-4 text-center lg:col-span-2">Tidak ada arisan aktif.</p>`;
+              return activeArisans.map(a => {
               const totalMonths = Number(a.totalMonths || 1);
               const paidCount = Number(a.paidCount || 0);
               const monthlyAmount = Number(a.monthlyAmount || 0);
@@ -3017,7 +3033,8 @@
                   </div>
                 </div>
               `;
-            }).join('')}
+            }).join('');
+            })()}
           </div>
         </section>
       `;
