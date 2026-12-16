@@ -2125,6 +2125,9 @@
               <button type="button" onclick="openUseSelfRewardModal()" ${reward.balance <= 0 ? 'disabled' : ''} class="px-3 py-2 rounded-xl text-xs font-bold transition ${reward.balance <= 0 ? 'bg-slate-100 text-slate-400 cursor-not-allowed border border-slate-200' : 'bg-[#6d3b9e] hover:bg-[#582c85] text-white shadow-sm'}">
                 🛍️ Pakai Reward
               </button>
+              <button type="button" onclick="openUseSelfRewardSavingsModal()" ${(reward.savingsBalance || 0) <= 0 ? 'disabled' : ''} class="px-3 py-2 rounded-xl text-xs font-bold transition ${(reward.savingsBalance || 0) <= 0 ? 'bg-slate-100 text-slate-400 cursor-not-allowed border border-slate-200' : 'bg-violet-600 hover:bg-violet-700 text-white shadow-sm'}">
+                🏦 Pakai Tabungan
+              </button>
               ${reward.logs.length > 0 ? `<button type="button" onclick="openSelfRewardHistoryModal()" class="px-2.5 py-2 rounded-xl border border-[#9c6ade]/60 bg-white hover:bg-[#c7a6eb]/20 text-[#3c1e5e] text-xs font-semibold">Riwayat (${reward.logs.length})</button>` : ''}
             </div>
           </div>
@@ -6927,6 +6930,62 @@
       });
     }
 
+    function openUseSelfRewardSavingsModal() {
+      const reward = ensureSelfRewardState();
+      const avail = Number(reward.savingsBalance || 0);
+      if (avail <= 0) {
+        showToast('Saldo Tabungan Bonus (80%) masih kosong.');
+        return;
+      }
+      openModal(`
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <h3 class="text-base font-bold text-[#2e1647]">🏦 Catat Pakai Tabungan Bonus (${100 - (reward.rewardPct || 20)}%)</h3>
+            <p class="text-[11px] text-[#6b4c91]">Saldo tersedia: <strong class="text-violet-700">${formatRp(avail)}</strong> • Hanya pencatatan (tanpa memotong rekening)</p>
+          </div>
+          <button type="button" onclick="closeModal()" class="text-[#6b4c91] hover:text-[#523278] text-sm font-bold">✕</button>
+        </div>
+        <form id="useRewardSavingsForm" class="space-y-3 text-xs">
+          <div>
+            <label class="block font-semibold text-[#3c1e5e] mb-1">Nominal Dipakai (Rp)</label>
+            <input id="useRewardSavingsAmt" type="number" min="1" max="${avail}" value="${avail}" required class="w-full border border-[#9c6ade]/60 rounded-xl px-3 py-2" />
+          </div>
+          <div>
+            <label class="block font-semibold text-[#3c1e5e] mb-1">Untuk Keperluan Apa?</label>
+            <input id="useRewardSavingsNote" type="text" placeholder="Contoh: Cicilan Emas Pegadaian / Bayar CC" required class="w-full border border-[#9c6ade]/60 rounded-xl px-3 py-2" />
+          </div>
+          <div class="p-2.5 rounded-xl bg-violet-50 border border-violet-200 text-[11px] text-violet-800">
+            Catatan ini hanya mengurangi saldo virtual <strong>Tabungan (${100 - (reward.rewardPct || 20)}%)</strong> dan menyimpan riwayatnya, tanpa memotong Rek. Utama, Dompet Tunai, atau Rek. Tabungan.
+          </div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-[#c7a6eb]/70 text-[#523278] font-semibold">Batal</button>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-violet-600 hover:bg-violet-700 text-white font-semibold">Catat Pemakaian</button>
+          </div>
+        </form>
+      `);
+
+      document.getElementById('useRewardSavingsForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const amt = Math.min(avail, Math.max(1, Number(document.getElementById('useRewardSavingsAmt').value || 0)));
+        const note = document.getElementById('useRewardSavingsNote').value.trim();
+        const today = getLocalDateString();
+
+        reward.savingsBalance = Math.max(0, Number(reward.savingsBalance || 0) - amt);
+        reward.logs.unshift({
+          id: 'rw_' + Date.now(),
+          date: today,
+          type: 'use_savings',
+          amount: amt,
+          note
+        });
+
+        saveState();
+        closeModal();
+        render();
+        showToast(`🏦 Pemakaian Tabungan Bonus "${note}" (${formatRp(amt)}) dicatat!`);
+      });
+    }
+
     function openSelfRewardHistoryModal() {
       const reward = ensureSelfRewardState();
       openModal(`
@@ -6947,18 +7006,22 @@
         <div class="space-y-2 max-h-72 overflow-y-auto text-xs">
           ${reward.logs.length === 0
             ? '<p class="text-center text-[#6b4c91] py-4">Belum ada riwayat Self-Reward.</p>'
-            : reward.logs.map(l => `
+            : reward.logs.map(l => {
+              const titlePrefix = l.type === 'claim' ? '🎁 Klaim Bonus' : l.type === 'use_savings' ? '🏦 Pakai Tabungan' : '🛍️ Pakai Reward';
+              const amtColor = l.type === 'claim' ? 'text-pink-600' : l.type === 'use_savings' ? 'text-violet-700' : 'text-[#6d3b9e]';
+              return `
               <div class="flex items-center justify-between p-2.5 rounded-xl border border-[#c7a6eb]/70 bg-[#c7a6eb]/15">
                 <div>
-                  <div class="font-semibold text-[#2e1647]">${l.type === 'claim' ? '🎁 Klaim Bonus' : '🛍️ Pakai Reward'} • ${escapeHtml(l.note)}</div>
-                  <div class="text-[11px] text-[#6b4c91]">${escapeHtml(l.date)}</div>
+                  <div class="font-semibold text-[#2e1647]">${titlePrefix} • ${escapeHtml(l.note)}</div>
+                  <div class="text-[11px] text-[#6b4c91]">${escapeHtml(l.date)}${l.type === 'use_savings' ? ' • Catatan saja' : ''}</div>
                 </div>
                 <div class="text-right">
-                  <div class="font-bold ${l.type === 'claim' ? 'text-pink-600' : 'text-[#6d3b9e]'}">${l.type === 'claim' ? '+' : '-'}${formatRp(l.amount)}</div>
+                  <div class="font-bold ${amtColor}">${l.type === 'claim' ? '+' : '-'}${formatRp(l.amount)}</div>
                   ${l.savingsAmount > 0 ? `<div class="text-[11px] font-semibold text-violet-700">+${formatRp(l.savingsAmount)} Tabungan</div>` : ''}
                 </div>
               </div>
-            `).join('')}
+            `;
+            }).join('')}
         </div>
       `);
     }
