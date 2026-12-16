@@ -1715,7 +1715,12 @@
       const remainingDays = Math.max(1, daysInMonth - now.getDate() + 1);
       const monthExpenses = (state.transactions || []).filter(t => t.type === 'expense' && (t.date || '').startsWith(currentMonthStr));
 
-      const fixedNames = ['Cicilan Rumah', 'Cicilan Motor', 'Cicilan Emas', 'Bantu Orang Tua', 'Kost'];
+      const FIXED_BUDGET_DEFAULT_NAMES = ['Cicilan Rumah', 'Cicilan Motor', 'Cicilan Emas', 'Bantu Orang Tua', 'Kost'];
+      const isFixedItem = (item) => {
+        if (!item) return false;
+        if (typeof item.isFixed === 'boolean') return item.isFixed;
+        return FIXED_BUDGET_DEFAULT_NAMES.includes(item.name);
+      };
       const matchFixed = (itemName, catName) => {
         const a = (itemName || '').toLowerCase();
         const b = (catName || '').toLowerCase();
@@ -1726,7 +1731,7 @@
 
       let unpaidFixed = 0;
       const countedInstIds = new Set();
-      (state.budgetItems || []).filter(b => fixedNames.includes(b.name)).forEach(item => {
+      (state.budgetItems || []).filter(isFixedItem).forEach(item => {
         const inst = (state.installments || []).find(i => matchFixed(item.name, i.name));
         if (inst) countedInstIds.add(inst.id);
         if (inst && Number(inst.paidCount || 0) >= Number(inst.totalTenor || 1)) return;
@@ -3632,9 +3637,14 @@
       const sum = computeSummary();
       const hasArisanBudget = state.budgetItems.some(b => (b.name || '').toLowerCase() === 'arisan');
 
-      const fixedNames = ['Cicilan Rumah', 'Cicilan Motor', 'Cicilan Emas', 'Bantu Orang Tua', 'Kost'];
-      const flexibleItems = state.budgetItems.filter(b => !fixedNames.includes(b.name));
-      const fixedItems = state.budgetItems.filter(b => fixedNames.includes(b.name));
+      const FIXED_BUDGET_DEFAULT_NAMES = ['Cicilan Rumah', 'Cicilan Motor', 'Cicilan Emas', 'Bantu Orang Tua', 'Kost'];
+      const isFixedBudgetItem = (b) => {
+        if (!b) return false;
+        if (typeof b.isFixed === 'boolean') return b.isFixed;
+        return FIXED_BUDGET_DEFAULT_NAMES.includes(b.name);
+      };
+      const flexibleItems = state.budgetItems.filter(b => !isFixedBudgetItem(b));
+      const fixedItems = state.budgetItems.filter(b => isFixedBudgetItem(b));
       const totalFlexible = flexibleItems.reduce((s, b) => s + Number(b.limit || 0), 0);
       const matchFixedTx = (itemName, catName) => {
         const a = (itemName || '').toLowerCase();
@@ -3757,6 +3767,7 @@
               <h3 class="text-sm font-bold text-[#2e1647]">Pengeluaran Pasti / Komitmen Tetap (${formatRp(totalFixed)})</h3>
               <p class="text-xs text-[#6b4c91]">Nominal tetap setiap bulan (tidak memakai indikator boros/merah — status berubah hijau saat sudah dibayar)</p>
             </div>
+            <button type="button" onclick="openAddBudgetItemModal(true)" class="px-3 py-1.5 rounded-lg bg-[#c7a6eb]/25 border border-[#c7a6eb]/70 hover:bg-[#c7a6eb]/40 text-xs font-semibold text-[#3c1e5e]">+ Komitmen Tetap</button>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
             ${fixedItems.map(item => {
@@ -5907,6 +5918,8 @@
     function openEditBudgetItemModal(id) {
       const item = state.budgetItems.find(b => b.id === id);
       if (!item) return;
+      const defaultFixedNames = ['Cicilan Rumah', 'Cicilan Motor', 'Cicilan Emas', 'Bantu Orang Tua', 'Kost'];
+      const currentIsFixed = typeof item.isFixed === 'boolean' ? item.isFixed : defaultFixedNames.includes(item.name);
       openModal(`
         <div class="flex items-center justify-between mb-4">
           <h3 class="text-base font-bold text-[#2e1647]">Edit Pos ${escapeHtml(item.name)}</h3>
@@ -5914,18 +5927,54 @@
         </div>
         <form id="editBItemForm" class="space-y-3 text-xs">
           <div>
-            <label class="block font-semibold text-[#3c1e5e] mb-1">Batas Bulanan (Rp)</label>
-            <input id="bItemLim" type="number" value="${item.limit}" required class="w-full border border-[#9c6ade]/60 rounded-xl px-3 py-2" />
+            <label class="block font-semibold text-[#3c1e5e] mb-1">Nama Pos Anggaran</label>
+            <input id="bItemName" type="text" value="${escapeHtml(item.name)}" required class="w-full border border-[#9c6ade]/60 rounded-xl px-3 py-2" />
           </div>
-          <div class="flex justify-end gap-2 pt-2">
-            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-[#c7a6eb]/70 text-[#523278] font-semibold">Batal</button>
-            <button type="submit" class="px-4 py-2 rounded-xl bg-[#6d3b9e] text-white font-semibold">Simpan</button>
+          <div>
+            <label class="block font-semibold text-[#3c1e5e] mb-1">Batas Bulanan (Rp)</label>
+            <input id="bItemLim" type="number" min="1" value="${item.limit}" required class="w-full border border-[#9c6ade]/60 rounded-xl px-3 py-2" />
+          </div>
+          <label class="flex items-start gap-2 p-2.5 rounded-xl border border-[#c7a6eb]/60 bg-[#c7a6eb]/15 cursor-pointer">
+            <input id="bItemFixed" type="checkbox" ${currentIsFixed ? 'checked' : ''} class="mt-0.5 rounded border-[#9c6ade] text-[#6d3b9e] focus:ring-[#6d3b9e]" />
+            <div>
+              <div class="font-semibold text-[#3c1e5e]">Pengeluaran Pasti / Komitmen Tetap</div>
+              <div class="text-[11px] text-[#6b4c91]">Nominal tetap setiap bulan — tanpa indikator boros/merah, berubah hijau saat sudah dibayar.</div>
+            </div>
+          </label>
+          <div class="flex items-center justify-between gap-2 pt-2">
+            <button type="button" id="deleteBItemBtn" class="px-3 py-2 rounded-xl border border-rose-200 text-rose-600 hover:bg-rose-50 font-semibold">Hapus Pos</button>
+            <div class="flex gap-2">
+              <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-[#c7a6eb]/70 text-[#523278] font-semibold">Batal</button>
+              <button type="submit" class="px-4 py-2 rounded-xl bg-[#6d3b9e] text-white font-semibold">Simpan</button>
+            </div>
           </div>
         </form>
       `);
+      let confirmDelete = false;
+      document.getElementById('deleteBItemBtn').addEventListener('click', (e) => {
+        const btn = e.currentTarget;
+        if (!confirmDelete) {
+          confirmDelete = true;
+          btn.textContent = 'Yakin Hapus?';
+          btn.classList.add('bg-rose-600', 'text-white', 'border-rose-600');
+          btn.classList.remove('text-rose-600', 'hover:bg-rose-50');
+          return;
+        }
+        state.budgetItems = state.budgetItems.filter(b => b.id !== id);
+        saveState();
+        closeModal();
+        render();
+        showToast(`Pos "${item.name}" dihapus!`);
+      });
       document.getElementById('editBItemForm').addEventListener('submit', (e) => {
         e.preventDefault();
-        item.limit = Number(document.getElementById('bItemLim').value);
+        const newName = document.getElementById('bItemName').value.trim();
+        const newLimit = Number(document.getElementById('bItemLim').value);
+        const newIsFixed = document.getElementById('bItemFixed').checked;
+        if (!newName || !newLimit) return;
+        item.name = newName;
+        item.limit = newLimit;
+        item.isFixed = newIsFixed;
         saveState();
         closeModal();
         render();
@@ -5933,24 +5982,24 @@
       });
     }
 
-    function openAddBudgetItemModal() {
+    function openAddBudgetItemModal(defaultFixed = false) {
       openModal(`
         <div class="flex items-center justify-between mb-4">
-          <h3 class="text-base font-bold text-[#2e1647]">Tambah Pos Anggaran Bulanan</h3>
+          <h3 class="text-base font-bold text-[#2e1647]">${defaultFixed ? 'Tambah Pengeluaran Pasti / Komitmen Tetap' : 'Tambah Pos Anggaran Bulanan'}</h3>
           <button type="button" onclick="closeModal()" class="text-[#6b4c91] hover:text-[#523278] text-sm font-bold">✕</button>
         </div>
         <form id="addBItemForm" class="space-y-3 text-xs">
           <div>
             <label class="block font-semibold text-[#3c1e5e] mb-1">Nama Pos Anggaran</label>
-            <input id="newBItemName" type="text" required placeholder="Contoh: Arisan / Pendidikan" class="w-full border border-[#9c6ade]/60 rounded-xl px-3 py-2" />
+            <input id="newBItemName" type="text" required placeholder="${defaultFixed ? 'Contoh: Internet / Asuransi / Les Anak' : 'Contoh: Arisan / Pendidikan'}" class="w-full border border-[#9c6ade]/60 rounded-xl px-3 py-2" />
           </div>
           <div class="grid grid-cols-2 gap-3">
             <div>
               <label class="block font-semibold text-[#3c1e5e] mb-1">Kelompok</label>
               <select id="newBItemGroup" class="w-full border border-[#9c6ade]/60 rounded-xl px-3 py-2">
-                <option value="tabungan">Tabungan / Arisan</option>
+                <option value="tabungan" ${!defaultFixed ? 'selected' : ''}>Tabungan / Arisan</option>
                 <option value="kewajiban">Kewajiban</option>
-                <option value="rutin">Rutin</option>
+                <option value="rutin" ${defaultFixed ? 'selected' : ''}>Rutin</option>
                 <option value="operasional">Operasional</option>
               </select>
             </div>
@@ -5959,6 +6008,13 @@
               <input id="newBItemLim" type="number" min="1" required placeholder="1000000" class="w-full border border-[#9c6ade]/60 rounded-xl px-3 py-2" />
             </div>
           </div>
+          <label class="flex items-start gap-2 p-2.5 rounded-xl border border-[#c7a6eb]/60 bg-[#c7a6eb]/15 cursor-pointer">
+            <input id="newBItemFixed" type="checkbox" ${defaultFixed ? 'checked' : ''} class="mt-0.5 rounded border-[#9c6ade] text-[#6d3b9e] focus:ring-[#6d3b9e]" />
+            <div>
+              <div class="font-semibold text-[#3c1e5e]">Pengeluaran Pasti / Komitmen Tetap</div>
+              <div class="text-[11px] text-[#6b4c91]">Nominal tetap setiap bulan — tanpa indikator boros/merah, berubah hijau saat sudah dibayar.</div>
+            </div>
+          </label>
           <div class="flex justify-end gap-2 pt-2">
             <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-[#c7a6eb]/70 text-[#523278] font-semibold">Batal</button>
             <button type="submit" class="px-4 py-2 rounded-xl bg-[#6d3b9e] hover:bg-[#582c85] text-white font-semibold">Tambah Pos</button>
@@ -5970,12 +6026,18 @@
         const name = document.getElementById('newBItemName').value.trim();
         const group = document.getElementById('newBItemGroup').value;
         const limit = Number(document.getElementById('newBItemLim').value);
+        const isFixed = document.getElementById('newBItemFixed').checked;
         if (!name || !limit) return;
-        state.budgetItems.push({ id: 'b_' + Date.now(), name, group, limit });
+        const exists = state.budgetItems.some(b => (b.name || '').trim().toLowerCase() === name.toLowerCase());
+        if (exists) {
+          showToast(`Pos "${name}" sudah ada!`);
+          return;
+        }
+        state.budgetItems.push({ id: 'b_' + Date.now(), name, group, limit, isFixed });
         saveState();
         closeModal();
         render();
-        showToast(`Pos anggaran "${name}" ditambahkan!`);
+        showToast(`${isFixed ? 'Komitmen tetap' : 'Pos anggaran'} "${name}" ditambahkan!`);
       });
     }
 
